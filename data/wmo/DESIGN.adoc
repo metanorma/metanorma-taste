@@ -48,6 +48,39 @@ The plain solids carry no raster art: the band chips and the emblem
 drawn in the stylesheet. The technical class takes the publication's
 own cover image through the `baseassetpath` parameter.
 
+== Co-publisher conjunction
+
+The cover's "In conjunction with the …" block (visual identity B9:
+partner logos on one line, WMO first) is an optional element. It
+renders only when the source marks a publisher beyond the WMO, and
+both the partner's logo and its name are read from document bibdata —
+the same adoc → bibdata → stylesheet chain the IHO and ISO flavors use
+(`metanorma-standoc` `front_organisation.rb` builds the contributor;
+`metanorma-iho` `iho.standard.xsl:588` and isodoc
+`metadata_contributor.rb` consume it):
+
+[source,asciidoc]
+----
+:publisher_2: International Hydrographic Organization
+:publisher_abbr_2: IHO
+:publisher_logo_2: images/logo-iho.svg
+----
+
+The rendition question (WMO's rendition of a partner's logo may differ
+from the partner's own published logo, and vice versa) is answered at
+the document level: `:publisher_logo_2:` carries exactly the agreed
+rendition for that publication. The Relaton SDO logo store
+(`:sdo-logos:`) remains the canonical-logo fallback for co-publishers;
+the flavor's own publisher is branded by the taste
+(`publisher-logo`). `wmo.xsl` renders whatever non-WMO publisher
+organizations the bibdata carries (logo from
+`contributor/organization/logo/image`, name from `organization/name`)
+and carries no partner art of its own. Per-rendition variants (mono,
+reversed, mark-only) can later ride typed `logo/@type` slots, the
+decomposition the IHO flavor already uses (full/desc/mark/sign); the
+HTML cover gates on isodoc's `copublisher_logos` the same way the IHO
+title pages do.
+
 == Palette
 
 Sampled off the published WMO-No. 574 and WMO-No. 1364 PDFs:

@@ -1,11 +1,29 @@
 == copyright-statement
-=== {blank}
-(c) World Meteorological Organization {{ docyear }}
 
-[align=left]
-World Meteorological Organization +
-7 bis, avenue de la Paix – 1211 Geneva 2 – Switzerland +
-Internet: https://wmo.int[wmo.int]
+=== {blank}
+
+WMO-No. {{ docnumber }}
+
+*© World Meteorological Organization, {{ docyear }}*
+
+The right of publication in print, electronic and any other form and in any language is reserved by WMO. Short extracts from WMO publications may be reproduced without authorization, provided that the complete source is clearly indicated. Editorial correspondence and requests to publish, reproduce or translate this publication in part or in whole should be addressed to:
+
+Chair, Publications Board
+World Meteorological Organization (WMO)
+7 bis, avenue de la Paix
+P.O. Box 2300
+CH-1211 Geneva 2, Switzerland
+
+Tel.: +41 (0) 22 730 84 03
+Email: publications@wmo.int
+
+ISBN
+
+NOTE
+
+The designations employed and the presentation of material herein do not imply the expression of any opinion whatsoever on the part of the Secretariats of WMO or the United Nations concerning the legal status of any country, area or territory, or of its authorities, or concerning the delimitation of its borders. The depiction and use of boundaries, geographic names and related data on maps and in lists, tables, documents and databases herein are not warranted to be error-free and do not imply official endorsement or acceptance by WMO or the United Nations.
+
+The mention of specific companies or products does not imply that they are endorsed or recommended by WMO in preference to others of a similar nature which are not mentioned or advertised.
 
 == feedback-statement
 

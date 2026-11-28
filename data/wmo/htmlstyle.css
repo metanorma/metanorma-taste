@@ -709,7 +709,8 @@ nav h1 .header {
   border-radius: 3px;
 }
 
-.wmo-iho-plate svg {
+.wmo-iho-plate svg,
+.wmo-iho-plate img {
   height: 1.2em;
   width: auto;
   display: block;
