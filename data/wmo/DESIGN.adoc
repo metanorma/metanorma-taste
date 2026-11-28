@@ -48,6 +48,31 @@ The plain solids carry no raster art: the band chips and the emblem
 drawn in the stylesheet. The technical class takes the publication's
 own cover image through the `baseassetpath` parameter.
 
+== Report cover body
+
+The three constituent-body report classes (ec-report, congress-report,
+ra-report, tc-report) draw the whole cover body through the shared
+`wmo_report_cover_body` template, measured off WMO-No. 1403: title 25pt
+at y 119.0mm, subtitle 18pt at 135.7mm, city 16pt at 148.5mm, session
+dates 16pt at 160.2mm (no edition line — the technical covers keep the
+edition slot at 147.3mm), chip strip at 183.8mm, tagline beside it,
+blue emblem at 230mm, blue wordmark at 261mm, WMO-No. at 285.5mm. The
+title block, tagline and WMO-No. print in the dark body ink (`#231f20`);
+only the wordmark and emblem stay in the WMO blue. The title page is the
+identical body on white, shifted into the first master's content-box
+coordinates (dx −28, dy −24) — 1403's outer cover and title page are
+identical to the millimetre. The other classes keep the June 2016
+template form (top title slot, edition line, verbatim furniture
+overlay).
+
+The report line content arrives through presentation-metadata carrier
+keys, the same chain as `wmo-cover-class`:
+`wmo-report-subtitle` (falling back to the bibdata subtitle title),
+`wmo-report-city`, and `wmo-report-date-from` / `wmo-report-date-to` /
+`wmo-report-date` (ISO dates; the single date falls back to the
+published date). Ranges print "22–26 June 2026" when both endpoints
+share a month, "22 June 2026 – 2 July 2026" otherwise.
+
 == Co-publisher conjunction
 
 The cover's "In conjunction with the …" block (visual identity B9:
