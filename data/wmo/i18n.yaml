@@ -3,3 +3,8 @@ doctype_dict:
   specification: Specification
   resolution: Resolution
   regulation: Regulation
+# The IHO presentation leg generates the Document History table from
+# the bibdata relations (generate_dochistory); this customize dictionary
+# supplants the flavor's i18n-en.yaml, so the labels it renders must be
+# carried here.
+dochistory: Document History
