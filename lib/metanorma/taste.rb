@@ -2,6 +2,7 @@
 
 require_relative "taste/base"
 require_relative "taste_register"
+require_relative "taste/flavor_registration"
 
 module Metanorma
   module Taste
@@ -19,5 +20,10 @@ module Metanorma
   end
 end
 
-# Initialize the register on load
+# Initialize the register on load, then register the tastes with the
+# metanorma-core flavor table. When metanorma-core is mid-load (it
+# depends on this gem) Core::Flavors is not defined yet; register!
+# early-returns and the lazy table on the core side pulls the
+# registration when it is first consulted.
 Metanorma::TasteRegister.instance
+Metanorma::Taste::FlavorRegistration.register!
