@@ -16,7 +16,7 @@ RSpec.describe "WMO brand assets" do
     YAML.safe_load(File.read(File.join(wmo_dir, "theme.yaml")))
   end
 
-  subject(:config) do
+  let(:config) do
     YAML.safe_load(File.read(File.join(wmo_dir, "config.yaml")))
   end
 
