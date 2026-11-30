@@ -38,7 +38,12 @@ RSpec.describe "WMO brand assets" do
   # (the official bilingual EN/FR wordmark rendered as paths) and the
   # language-neutral emblem. WMO publishes in EN/FR/ES, but the source
   # ships no per-language variants, so the files land as-is (IHO's
-  # iho-logo_iho-{en,es,fr}.svg pattern does not apply).
+  # iho-logo_iho-{en,es,fr}.svg pattern does not apply). The bw
+  # inner-cover mark the inner cover slot consumes is a GAP — it exists
+  # in no canonical home — so exactly this pair is placed, nothing
+  # generated or substituted; when the bw mark arrives, it lands here
+  # and the records schema's { use: inner-cover, style: bw } entry
+  # names it.
   it "ships the lockup and the emblem marks as real SVG files" do
     expect(Dir.children(assets_dir).sort)
       .to eq(%w[logo-wmo-emblem.svg logo-wmo.svg])

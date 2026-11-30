@@ -5,15 +5,24 @@
 # engine's data/themes/wmo/assets/ — wmo-brand-assets remains the source
 # of record but currently carries no marks (README-only seed).
 #
+# Slot coverage: the cover consumes the color set (color-light |
+# color-dark in the records schema's open-vocabulary style dimension);
+# the inner cover consumes a bw mark — that black-and-white inner-cover
+# mark is a GAP: it exists in no canonical home (wmo-brand-assets is
+# empty, the engine home ships only the two color marks), so only what
+# exists is placed here, nothing generated or substituted.
+#
 # Logo declarations are deliberately absent: the three-hash
 # logos_light/logos_dark/header_logos shape is cancelled in favor of a
-# records collection on Theme (publisher/use/color/lang/file
-# dimensions) landing through the logo-contract work; this home gains
-# that collection when it does. Until the asset-free-engine strip
-# (metanorma-document#219) lands, the engine's own
-# data/themes/wmo/theme.yaml + templates/ stay authoritative at render
-# time: this data dir is not yet a registered themes dir, and the
-# template files still live engine-side.
+# records collection on Theme (publisher/use/style/lang/file
+# dimensions: { publisher: wmo, use: cover, style: color-light, lang,
+# file } for the cover set, { publisher: wmo, use: inner-cover,
+# style: bw, lang, file } for the bw set once it exists) landing
+# through the logo-contract work; this home gains that collection when
+# it does. Until the asset-free-engine strip (metanorma-document#219)
+# lands, the engine's own data/themes/wmo/theme.yaml + templates/ stay
+# authoritative at render time: this data dir is not yet a registered
+# themes dir, and the template files still live engine-side.
 extends: iho
 publishers:
 - WMO
