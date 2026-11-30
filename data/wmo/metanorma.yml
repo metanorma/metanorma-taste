@@ -31,14 +31,27 @@ formats:
 published_stages:
   - published
   - withdrawn
+  # In force: the published-and-current state of a WMO publication
+  # (the S-411 product-specification corpus status; the iho base
+  # flavour carries the same stage in its own repertoire).
+  - in-force
 default_stage: published
 stage_abbreviations:
   draft:
   published:
   withdrawn:
+  in-force:
 committee_types:
   - committee
   - workgroup
+# The committee registry validates the :committee: codes WMO documents
+# declare (metanorma-generic GENERIC_3). Naming the key here replaces
+# the inherited iho base list: WMO documents declare WMO committees.
+# JCOMM is the joint WMO/IOC technical commission that governs the WMO
+# S-series data-product specifications (S-411).
+committees:
+  - code: jcomm
+    full_name: Joint Technical Commission for Oceanography and Marine Meteorology
 doctypes:
   standard:
   specification:
