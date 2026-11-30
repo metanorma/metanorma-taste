@@ -1,0 +1,23 @@
+# WMO theme config home (metanorma-taste#344, owner ruling 2026-11-30:
+# the WMO marks live in the taste, public — no private gate). The marks
+# themselves are in data/wmo/assets/ (logo-wmo.svg lockup,
+# logo-wmo-emblem.svg header mark), taken byte-for-byte from the
+# engine's data/themes/wmo/assets/ — wmo-brand-assets remains the source
+# of record but currently carries no marks (README-only seed).
+#
+# Logo declarations are deliberately absent: the three-hash
+# logos_light/logos_dark/header_logos shape is cancelled in favor of a
+# records collection on Theme (publisher/use/color/lang/file
+# dimensions) landing through the logo-contract work; this home gains
+# that collection when it does. Until the asset-free-engine strip
+# (metanorma-document#219) lands, the engine's own
+# data/themes/wmo/theme.yaml + templates/ stay authoritative at render
+# time: this data dir is not yet a registered themes dir, and the
+# template files still live engine-side.
+extends: iho
+publishers:
+- WMO
+publisher_name: World Meteorological Organization
+cover_template: cover.html.liquid
+intro_template: intro.html.liquid
+boilerplate_placement: intro
