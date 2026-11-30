@@ -6,6 +6,9 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
 
+# LADL taste profile engine: the data/*/*_label_style.lml profiles
+# (metanorma-document#215, profile placement wave)
+gem "kaleidl", "~> 0.1"
 gem "metanorma-core", "~> 0.2.7" # published flavor/taste table (metanorma-core#18)
 # TEMPORARY pin for the compile fix (implicit presentation dependency +
 # non-mutating output_formats, metanorma#602, rebase-merged into
