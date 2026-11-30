@@ -13,13 +13,16 @@ RSpec.describe "the taste LADL label profiles" do
     "dsa" => "DsaTaste Label Style",
     "elf" => "ElfTaste Label Style",
     "enosema" => "EnosemaTaste Label Style",
+    "icc" => "IccTaste Label Style",
+    "oiml" => "OimlTaste Label Style",
+    "oiml-cs" => "OimlCsTaste Label Style",
+    "pdfa" => "PdfaTaste Label Style",
     "swf" => "SwfTaste Label Style",
     "wmo" => "WmoTaste Label Style",
   }.each do |taste, style_name|
-    it "loads data/#{taste}/#{taste}_label_style.lml" do
-      profile = Kaleidl.load_profile(
-        File.join(DATA_DIR, taste, "#{taste}_label_style.lml")
-      )
+    file = "#{taste.tr('-', '_')}_label_style.lml"
+    it "loads data/#{taste}/#{file}" do
+      profile = Kaleidl.load_profile(File.join(DATA_DIR, taste, file))
       expect(profile.style.name).to eq(style_name)
       expect(profile.labeller_names).not_to be_empty
     end
