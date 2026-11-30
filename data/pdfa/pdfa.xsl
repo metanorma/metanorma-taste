@@ -1073,7 +1073,7 @@
 		<xsl:attribute name="padding">0</xsl:attribute>
 		<xsl:attribute name="color">rgb(91,94,52)</xsl:attribute>
 		<xsl:attribute name="space-after">0</xsl:attribute>
-		<xsl:attribute name="font-weight">bolder</xsl:attribute><!-- slightly bolder but PDF notation should still be visible -->
+		<xsl:attribute name="font-weight">bold</xsl:attribute><!-- absolute weight: relative bolder resolves to 500, which mn2pdf cannot resolve (no 500 face registered) and substitutes to 400 with a warning per PDF (metanorma-pdfa#129); the caption distinction also carries the color -->
 		<xsl:attribute name="space-before">0</xsl:attribute>
 		<xsl:attribute name="font-size">inherit</xsl:attribute> <!-- source code captions in tables needs to be slightly shrunk so inherit -->
 	</xsl:template>
@@ -1112,7 +1112,7 @@
 	</xsl:template>
 
 	<xsl:template match="mn:span[@class = 'pdf-version']"> <!-- lighter italic "(PDF x.y)"-->
-		<fo:inline color="rgb(39,78,19)" font-weight="lighter" font-style="italic">
+		<fo:inline color="rgb(39,78,19)" font-weight="normal" font-style="italic">
 			<xsl:value-of select="concat('(PDF ', ., ')')"/>
 		</fo:inline>
 	</xsl:template>
