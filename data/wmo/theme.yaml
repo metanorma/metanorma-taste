@@ -1,7 +1,8 @@
 # WMO theme config home (metanorma-taste#344, owner ruling 2026-11-30:
 # the WMO marks live in the taste, public — no private gate). The marks
-# themselves are in data/wmo/assets/ (logo-wmo.svg lockup,
-# logo-wmo-emblem.svg header mark), taken byte-for-byte from the
+# themselves are in data/wmo/assets/ (wmo-logo.svg cover lockup,
+# wmo-logo-emblem.svg header mark — derived filename convention,
+# org token first, logo token mandatory), taken byte-for-byte from the
 # engine's data/themes/wmo/assets/ — wmo-brand-assets remains the source
 # of record but currently carries no marks (README-only seed).
 #
@@ -12,21 +13,51 @@
 # empty, the engine home ships only the two color marks), so only what
 # exists is placed here, nothing generated or substituted.
 #
-# Logo declarations are deliberately absent: the three-hash
-# logos_light/logos_dark/header_logos shape is cancelled in favor of a
-# records collection on Theme (publisher/use/style/lang/file
-# dimensions: { publisher: wmo, use: cover, style: color-light, lang,
-# file } for the cover set, { publisher: wmo, use: inner-cover,
-# style: bw, lang, file } for the bw set once it exists) landing
-# through the logo-contract work; this home gains that collection when
-# it does. Until the asset-free-engine strip (metanorma-document#219)
-# lands, the engine's own data/themes/wmo/theme.yaml + templates/ stay
-# authoritative at render time: this data dir is not yet a registered
-# themes dir, and the template files still live engine-side.
+# Language dimension (metanorma-taste#346 audit, 2026-11-30): WMO
+# publishes in EN/FR/ES, and language-keyed WMO marks were audited
+# across every canonical home — this taste's data/wmo/assets/, the
+# engine's data/themes/wmo/assets/ (the same two marks), the
+# metanorma/wmo-brand-assets repo (README-only seed, no marks), the
+# mn-samples-wmo corpus (all twelve reference PDFs EN-suffixed; the
+# official S-411 2014 cover shows the language-neutral emblem in the
+# JCOMM co-publication block), and the metanorma org repo census (no
+# further WMO asset homes). No FR/ES/OMM variants exist anywhere, so
+# none are declared or fabricated. The honest coverage: the cover
+# lockup is authored for English (its wordmark is the English
+# organization name, rendered as paths) and carries lang: en; the
+# header emblem is text-free and language-independent, so its record
+# omits lang and covers every document language per the records
+# contract. FR/ES records land here when WMO ships the marks.
+#
+# Records per the ThemeLogo/ThemeLogoSlot schema (metanorma-document
+# 0.5.21): language coverage is declared per-record through the lang
+# dimension; the retired theme-level logo_languages key is rejected by
+# the schema and is not declared. Until the asset-free-engine strip
+# (metanorma-document#219) lands, the engine's own
+# data/themes/wmo/theme.yaml + templates/ stay authoritative at render
+# time: this data dir is not yet a registered themes dir, and the
+# template files still live engine-side.
 extends: iho
 publishers:
 - WMO
 publisher_name: World Meteorological Organization
+logos:
+- publisher: WMO
+  use: cover
+  style: color-light
+  lang: en
+  file: wmo-logo.svg
+- publisher: WMO
+  use: header
+  style: color-light
+  file: wmo-logo-emblem.svg
+logo_slots:
+- slot: cover
+  use: cover
+  style: color-light
+- slot: header
+  use: header
+  style: color-light
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro

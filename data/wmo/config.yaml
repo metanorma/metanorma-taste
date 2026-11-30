@@ -15,7 +15,7 @@ base-override:
     htmlcoverpage: htmlcoverpage.html
     copyright-notice: copyright.adoc
     i18n-dictionary: i18n.yaml
-    publisher-logo: logo-wmo.svg
+    publisher-logo: wmo-logo.svg
     # WMO-taste PDF cover: standalone stylesheet (fork of the IALA one)
     # applied over the base iho XSL via the xsl-file-override flag.
     # The IHO stylesheets are never modified.
