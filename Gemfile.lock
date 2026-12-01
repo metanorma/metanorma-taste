@@ -376,7 +376,7 @@ GIT
 PATH
   remote: .
   specs:
-    metanorma-taste (1.1.27)
+    metanorma-taste (1.1.31)
       lutaml-model (~> 0.8.156)
 
 GEM
@@ -427,7 +427,6 @@ GEM
       bindata (~> 2.5)
       fractor (~> 0.1)
       thor (~> 1.3)
-    camertron-eprun (2.0.1)
     canon (0.3.130)
       diff-lcs
       json
@@ -456,7 +455,6 @@ GEM
       ceradoc (~> 3.0)
       lutaml-model (~> 0.8.0)
       parsanol (>= 1.3.123, < 2)
-    cldr-plurals-runtime-rb (1.2.0)
     cnccs (0.1.6)
     coderay (1.1.3)
     concurrent-ruby (1.3.8)
@@ -1234,12 +1232,6 @@ GEM
       nokogiri (>= 1.13.0)
       relaton (>= 2.0.0.pre.alpha.1, < 4)
       uuidtools
-    relaton-render (3.0.0)
-      htmlentities
-      liquid (~> 5)
-      lutaml-model (~> 0.8)
-      nokogiri
-      twitter_cldr
     reline (0.7.0)
       io-console (~> 0.5)
     rexml (3.4.4)
@@ -1392,11 +1384,6 @@ GEM
     tokenizer (0.3.0)
     track_open_instances (0.1.15)
     tsort (0.2.0)
-    twitter_cldr (6.14.0)
-      base64
-      camertron-eprun
-      cldr-plurals-runtime-rb (~> 1.1)
-      tzinfo
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     tzinfo-data (1.2026.6)
@@ -1533,7 +1520,6 @@ DEPENDENCIES
   rake (~> 13.0)
   relaton (~> 3.1.8)
   relaton-iev (= 2.0.2)
-  relaton-render (~> 3.0)
   rspec (~> 3.0)
   rspec-command (~> 1.0)
   rubocop (~> 1)
@@ -1561,13 +1547,11 @@ CHECKSUMS
   builder (3.3.0) sha256=497918d2f9dca528fdca4b88d84e4ef4387256d984b8154e9d5d3fe5a9c8835f
   bundler (4.0.24) sha256=16ca64e20816a0cf151a948fb141d788602996d2b4d73577b74388fe84fa98bc
   cabriolet (0.2.4) sha256=fde76321a5b7ee5506581c01aeac44e4476332bc64fe7ae1a07a72227a318e9b
-  camertron-eprun (2.0.1) sha256=6d5dc4cf7989622d7f7fdd4888d4fc2a831984c6b6a589bbaecdecd29d3fe2c1
   canon (0.3.130) sha256=2faf405e2a567b78f480102eb8628d1e8d7a700e85a4155c938b810043372db6
   ceradoc (3.0.5) sha256=bb1a7ac777b7e9682f5d3ba6e46ae72c2bd1c49cadeb8cdd258464acc3df653d
   ceradoc-adoc (2.0.41) sha256=89b0b3b6d3f3bad4143f76a6b896063d93fd4d87e01f2083f4fbe238a0e42560
   ceradoc-html (1.1.26) sha256=ed18cb1b87177e65f9fbac8c440341b2c8dea0926050dacea7216741d220a1dd
   ceradoc-markdown (1.0.20) sha256=d3b4640dbbb5172d84d108c6099421f1b50c9e7bd19794eeafabf76ad9fc3dcf
-  cldr-plurals-runtime-rb (1.2.0) sha256=8fa697e8b3cc2e7e37f48f871ccd967eff5acc59067a186895e897c8f88829eb
   cnccs (0.1.6) sha256=01f47296fb351db9f7b66c330eede6336c5a0a895316ff2153b64c24d2e91344
   coderay (1.1.3) sha256=dc530018a4684512f8f38143cd2a096c9f02a1fc2459edcfe534787a7fc77d4b
   concurrent-ruby (1.3.8) sha256=b2f1be836e968ccc78ccfce277ea79c72a88633f22306782c16ff23fb415d1e1
@@ -1727,7 +1711,7 @@ CHECKSUMS
   metanorma-release (0.2.28) sha256=470a9fddf5afb5d95505ab1d0637c637a4c3c8030da3ea71134c6f8dd9e6c441
   metanorma-ribose (2.9.3)
   metanorma-standoc (3.5.36)
-  metanorma-taste (1.1.27)
+  metanorma-taste (1.1.31)
   metanorma-un (0.12.23) sha256=6a72e79577e25c87f191a6595c4cef9d18af7f080d10bf9932bad8a0375c6373
   metanorma-utils (2.0.16)
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5
@@ -1810,7 +1794,6 @@ CHECKSUMS
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
   relaton (3.1.19) sha256=686b26bd8039eeca9e0ecbaca536ab7f1ad664c276f3d2bc07869bcec5d3b33e
   relaton-iev (2.0.2) sha256=ec77f5ad4700c8856aaacf9655eaf026c4a87acdfb17eca9af53520e8bf5b638
-  relaton-render (3.0.0) sha256=1fdc95c19aa99f50041b0f449d8c0fc132c8083e3cbe7721a9fb7b134b473c67
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   rexml (3.4.4) sha256=19e0a2c3425dfbf2d4fc1189747bdb2f849b6c5e74180401b15734bc97b5d142
   rfcxml (0.4.6) sha256=b8d06a6742090a80120a97ecd7247223ddb5219a98de07a014f4218fa1a2aeb5
@@ -1877,7 +1860,6 @@ CHECKSUMS
   tokenizer (0.3.0) sha256=f3fea578e7a2f9a9ae22de432ea1254e22ed1fc2e58e0ee670a0273582f51520
   track_open_instances (0.1.15) sha256=7f0e48821e6b4c881daaa40fb1583e308937c22a9c84883c150b399c3b5c3029
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
-  twitter_cldr (6.14.0) sha256=5d18c23097008bcda542a260535766fdfc49d982d5eedf2486d19f368aa8c7a4
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b
   tzinfo-data (1.2026.6) sha256=fefda3d5a0f26730d7464f2853ceb021cb2eb1f1f504da2108ea1ce5d5309670
   umath (0.2.4) sha256=ebe699935f9aacbbd028a7408bcdbb43159154b180f7c9bea112a9425292e800
