@@ -10,7 +10,7 @@ require "fileutils"
 # metanorma-taste registers the homes at boot, so plain Theme.load hits
 # them.
 RSpec.describe "taste theme homes" do
-  %w[iala icc jcgm mbxif dsa].each do |taste|
+  %w[iala icc jcgm mbxif dsa oiml pdfa wmo].each do |taste|
     context taste do
       let(:theme) { Metanorma::Html::Theme.load(taste) }
 
@@ -47,13 +47,19 @@ RSpec.describe "taste theme homes" do
     end
   end
 
-  it "skips in-flight homes that carry no templates yet" do
-    # data/wmo/theme.yaml exists but the WMO templates still live
-    # engine-side: the home is incomplete and must not preempt the
-    # engine-hosted theme.
-    homes = Metanorma::Html::Theme.single_theme_dirs.map do |dir|
-      File.basename(dir)
-    end
-    expect(homes).not_to include("wmo")
+  it "leaves no in-flight homes: every data-dir theme.yaml is complete" do
+    # A data dir carrying theme.yaml without templates/ is an in-flight
+    # home: the boot guard skips it so the engine-hosted theme stays
+    # authoritative. Every theme.yaml-bearing home now carries its
+    # templates (the oiml, pdfa and wmo homes were completed by the
+    # metanorma-document#219 strip), so the guard registers all of them.
+    incomplete = Dir[File.join(__dir__, "../../../data/*/theme.yaml")]
+      .filter_map do |yaml|
+        dir = File.expand_path(File.dirname(yaml))
+        next if Metanorma::Html::Theme.single_theme_dirs.include?(dir)
+
+        File.basename(dir)
+      end
+    expect(incomplete).to eq([])
   end
 end
