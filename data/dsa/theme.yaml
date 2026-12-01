@@ -1,0 +1,28 @@
+# Theme home for the DSA taste (metanorma-document#219): the theme
+# config and the cover/intro templates live in the taste data dir, the
+# marks sit next to them in assets/ (homed byte-for-byte from the
+# engine, 6dc5fed). Records per the ThemeLogo/ThemeLogoSlot schema
+# (metanorma-document 0.5.21); the retired logos_light/logos_dark/
+# header_logos hashes are rejected by the schema and are not declared.
+# Until the engine-side strip lands, the engine's data/themes/dsa/
+# stays byte-identical, so this home resolving ahead of the engine
+# copy changes nothing at render time.
+extends: iso
+publishers:
+- DSA
+publisher_name: Digital Standards Alliance
+logos:
+- publisher: DSA
+  use: cover
+  style: color-light
+  file: logo.svg
+logo_slots:
+- slot: cover
+  use: cover
+  style: color-light
+font_body: '''Source Sans Pro'', ''Helvetica Neue'', Helvetica, sans-serif'
+font_sans: '''Source Sans Pro'', ''Helvetica Neue'', Helvetica, sans-serif'
+accent: '#005893'
+cover_template: cover.html.liquid
+intro_template: intro.html.liquid
+boilerplate_placement: intro
