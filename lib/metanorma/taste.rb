@@ -27,3 +27,31 @@ end
 # registration when it is first consulted.
 Metanorma::TasteRegister.instance
 Metanorma::Taste::FlavorRegistration.register!
+
+# Registry styling: tastes whose data dir carries a COMPLETE theme home
+# (theme.yaml plus the templates/ it declares) register that directory
+# with the metanorma-document theme system as a single-theme home
+# (metanorma-document#219: the engine goes asset-free; the taste is the
+# asset home). A data dir with a theme.yaml but no templates yet is an
+# in-flight home: it is skipped here so the engine-hosted theme stays
+# authoritative until its files land.
+begin
+  require "metanorma/html"
+  # The single-theme seam ships with metanorma-document >= 0.5.23;
+  # bundles carrying older engines keep the taste themes inert. The
+  # defined? guard also covers mid-load circularity (metanorma-core
+  # pulls this gem while metanorma/html is still loading).
+  if defined?(Metanorma::Html::Theme) &&
+      Metanorma::Html::Theme.respond_to?(:register_theme_dir)
+    Metanorma::TasteRegister.instance.available_tastes.each do |taste|
+      dir = Metanorma::TasteRegister.get_config(taste)&.directory
+      next unless dir
+      next unless File.file?(File.join(dir, "theme.yaml")) &&
+        File.directory?(File.join(dir, "templates"))
+
+      Metanorma::Html::Theme.register_theme_dir(dir)
+    end
+  end
+rescue LoadError
+  # metanorma-document unavailable; taste themes inert
+end
