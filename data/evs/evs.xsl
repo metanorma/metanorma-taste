@@ -70,8 +70,16 @@
 		</fo:layout-master-set>
 	</xsl:template><!-- END layout-master-set -->
 
-	<!-- set bibdata context to 2nd relation document -->
-	<xsl:variable name="bibdataContextNode">/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom'][1]/mn:bibitem/mn:relation[@type = 'derivedFrom'][1]/mn:bibitem</xsl:variable>
+	<xsl:variable name="bibdataContextNodeENISO">/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom'][1]/mn:bibitem/mn:relation[@type = 'derivedFrom'][1]/mn:bibitem</xsl:variable>
+	<xsl:variable name="bibdataContextNodeEN">/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom'][1]/mn:bibitem</xsl:variable>
+	<xsl:variable name="bibdataContextNode">
+		<xsl:choose>
+			<!-- set bibdata context to 2nd relation document -->
+			<xsl:when test="normalize-space(xalan:evaluate(concat('/', $bibdataContextNodeENISO))) != ''"><xsl:value-of select="$bibdataContextNodeENISO"/></xsl:when>
+			<!-- set bibdata context to 1st relation document -->
+			<xsl:otherwise><xsl:value-of select="$bibdataContextNodeEN"/></xsl:otherwise>
+		</xsl:choose>
+	</xsl:variable>
 	
 	<xsl:template name="cover-pages">
 		<xsl:param name="num"/>
@@ -79,14 +87,19 @@
 		<xsl:call-template name="evs-cover-pages">
 			<xsl:with-param name="num" select="$num"/>
 		</xsl:call-template>
-		<!-- ISO cover page -->
-		<xsl:call-template name="cover-page">
-			<xsl:with-param name="num" select="$num"/>
-		</xsl:call-template>
+		
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) = ''"><!-- if not EN document -->
+			<!-- ISO cover page -->
+			<xsl:call-template name="cover-page">
+				<xsl:with-param name="num" select="$num"/>
+			</xsl:call-template>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template name="evs-cover-pages">
 		<xsl:param name="num"/>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
 		<fo:page-sequence master-reference="cover-page-evs" force-page-count="no-force" initial-page-number="1">
 			<fo:static-content flow-name="cover-page-header" role="SKIP">
 				<fo:block font-size="19pt" font-weight="bold" text-align-last="justify" color="{$color_blue}" margin-top="19mm" margin-right="2mm">
@@ -240,6 +253,10 @@
 		</fo:page-sequence><!-- END: "inner-cover-page-evs" -->
 		
 		<fo:page-sequence force-page-count="no-force" master-reference="inner-cover-page-european-standard" initial-page-number="2">
+			<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+				<!-- EVS <- EN -->
+				<xsl:attribute name="initial-page-number">1</xsl:attribute>
+			</xsl:if>
 			<fo:static-content flow-name="footer" role="artifact">
 				<fo:table table-layout="fixed" width="100%" role="SKIP" border-top="2pt solid black" font-size="8.5pt">
 					<fo:table-column column-width="proportional-column-width(32)"/>
@@ -325,7 +342,7 @@
 							<fo:table-cell role="SKIP" display-align="center" font-size="11pt" padding-bottom="2.5mm">
 								<fo:block>
 									<xsl:call-template name="convertDate">
-										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom']/mn:bibitem/mn:date/mn:on"/>
+										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom']/mn:bibitem/mn:date[@type = 'updated']/mn:on"/>
 										<xsl:with-param name="type">short</xsl:with-param>
 									</xsl:call-template>
 								</fo:block>
@@ -445,8 +462,10 @@
 			</fo:flow>
 		</fo:page-sequence><!-- END: "inner-cover-page-european-standard" -->
 		
-		<xsl:if test="/mn:metanorma/mn:preface/mn:foreword[@type = 'european-foreword'] or 
-						/mn:metanorma/mn:preface/mn:clause[@type = 'endorsement-notice']">
+		<!-- if not EN document -->
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) = '' and
+						(/mn:metanorma/mn:preface/mn:foreword[@type = 'european-foreword'] or 
+						/mn:metanorma/mn:preface/mn:clause[@type = 'endorsement-notice'])">
 			<fo:page-sequence force-page-count="no-force" master-reference="page-european-standard">
 				<fo:static-content flow-name="header" role="artifact">
 					<fo:block-container height="100%" display-align="after" text-align="right">
@@ -469,8 +488,18 @@
 				</fo:flow>
 			</fo:page-sequence><!-- END: "page-european-standard" -->
 		</xsl:if>
-			
 	</xsl:template> <!-- END: evs-cover-pages -->
+
+	<xsl:template name="inner-cover-pages">
+		<xsl:param name="num"/>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<!-- if not EN document -->
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) = ''">
+			<xsl:call-template name="inner-cover-page">
+				<xsl:with-param name="num" select="$num"/>
+			</xsl:call-template>
+		</xsl:if>
+	</xsl:template>
 
 	<!-- National Foreword(s) render in the template evs-cover-pages -->
 	<xsl:template match="mn:preface//mn:foreword[@type = 'national-foreword']" priority="3"/>
@@ -478,16 +507,32 @@
 	<!-- renders in the template evs-cover-pages -->
 	<xsl:template match="mn:preface//mn:clause[@type = 'endorsement']" priority="3"/>
 	<xsl:template match="mn:preface//mn:clause[@type = 'copyright-evs']" priority="3"/>
-	<xsl:template match="mn:preface//mn:foreword[@type = 'european-foreword']" priority="3"/>
+	<xsl:template match="mn:preface//mn:foreword[@type = 'european-foreword']" priority="3">
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+			<fo:block break-before="page">
+				<xsl:copy-of select="@id"/>
+				<xsl:apply-templates/>
+			</fo:block>
+		</xsl:if>
+	</xsl:template>
 	<xsl:template match="mn:preface//mn:clause[@type = 'endorsement-notice']" priority="3"/>
 
-	<!-- <xsl:template name="refine_page-sequence-preface"><?extend?>
-		<xsl:attribute name="format">1</xsl:attribute>
-	</xsl:template> -->
+	<xsl:template name="refine_page-sequence-preface"><?extend?>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<!-- EVS <- EN -->
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+			<xsl:attribute name="format">1</xsl:attribute>
+		</xsl:if>
+	</xsl:template>
 	
-	<!-- <xsl:template name="refine_page-sequence-main"><?extend?>
-		<xsl:attribute name="initial-page-number">auto</xsl:attribute>
-	</xsl:template> -->
+	<xsl:template name="refine_page-sequence-main"><?extend?>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<!-- EVS <- EN -->
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+			<xsl:attribute name="initial-page-number">auto</xsl:attribute>
+		</xsl:if>
+	</xsl:template>
 	
 
 	<xsl:template name="refine_title-style"><?extend?>
@@ -520,7 +565,8 @@
 		<xsl:if test="ancestor::mn:clause[@type = 'copyright-evs']">
 			<xsl:attribute name="margin-bottom">
 				<xsl:choose>
-					<xsl:when test="following-sibling::mn:p">4pt</xsl:when>
+					<xsl:when test="following-sibling::mn:p or 
+						ancestor::mn:clause[@type = 'copyright-evs']/following-sibling::*[1][self::mn:clause[@type = 'copyright-evs']]">4pt</xsl:when>
 					<xsl:otherwise>0pt</xsl:otherwise>
 				</xsl:choose>
 			</xsl:attribute>
@@ -560,7 +606,7 @@
 		<xsl:variable name="docidentifier" select="$variables/mnx:doc[@num = $num]/metanorma_bibdata/mn:bibdata/mn:docidentifier[@type = 'EVS']"/>
 		<fo:static-content flow-name="{$header_region_name}">
 			<fo:block-container height="23mm">
-				<fo:block font-size="10pt" font-family="Arial" padding-top="12.5mm" line-height="1.2" text-align="right">
+				<fo:block font-size="10pt" font-family="Arial" padding-top="12.5mm" line-height="1.2" text-align="left">
 					<xsl:value-of select="$docidentifier"/>
 				</fo:block>
 			</fo:block-container>
@@ -620,7 +666,7 @@
 		<xsl:variable name="docidentifier" select="$variables/mnx:doc[@num = $num]/metanorma_bibdata/mn:bibdata/mn:docidentifier[@type = 'EVS']"/>
 		<fo:static-content flow-name="header-odd" role="artifact">
 			<fo:block-container height="23mm">
-				<fo:block font-size="10pt" font-family="Arial" padding-top="12.5mm" line-height="1.2">
+				<fo:block font-size="10pt" font-family="Arial" padding-top="12.5mm" line-height="1.2" text-align="right">
 					<!-- text-align="right"  -->
 					<xsl:value-of select="$docidentifier"/>
 				</fo:block>
@@ -628,23 +674,50 @@
 		</fo:static-content>
 	</xsl:template> <!-- END: insertHeaderOdd -->
 
-	<xsl:template name="insertFooterEven2">
+	<xsl:template name="insertFooterEven">
 		<xsl:param name="num" />
 		<xsl:param name="font-weight" select="'bold'"/>
-		<fo:static-content flow-name="footer-even" role="artifact">
-			<fo:block-container>
-				<fo:block font-size="11pt" font-weight="{$font-weight}" margin-top="10pt"><fo:page-number/></fo:block>
-			</fo:block-container>
-		</fo:static-content>
+		<xsl:param name="insert_footer_last">true</xsl:param>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:choose>
+			<!-- EVS <- EN -->
+			<xsl:when test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+				<fo:static-content flow-name="footer-even" role="artifact">
+					<fo:block-container>
+						<fo:block font-size="11pt" font-weight="{$font-weight}" margin-top="10pt"><fo:page-number/></fo:block>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
+			<!-- EVS <- EN <- ISO -->
+			<xsl:otherwise>
+				<xsl:call-template name="insertFooterEvenISO">
+					<xsl:with-param name="num" select="$num"/>
+					<xsl:with-param name="font-weight" select="$font-weight"/>
+					<xsl:with-param name="insert_footer_last" select="$insert_footer_last"/>
+				</xsl:call-template>
+			</xsl:otherwise>
+		</xsl:choose>
 	</xsl:template> <!-- END: insertFooterEven -->
-	<xsl:template name="insertFooterOdd2">
+	<xsl:template name="insertFooterOdd">
 		<xsl:param name="num"/>
 		<xsl:param name="font-weight" select="'bold'"/>
-		<fo:static-content flow-name="footer-odd" role="artifact">
-			<fo:block-container>
-				<fo:block font-size="11pt" font-weight="{$font-weight}" text-align="right" margin-top="10pt"><fo:page-number/></fo:block>
-			</fo:block-container>
-		</fo:static-content>
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:choose>
+			<!-- EVS <- EN -->
+			<xsl:when test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+				<fo:static-content flow-name="footer-odd" role="artifact">
+					<fo:block-container>
+						<fo:block font-size="11pt" font-weight="{$font-weight}" text-align="right" margin-top="10pt"><fo:page-number/></fo:block>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:call-template name="insertFooterOddISO">
+					<xsl:with-param name="num" select="$num"/>
+					<xsl:with-param name="font-weight" select="$font-weight"/>
+				</xsl:call-template>
+			</xsl:otherwise>
+		</xsl:choose>
 	</xsl:template> <!-- END: insertFooterOdd -->
 
 	<xsl:template name="back-page">
@@ -993,7 +1066,12 @@
 	<!-- no need National Foreword in ToC -->
 	<xsl:template match="mn:foreword[@type = 'national-foreword']" mode="contents" priority="3"/>
 	<!-- no need European Foreword in ToC -->
-	<xsl:template match="mn:foreword[@type = 'european-foreword']" mode="contents" priority="3"/>
+	<xsl:template match="mn:foreword[@type = 'european-foreword']" mode="contents" priority="3">
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) != ''">
+			<xsl:call-template name="title_contents"/>
+		</xsl:if>
+	</xsl:template>
 	<!-- no need Endorsement notice in ToC -->
 	<xsl:template match="mn:clause[@type = 'endorsement-notice']" mode="contents" priority="3"/>
 	
@@ -1001,7 +1079,15 @@
 	<xsl:template match="mn:foreword[count(mn:p) = 0]" mode="contents" priority="3"/>
 	<xsl:template match="mn:foreword[count(mn:p) = 0]" mode="update_xml_step1" priority="3"/>
 	
-	<xsl:template match="mn:p[@class = 'zzSTDTitle12']" mode="update_xml_step1" priority="3"/>
+	<xsl:template match="mn:p[@class = 'zzSTDTitle1']" mode="update_xml_step1" priority="3">
+		<xsl:variable name="contextNode" select="xalan:evaluate($bibdataContextNode)"/>
+		<xsl:if test="normalize-space($contextNode/mn:docidentifier[@type = 'EN']) = ''">
+			<xsl:copy>
+				<xsl:copy-of select="@*"/>
+				<xsl:apply-templates select="node()" mode="update_xml_step1"/>
+			</xsl:copy>
+		</xsl:if>
+	</xsl:template>
 	
 	<xsl:template name="refine_link-style"><?extend?>
 		<xsl:if test="ancestor::mn:clause[@type = 'copyright-evs']">
