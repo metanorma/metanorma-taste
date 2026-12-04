@@ -56,7 +56,7 @@ gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", bran
 # conflicts with released metanorma-document's `relaton ~> 3.0` floor
 gem "relaton", "~> 3.1.8"
 # coherent core mains: the α relaton line needs them (released ones cap render at 1.x)
-gem "metanorma-standoc", github: "metanorma/metanorma-standoc", branch: "main"
+gem "metanorma-standoc", "~> 3.5.42"
 gem "metanorma-document", github: "metanorma/metanorma-document", branch: "main"
 gem "isodoc", github: "metanorma/isodoc", branch: "main"
 gem "isodoc-i18n", github: "metanorma/isodoc-i18n", branch: "main"
