@@ -100,7 +100,29 @@ Various idiosyncratic key/value pairs to be passed to the Presentation XML for p
 for colors, ordered list labels and unordered list bullets, delimiters between annex label and title, back cover text, and
 middle title template. Custom requirements will need to be included through code.
 
-==== 4.2 Filename attributes
+==== 4.2 Number authority
+
+Number formatting follows a publishing authority's conventions (decimal sign, digit grouping, fraction digit grouping), as carried by Plurimath.
+Every taste typesets its numbers under ISO 80000-1 unless it configures another authority under `base-override: numbers`, or unless a document
+sets the `number-authority` attribute itself:
+
+[source,yaml]
+----
+base-override:
+  numbers:
+    authority: iso-2533
+    format: iso-5
+----
+
+`authority`:: the publishing authority whose number conventions apply. The known authorities are `iso-80000-1` (comma decimal, space grouping; the default),
+`iso-2533` (Standard Atmosphere), `itu` (apostrophe grouping), `si-brochure` (language-dependent decimal sign), `metanorma` and `plain`.
+An unknown authority fails at document compilation with Plurimath's configuration error.
+`format`:: (optional) one of the authority's named formats: `iso-2533` declares `iso-5` and `iso-6` (significant-digit E notation) and `nodecimal`.
+
+The configured values are emitted as the `number-authority` and `number-authority-format` document attributes; a document that sets either
+attribute keeps its own value.
+
+==== 4.3 Filename attributes
 Filename attributes give the file location of various configuration and template files and images, which are used to generate the document.
 These files are stored in `data/{TASTE}/*` along with the configuration YAML file; the preprocessing of the document attributes
 invokes them from the directory where Metanorma Taste is installed on the computer. 
