@@ -117,7 +117,10 @@ base-override:
 `authority`:: the publishing authority whose number conventions apply. The known authorities are `iso-80000-1` (comma decimal, space grouping; the default),
 `iso-2533` (Standard Atmosphere), `itu` (apostrophe grouping), `si-brochure` (language-dependent decimal sign), `metanorma` and `plain`.
 An unknown authority fails at document compilation with Plurimath's configuration error.
-`format`:: (optional) one of the authority's named formats: `iso-2533` declares `iso-5` and `iso-6` (significant-digit E notation) and `nodecimal`.
+`format`:: (optional) one of the authority's named formats. `iso-80000-1` declares `en`, the English profile with the point as the decimal sign
+(`60 007.123 45` instead of `60 007,123 45`; space grouping unchanged); `iso-2533` declares `iso-5` and `iso-6` (significant-digit E notation)
+and `nodecimal`. The profile is opt-in, never derived from the document language: an English document keeps the comma decimal unless it asks
+for `format: en`.
 
 The configured values are emitted as the `number-authority` and `number-authority-format` document attributes; a document that sets either
 attribute keeps its own value.
