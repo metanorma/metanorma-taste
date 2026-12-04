@@ -87,9 +87,18 @@ RSpec.describe "WMO flavor registry" do
         )
       end.not_to output(/not a recognised (status|committee)/).to_stderr
 
-      expect(xml.at("//bibdata/status/stage")&.text).to eq("in-force")
-      expect(xml.at("//bibdata/contributor[role/description = 'committee']" \
-                    "/organization/subdivision/name")&.text).to eq("jcomm")
+      # The compiled document carries the standoc default namespace, which
+      # an unprefixed XPath never matches: address the nodes by local name.
+      expect(xml.at("//*[local-name() = 'bibdata']" \
+                    "/*[local-name() = 'status']/*[local-name() = 'stage']")&.text)
+        .to eq("in-force")
+      expect(xml.at("//*[local-name() = 'bibdata']" \
+                    "/*[local-name() = 'contributor']" \
+                    "[*[local-name() = 'role']" \
+                    "/*[local-name() = 'description' and text() = 'committee']]" \
+                    "/*[local-name() = 'organization']" \
+                    "/*[local-name() = 'subdivision']/*[local-name() = 'name']")&.text)
+        .to eq("jcomm")
     end
 
     it "still rejects an unregistered status" do

@@ -150,6 +150,7 @@ RSpec.describe Metanorma::TasteRegister do
                            htmlintropage: "#{dir}/csa/html_csa_intro.html",
                            htmlstylesheet: "#{dir}/csa/htmlstyle.css",
                            monospacefont: "\"Source Code Pro\",monospace",
+                           number_authority: "iso-80000-1",
                            sourcehighlighter: true,
                            suppressasciimathdup: false,
                          })
