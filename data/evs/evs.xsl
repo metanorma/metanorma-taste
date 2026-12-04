@@ -342,7 +342,7 @@
 							<fo:table-cell role="SKIP" display-align="center" font-size="11pt" padding-bottom="2.5mm">
 								<fo:block>
 									<xsl:call-template name="convertDate">
-										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom']/mn:bibitem/mn:date/mn:on"/>
+										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:relation[@type = 'derivedFrom']/mn:bibitem/mn:date[@type = 'updated']/mn:on"/>
 										<xsl:with-param name="type">short</xsl:with-param>
 									</xsl:call-template>
 								</fo:block>
