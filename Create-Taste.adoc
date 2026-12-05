@@ -92,6 +92,10 @@ if no distinct stylesheet is supplied)
 Fonts (applied to PDF and DOC primarily: HTML uses web fonts)::
 `fonts`::: Comma-delimited font names, as defined in the `Fontist` library. Exceptionally, this document attribute value is added to
 any value of the attribute provided by the user in the document; normally a user-provided value overrides the taste default value.
+`fonts-manifest`::: The fonts the taste's stylesheets need from Fontist, each family mapped to the weights asked of it
+(`Source Sans 3: [400, 600, 700]`; no value stands for the family's default set). It is set beside `value-attributes`, under
+`base-override`. It is not a document attribute: a document adds fonts of its own with `:fonts:`, and for a family the base flavor
+declares as well the taste's declaration wins.
 Output formats::
 `output-extensions`::: Comma-delimited list of formats to be output for the taste. This must be a subset of the formats defined for
 the base flavor; the attribute allows it to be a proper subset, and to suppress formats supported by the base flavor.

@@ -126,6 +126,19 @@ module Metanorma
         end
     end
 
+    # The fonts the taste's stylesheets need, as its config declares them
+    # (base-override.fonts-manifest): family => the weights asked of the
+    # family, nil for the family's default set. {} for a taste that declares
+    # none.
+    def self.fonts_manifest(taste)
+      instance.fonts_manifest(taste)
+    end
+
+    def fonts_manifest(taste)
+      config = get_config(taste) or return {}
+      config.base_override&.fonts_manifest || {}
+    end
+
     # Get detailed information about a specific taste
     #
     # @param flavor [String, Symbol] The flavor name
