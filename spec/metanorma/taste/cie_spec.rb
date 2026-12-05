@@ -33,6 +33,8 @@ RSpec.describe "CIE taste" do
       :language: en
       :docnumber: 001
       :copyright-year: 2014
+      :doi: 10.25039/TN.001.2014
+      :isbn: 978-3-902842-81-7
       :doctype: technical-note
       :docstage: 60
       :docsubstage: 60
@@ -68,6 +70,17 @@ RSpec.describe "CIE taste" do
     expect(xml.at("//*[local-name() = 'presentation-metadata']" \
                   "/*[local-name() = 'doctype-alias']")&.text)
       .to eq("technical-note")
+  end
+
+  it "carries the DOI and the ISBN from the document attributes" do
+    xml = compile_cie_bibdata
+    expect(xml.at("//*[local-name() = 'bibdata']/*[local-name() = 'uri']")&.text)
+      .to eq("10.25039/TN.001.2014")
+    expect(xml.at("//*[local-name() = 'bibdata']" \
+                  "/*[local-name() = 'uri']/@type")&.value).to eq("doi")
+    expect(xml.at("//*[local-name() = 'bibdata']" \
+                  "/*[local-name() = 'docidentifier'][@type = 'ISBN']")&.text)
+      .to eq("978-3-902842-81-7")
   end
 
   it "publishes under the CIE name" do
