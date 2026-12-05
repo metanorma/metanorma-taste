@@ -206,6 +206,11 @@ currently available:
 |`generic`
 |IALA Standards (S), Recommendations (R), Guidelines (G), Model Courses (C) and Resolutions with IALA branding (#00558C, Calibri/Carlito), copyright and doctypes
 
+|`cie`
+|International Commission on Illumination (CIE)
+|`iso`
+|CIE Technical Notes (CIE TN 001:2014) with CIE copyright and doctypes on the ISO document structure
+
 |===
 
 

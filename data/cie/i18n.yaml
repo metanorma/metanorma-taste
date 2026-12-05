@@ -1,0 +1,18 @@
+doctype_dict:
+  technical-note: Technical Note
+  # The ISO base maps a document's language-less doctype (its own
+  # machine value, "technical-report", which is what a Technical Note
+  # is processed as) through the same dictionary as the taste's doctype
+  # alias. Without this key the PDF cover's type label falls back to
+  # the ISO base's "Technical Report".
+  technical-report: Technical Note
+# The PDF cover prints the stage-qualified doctype label, which the ISO
+# base keeps under stage_dict; override the technical-report label at
+# the draft and published stages.
+stage_dict:
+  "40":
+    technical-report: Draft Technical Note
+  "50":
+    technical-report: Final Draft Technical Note
+  "60":
+    technical-report: Technical Note
