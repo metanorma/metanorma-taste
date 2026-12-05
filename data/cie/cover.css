@@ -1,0 +1,69 @@
+/* CIE cover: the layout CIE prints on its Technical Notes and
+   Technical Reports. Loaded as the taste's HTML stylesheet override,
+   after the base ISO stylesheet. */
+
+.cie-cover {
+  font-family: Carlito, Calibri, Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 235mm;
+  max-width: 100%;
+}
+
+.cie-cover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.cie-cover-logo img {
+  width: clamp(44mm, 34vw, 73mm);
+  height: auto;
+}
+
+.cie-cover-meta {
+  text-align: right;
+  font-size: 10.5pt;
+  line-height: 1.35;
+  color: #000;
+}
+
+.cie-cover-meta p {
+  margin: 0;
+}
+
+.cie-cover-type {
+  margin-top: 34mm;
+  font-family: Raleway, Carlito, Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(26pt, 6.2vw, 84pt);
+  line-height: 1.02;
+  color: #404040;
+  text-transform: uppercase;
+  letter-spacing: 0.5pt;
+}
+
+.cie-cover-title {
+  margin-top: 36mm;
+  font-size: clamp(14pt, 2.4vw, 26pt);
+  line-height: 1.15;
+  color: #000;
+}
+
+.cie-cover-title .title,
+.cie-cover-title .subtitle,
+.cie-cover-title .part {
+  font-weight: normal;
+}
+
+.cie-cover-bottom {
+  margin-top: auto;
+}
+
+.cie-cover-identifier {
+  margin: 0 0 6pt 0;
+  padding-bottom: 4pt;
+  border-bottom: 0.6pt solid #000;
+  font-size: 11pt;
+  color: #000;
+}
