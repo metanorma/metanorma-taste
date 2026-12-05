@@ -8,7 +8,7 @@ base-override:
     i18n-dictionary: i18n.yaml
     htmlcoverpage: htmlcoverpage.html
     htmlstylesheet-override: cover.css
-    publisher-logo: assets/cie-logo.png
+    publisher-logo: assets/cie-logo.svg
     pdf-stylesheet-override: cie.xsl
   value-attributes:
     publisher: International Commission on Illumination

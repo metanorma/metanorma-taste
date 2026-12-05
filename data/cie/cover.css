@@ -16,9 +16,22 @@
   align-items: flex-start;
 }
 
-.cie-cover-logo img {
-  width: clamp(44mm, 34vw, 73mm);
+.cie-cover-logo svg {
+  width: clamp(26mm, 20vw, 42.7mm);
   height: auto;
+  display: block;
+}
+
+.cie-cover-logo .cie-cover-name {
+  margin-top: 13pt;
+  font-size: clamp(7pt, 1.1vw, 11pt);
+  line-height: 1.18;
+  color: #666;
+}
+
+.cie-cover-logo .cie-cover-name span {
+  display: block;
+  white-space: nowrap;
 }
 
 .cie-cover-meta {
