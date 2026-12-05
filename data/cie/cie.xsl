@@ -112,4 +112,45 @@
 		</fo:page-sequence>
 	</xsl:template>
 
+
+	<!-- The ISO inner cover page renders the copyright statement in a
+	     fixed-height container aligned to the page foot, so a statement
+	     longer than the box is clipped. CIE prints its organisation page
+	     in full flow at the inside front cover: render the boilerplate
+	     statement as an ordinary flowing page, keeping the ISO preface
+	     page numbering, running head and footer. -->
+	<xsl:template name="inner-cover-page">
+		<xsl:param name="num"/>
+		<xsl:if test="normalize-space(/mn:metanorma/mn:boilerplate/mn:copyright-statement) != ''">
+			<fo:page-sequence force-page-count="no-force" xsl:use-attribute-sets="page-sequence-preface">
+				<xsl:call-template name="refinePageSequenceCommon"/>
+				<xsl:call-template name="refine_page-sequence-preface"/>
+				<xsl:variable name="document-master-reference_addon" select="$variables/mnx:doc[@num = $num]/document-master-reference_addon"/>
+				<xsl:attribute name="master-reference">
+					<xsl:value-of select="concat('preface_first',$document-master-reference_addon)"/>
+				</xsl:attribute>
+				<xsl:call-template name="insertHeaderEven">
+					<xsl:with-param name="num" select="$num"/>
+					<xsl:with-param name="header_region_name"><xsl:value-of select="concat('header-preface-first',$document-master-reference_addon)"/></xsl:with-param>
+				</xsl:call-template>
+				<xsl:call-template name="insertHeaderFooter">
+					<xsl:with-param name="num" select="$num"/>
+					<xsl:with-param name="font-weight">normal</xsl:with-param>
+					<xsl:with-param name="is_footer">true</xsl:with-param>
+					<xsl:with-param name="insert_header_first">false</xsl:with-param>
+				</xsl:call-template>
+				<fo:flow flow-name="xsl-region-body" role="SKIP">
+					<xsl:apply-templates select="/mn:metanorma/mn:boilerplate/mn:copyright-statement"/>
+				</fo:flow>
+			</fo:page-sequence>
+		</xsl:if>
+	</xsl:template>
+
+	<!-- Denser boilerplate type, as CIE prints its organisation page. -->
+	<xsl:attribute-set name="copyright-statement-style">
+		<?extend?>
+		<xsl:attribute name="font-size">8pt</xsl:attribute>
+		<xsl:attribute name="line-height">1.15</xsl:attribute>
+	</xsl:attribute-set>
+
 </xsl:stylesheet>
