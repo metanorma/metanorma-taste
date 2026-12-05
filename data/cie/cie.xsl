@@ -50,17 +50,28 @@
 					<xsl:with-param name="num" select="$num"/>
 				</xsl:call-template>
 
-				<!-- CIE logo lockup, top left (25mm/23mm, 73mm wide) -->
+				<!-- CIE logo, top left (25mm/23mm): the wordmark, with the
+				     commission's name in the three working languages under it. -->
 				<fo:block-container absolute-position="absolute" left="25mm" top="23mm" width="73mm">
 					<fo:block font-size="0pt" role="SKIP">
 						<xsl:choose>
+							<xsl:when test="$publisher/mn:logo/mn:image/*[local-name() = 'svg']">
+								<fo:instream-foreign-object content-width="42.7mm" fox:alt-text="International Commission on Illumination" fox:placement="Block">
+									<xsl:copy-of select="$publisher/mn:logo/mn:image/*[local-name() = 'svg']"/>
+								</fo:instream-foreign-object>
+							</xsl:when>
 							<xsl:when test="$publisher/mn:logo/mn:image/@src">
-								<fo:external-graphic src="url({$publisher/mn:logo/mn:image/@src})" content-width="73mm" fox:alt-text="International Commission on Illumination" fox:placement="Block"/>
+								<fo:external-graphic src="url({$publisher/mn:logo/mn:image/@src})" content-width="42.7mm" fox:alt-text="International Commission on Illumination" fox:placement="Block"/>
 							</xsl:when>
 							<xsl:otherwise>
-								<fo:block font-family="Carlito, Calibri, Arial, sans-serif" font-size="26pt" font-weight="bold" color="#444444">cie</fo:block>
+								<fo:block font-family="Carlito, Calibri, Arial, sans-serif" font-size="26pt" font-weight="bold" color="#1857A8">cie</fo:block>
 							</xsl:otherwise>
 						</xsl:choose>
+					</fo:block>
+					<fo:block font-family="Carlito, Calibri, Arial, sans-serif" font-size="11pt" line-height="1.18" color="#666666" margin-top="13pt">
+						<fo:block>International Commission on Illumination</fo:block>
+						<fo:block>Commission Internationale de l'Eclairage</fo:block>
+						<fo:block>Internationale Beleuchtungskommission</fo:block>
 					</fo:block>
 				</fo:block-container>
 
