@@ -1,0 +1,15 @@
+== copyright-statement
+=== {blank}
+
+[align="center"]
+© {{ docyear }} International Commission on Illumination (CIE). All rights reserved.
+
+== license-statement
+=== {blank}
+
+== legal-statement
+=== {blank}
+
+== feedback-statement
+=== {blank}
+https://cie.co.at[International Commission on Illumination (CIE)]
