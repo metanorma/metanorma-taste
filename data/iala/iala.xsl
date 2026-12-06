@@ -663,9 +663,9 @@
 				<fo:flow flow-name="xsl-region-body">
 					<fo:block xsl:use-attribute-sets="toc-title-style" margin-top="13mm" margin-bottom="4.5mm">
 						<xsl:call-template name="refine_toc-title-style"/>
-						<fo:block-container width="100%" border-bottom="1.25pt solid {$color_corporate_blue}" role="SKIP">
-							<fo:block margin-bottom="2mm" role="SKIP">DOCUMENT REVISION</fo:block>
-						</fo:block-container>
+						<xsl:call-template name="insertTitleWithLine">
+							<xsl:with-param name="text">DOCUMENT REVISION</xsl:with-param>
+						</xsl:call-template>
 					</fo:block>
 					<fo:block font-size="10pt" margin-bottom="5mm">
 						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document.</xsl:text>
@@ -762,11 +762,7 @@
 			section-title style -->
 		<fo:block xsl:use-attribute-sets="toc-title-style" font-size="20pt" margin-top="13mm" margin-bottom="8mm">
 			<xsl:call-template name="refine_toc-title-style"/>
-			<fo:block-container width="100%" border-bottom="1.25pt solid {$color_corporate_blue}" role="SKIP">
-				<fo:block margin-bottom="2mm" role="SKIP">
-					<xsl:apply-templates />
-				</fo:block>
-			</fo:block-container>
+			<xsl:call-template name="insertTitleWithLine"/>
 		</fo:block>
 	</xsl:template>
 	<xsl:template match="mn:annex" mode="iala_annex_contents">
@@ -898,14 +894,22 @@
 		</fo:table>
 	</xsl:template>
 	<xsl:template match="mn:clause[@type = 'revision']/mn:fmt-title" priority="3">
-		<fo:block xsl:use-attribute-sets="toc-title-style"  margin-top="13mm" margin-bottom="4.5mm">
+		<fo:block xsl:use-attribute-sets="toc-title-style"  margin-top="13mm" margin-bottom="5mm">
 			<xsl:call-template name="refine_toc-title-style"/>
-			<fo:block-container width="100%" border-bottom="1.25pt solid {$color_corporate_blue}" role="SKIP">
-				<fo:block margin-bottom="2mm" role="SKIP">
-					<xsl:apply-templates />
-				</fo:block>
-			</fo:block-container>
+			<xsl:call-template name="insertTitleWithLine"/>
 		</fo:block>
+	</xsl:template>
+	
+	<xsl:template name="insertTitleWithLine">
+		<xsl:param name="text"/>
+		<fo:block-container width="100%" border-bottom="1.25pt solid {$color_corporate_blue}" role="SKIP">
+			<fo:block margin-bottom="2.5mm" role="SKIP">
+				<xsl:value-of select="$text"/>
+				<xsl:if test="normalize-space($text) = ''">
+					<xsl:apply-templates />
+				</xsl:if>
+			</fo:block>
+		</fo:block-container>
 	</xsl:template>
 	
 	<!-- The normativity qualifier and the running footer title print from
@@ -1133,11 +1137,7 @@
 	<xsl:template match="mn:preface//mn:clause[@type = 'toc']/mn:fmt-title" priority="3">
 		<fo:block xsl:use-attribute-sets="toc-title-style">
 			<xsl:call-template name="refine_toc-title-style"/>
-			<fo:block-container width="100%" border-bottom="1.25pt solid {$color_corporate_blue}" role="SKIP">
-				<fo:block margin-bottom="2mm" role="SKIP">
-					<xsl:apply-templates />
-				</fo:block>
-			</fo:block-container>
+			<xsl:call-template name="insertTitleWithLine"/>
 		</fo:block>
 	</xsl:template>
 
