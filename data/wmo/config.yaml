@@ -37,17 +37,22 @@ base-override:
     # The WMO brand faces (no monospace face exists in the WMO
     # publications measured — WMO-No. 574 embeds none); Source Code Pro
     # stays for Metanorma sourcecode, Source Han Sans for CJK, STIX Two
-    # Math for formulas. Courier New is a system face. The Univers
-    # numbered sub-family names are the fontist family names the
-    # backpage furniture (wmo-backpage.pdf: UniversLTStd Regular +
-    # Bold) resolves through — each carries its Regular and Bold cuts,
-    # so they stay families; Stone Sans (Medium is its normal face) does
-    # too. PF Bague Sans Pro and the shared typefaces are declared by
-    # weight below.
-    fonts: Stone Sans ITC TT;Univers LT Std 55;Univers LT Std 45 Light;Source Han Sans
+    # Math for formulas. Courier New is a system face. The brand faces
+    # come from the private fontist formulas (metanorma/
+    # fontist-formulas-private), which declare each cut's weight, so
+    # each face is declared by the weights the stylesheet asks of it.
+    # The Univers numbered sub-family names are the fontist family names
+    # the backpage furniture (wmo-backpage.pdf: UniversLTStd Regular +
+    # Bold) resolves through: the 45 Light family carries the 65 Bold
+    # cut the stylesheet's bold resolves to. Stone Sans has no Regular;
+    # its Medium is the family's normal face.
+    fonts: Source Han Sans
     output-extensions: xml,html,pdf,doc
   fonts-manifest:
+    Stone Sans ITC TT: [400, 700]
     PF Bague Sans Pro: [400]
+    Univers LT Std 55: [400]
+    Univers LT Std 45 Light: [300, 700]
     Source Code Pro: [400, 700]
     STIX Two Math: [400]
 doctypes:
