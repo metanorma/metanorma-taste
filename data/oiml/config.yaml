@@ -15,7 +15,10 @@ base-override:
     #presentation-metadata-color-secondary: '#3f65a2'
     #presentation-metadata-backcover-text: expresslang.org
     output-extensions: xml,html,pdf,doc,oimlsts
-    fonts: Jost;Jost SemiBold;Jost Light
+  # Jost Light and Jost SemiBold are the weights 300 and 600 the
+  # stylesheets ask of the one family
+  fonts-manifest:
+    Jost: [300, 400, 600]
   bibliography-sort:
   - abbrev: OIML
     rank: 1

@@ -19,13 +19,25 @@ base-override:
     body-font: 'Source Sans 3'
     header-font: 'Source Sans 3'
     monospace-font: 'Source Code Pro'
-    # the preferred typefaces by their cuts, then the Noto families the
-    # stylesheets fall back to for scripts the typefaces lack (CJK text in
-    # a reference)
-    fonts: "Source Sans 3 ExtraLight;Source Sans 3 Light;Source Sans 3;Source Sans 3 Medium;Source Sans 3 SemiBold;Source Sans 3 ExtraBold;Source Sans 3 Black;Source Code Pro ExtraLight;Source Code Pro Light;Source Code Pro;Source Code Pro Medium;Source Code Pro SemiBold;Source Code Pro ExtraBold;Source Code Pro Black;STIX Two Math;Arial;Courier New;Times New Roman;Noto Sans;Noto Sans HK;Noto Sans JP;Noto Sans KR;Noto Sans SC;Noto Sans TC;Noto Sans Mono;Noto Sans Mono CJK HK;Noto Sans Mono CJK JP;Noto Sans Mono CJK KR;Noto Sans Mono CJK SC;Noto Sans Mono CJK TC"
+    # the Noto families the stylesheets fall back to for scripts the
+    # typefaces lack (CJK text in a reference); the typefaces themselves
+    # are declared by weight below
+    fonts: "Noto Sans;Noto Sans HK;Noto Sans JP;Noto Sans KR;Noto Sans SC;Noto Sans TC;Noto Sans Mono;Noto Sans Mono CJK HK;Noto Sans Mono CJK JP;Noto Sans Mono CJK KR;Noto Sans Mono CJK SC;Noto Sans Mono CJK TC"
     output-extensions: xml,html,pdf
     toclevels-html: 6
     docidentifier: '{{ doctype_abbr }}-{{ docnumeric | prepend: "000" | slice: -3,3 }}{% if bibdata.status.stage.abbreviation %}-{{ bibdata.status.stage.abbreviation }}{% endif %}{% if edition %}-{{ edition }}{% endif %}{% if draft %} v{{ draft }}{% endif %}'
+  # the typefaces and the weights the stylesheets ask of them. 600 and
+  # 800 come from text inside the document's SVG diagrams (the PlantUML
+  # rewrite in pdfa.xsl); the diagram text's generic sans-serif, serif
+  # and monospace are rewritten to Arial, Times New Roman and Courier
+  # New there.
+  fonts-manifest:
+    Source Sans 3: [400, 600, 700, 800]
+    Source Code Pro: [400, 700]
+    STIX Two Math: [400]
+    Arial: [400, 700]
+    Courier New: [400, 700]
+    Times New Roman: [400, 700]
 
 doctypes:
 - taste: specification # Specification # The name goes into i18n.yaml
