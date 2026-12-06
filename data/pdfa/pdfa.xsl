@@ -27,10 +27,13 @@
 	<xsl:variable name="note_bar_color">rgb(241,194,50)</xsl:variable>
 	<xsl:variable name="note_background_color">rgb(255,249,232)</xsl:variable>
 
-	<!-- PDF Association preferred typefaces -->
-	<xsl:variable name="proportional_font">Source Sans 3, STIX Two Math</xsl:variable>
+	<!-- PDF Association preferred typefaces. The Noto lists behind them are
+		the fallback for scripts the preferred typefaces have no glyphs for
+		(Japanese, Chinese, Korean): text reached through a reference carries
+		any script, and without the fallback every such glyph is a notdef box -->
+	<xsl:variable name="proportional_font">Source Sans 3, STIX Two Math, <xsl:value-of select="$font_noto_sans"/></xsl:variable>
 	<xsl:variable name="small-text-reduction">90%</xsl:variable><!-- percentage of default typeface for small text such as notes -->
-	<xsl:variable name="monospaced_font">Source Code Pro</xsl:variable>
+	<xsl:variable name="monospaced_font">Source Code Pro, <xsl:value-of select="$font_noto_sans_mono"/></xsl:variable>
 	<xsl:variable name="mono_font-reduction">90%</xsl:variable><!-- percentage of default typeface for monospaced text to reduce visual size -->
 
 	<!-- Uppercase / lowercase transformations -->
@@ -178,7 +181,7 @@
 	<xsl:template name="cover-page">
 		<xsl:param name="num"/>
 		<fo:page-sequence master-reference="cover-page" force-page-count="no-force" initial-page-number="1">
-			<fo:flow flow-name="xsl-region-body" font-family="Source Sans 3">
+			<fo:flow flow-name="xsl-region-body" font-family="{$proportional_font}">
 				<xsl:call-template name="insert_firstpage_id"><xsl:with-param name="num" select="$num"/></xsl:call-template>
 				
 				<fo:block margin-top="-3mm" role="SKIP"> <!-- -3mm because there is a space before image in the source SVG -->
