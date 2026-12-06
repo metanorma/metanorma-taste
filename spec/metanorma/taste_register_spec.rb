@@ -79,8 +79,7 @@ RSpec.describe Metanorma::TasteRegister do
       cfg = register.get_config(:"oiml-cs")
       # inherited from oiml
       expect(cfg.base_flavor).to eq("iso")
-      expect(cfg.base_override.value_attributes.fonts)
-        .to eq("Jost;Jost SemiBold;Jost Light")
+      expect(cfg.base_override.fonts_manifest).to eq("Jost" => [300, 400, 600])
       expect(cfg.base_override.value_attributes.output_extensions)
         .to include("pdf")
       # overridden by oiml-cs
