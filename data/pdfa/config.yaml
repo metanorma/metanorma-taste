@@ -19,7 +19,10 @@ base-override:
     body-font: 'Source Sans 3'
     header-font: 'Source Sans 3'
     monospace-font: 'Source Code Pro'
-    fonts: "Source Sans 3 ExtraLight;Source Sans 3 Light;Source Sans 3;Source Sans 3 Medium;Source Sans 3 SemiBold;Source Sans 3 ExtraBold;Source Sans 3 Black;Source Code Pro ExtraLight;Source Code Pro Light;Source Code Pro;Source Code Pro Medium;Source Code Pro SemiBold;Source Code Pro ExtraBold;Source Code Pro Black;STIX Two Math;Arial;Courier New;Times New Roman"
+    # the preferred typefaces by their cuts, then the Noto families the
+    # stylesheets fall back to for scripts the typefaces lack (CJK text in
+    # a reference)
+    fonts: "Source Sans 3 ExtraLight;Source Sans 3 Light;Source Sans 3;Source Sans 3 Medium;Source Sans 3 SemiBold;Source Sans 3 ExtraBold;Source Sans 3 Black;Source Code Pro ExtraLight;Source Code Pro Light;Source Code Pro;Source Code Pro Medium;Source Code Pro SemiBold;Source Code Pro ExtraBold;Source Code Pro Black;STIX Two Math;Arial;Courier New;Times New Roman;Noto Sans;Noto Sans HK;Noto Sans JP;Noto Sans KR;Noto Sans SC;Noto Sans TC;Noto Sans Mono;Noto Sans Mono CJK HK;Noto Sans Mono CJK JP;Noto Sans Mono CJK KR;Noto Sans Mono CJK SC;Noto Sans Mono CJK TC"
     output-extensions: xml,html,pdf
     toclevels-html: 6
     docidentifier: '{{ doctype_abbr }}-{{ docnumeric | prepend: "000" | slice: -3,3 }}{% if bibdata.status.stage.abbreviation %}-{{ bibdata.status.stage.abbreviation }}{% endif %}{% if edition %}-{{ edition }}{% endif %}{% if draft %} v{{ draft }}{% endif %}'
