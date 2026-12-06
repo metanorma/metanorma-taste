@@ -507,7 +507,7 @@
 				
 				<!-- yellow arc -->
 				<fo:block font-size="0pt" margin-bottom="-0.8mm">
-					<fo:instream-foreign-object content-width="197mm" content-height="2.5mm" scaling="non-uniform" fox:alt-text="Image Arc" fox:placement="Block">
+					<fo:instream-foreign-object content-width="197mm" content-height="2.75mm" scaling="non-uniform" fox:alt-text="Image Arc" fox:placement="Block">
 						<svg xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 80 40" style="enable-background:new 0 0 80 40;">
 							<path d="M0,40C0,17.9,17.9,0,40,0s40,17.9,40,40" fill="{$color_corporate_yellow}"/>
 						</svg>
@@ -580,7 +580,7 @@
 											<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
 										</fo:block>
 										<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
-											<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template><!-- To do -->
+											<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template>
 										</fo:block>
 									</fo:table-cell>
 								</fo:table-row>
