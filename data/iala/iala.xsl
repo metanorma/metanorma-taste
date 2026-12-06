@@ -2577,11 +2577,15 @@
 		<xsl:if test="$iala_guide_family and not(ancestor::mn:table[@landscape = 'true'])">
 			<!-- the published guide-family body tables set compact cells
 				(the Annex D assessment matrix spreads over four pages) -->
-			<xsl:attribute name="padding-left">2.5mm</xsl:attribute>
+			<xsl:if test="not(ancestor::mn:clause[@type = 'revision'])">
+				<xsl:attribute name="padding-left">2.5mm</xsl:attribute>
+			</xsl:if>
 			<xsl:attribute name="padding-right">1.5mm</xsl:attribute>
 			<xsl:attribute name="padding-top">0.5mm</xsl:attribute>
 			<xsl:attribute name="padding-bottom">0.5mm</xsl:attribute>
-			<xsl:attribute name="font-size">9pt</xsl:attribute>
+			<xsl:if test="not(ancestor::mn:clause[@type = 'revision'])">
+				<xsl:attribute name="font-size">9pt</xsl:attribute>
+			</xsl:if>
 			<xsl:attribute name="line-height">1.12</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="ancestor::mn:table[@landscape = 'true'] and $iala_compact_landscape">
