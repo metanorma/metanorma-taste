@@ -35,7 +35,11 @@ end
 RSpec.describe Metanorma::TasteRegister do
   describe ".fonts_manifest" do
     it "is {} for a taste that declares no fonts-manifest" do
-      expect(described_class.fonts_manifest(:pdfa)).to eq({})
+      expect(described_class.fonts_manifest(:mbxif)).to eq({})
+    end
+
+    it "carries the families and weights a taste declares" do
+      expect(described_class.fonts_manifest(:oiml)).to eq("Jost" => [300, 400, 600])
     end
 
     it "is {} for a name that is not a taste" do
