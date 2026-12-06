@@ -2024,8 +2024,12 @@
 	<xsl:template match="mn:bibitem/mn:formattedref[parent::mn:bibitem/mn:docidentifier[not(@scope)]][$iala_guide_family]" mode="update_xml_step1" priority="2">
 		<mn:formattedref>
 			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
-			<xsl:value-of select="../mn:docidentifier[not(@scope)][1]"/>
-			<xsl:text> </xsl:text>
+			<!-- <xsl:value-of select="../mn:docidentifier[not(@scope)][1]"/> -->
+			<xsl:variable name="docidentifier_bibliotag" select="../mn:docidentifier[@scope = 'biblio-tag']"/>
+			<xsl:if test="not(starts-with(normalize-space(), $docidentifier_bibliotag))">
+				<xsl:value-of select="$docidentifier_bibliotag"/>
+				<xsl:text> </xsl:text>
+			</xsl:if>
 			<xsl:apply-templates select="node()" mode="update_xml_step1"/>
 		</mn:formattedref>
 	</xsl:template>
