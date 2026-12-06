@@ -36,7 +36,7 @@
 			<xsl:when test="$iala_rescirc_legacy">34.4</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">27.5</xsl:when>
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
-			<xsl:otherwise>25.8</xsl:otherwise>
+			<xsl:otherwise>26</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
 	<xsl:variable name="marginLeftRight1">
@@ -981,7 +981,7 @@
 		<xsl:if test="$iala_is_model_course">
 			<xsl:attribute name="margin-top">12pt</xsl:attribute>
 		</xsl:if>
-		<xsl:attribute name="margin-right">8mm</xsl:attribute>
+		<!-- <xsl:attribute name="margin-right">8mm</xsl:attribute> -->
 		<xsl:attribute name="provisional-distance-between-starts">
 			<xsl:choose>
 				<xsl:when test="@root = 'preface'">0mm</xsl:when>
@@ -1000,11 +1000,14 @@
 			<xsl:attribute name="font-size">9pt</xsl:attribute>
 		</xsl:if>
 		
-		<xsl:if test="@level &lt;= 2">
+		<!-- <xsl:if test="@level = 2">-->
 			<xsl:attribute name="margin-top">2pt</xsl:attribute>
-		</xsl:if>
+		<!-- </xsl:if> -->
 		<xsl:if test="@level &gt;= 3">
-			<xsl:attribute name="margin-top">2pt</xsl:attribute>
+			<xsl:attribute name="margin-top">1.5pt</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="@level &gt;= 3 and not(preceding-sibling::mnx:item)">
+			<xsl:attribute name="margin-top">0pt</xsl:attribute>
 		</xsl:if>
 		
 		<xsl:if test="@level &gt;= 3">
@@ -1012,10 +1015,18 @@
 		</xsl:if>
 	</xsl:template>
 	
-	
 	<xsl:template name="refine_toc-item-style"><?extend?>
 		<xsl:attribute name="margin-left">0mm</xsl:attribute>
 		<xsl:attribute name="text-indent">0mm</xsl:attribute>
+	</xsl:template>
+
+	<xsl:template name="refine_toc-leader-style"><?extend?>
+		<xsl:if test="@level = 1">
+			<xsl:attribute name="font-weight">bold</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="@level &lt;= 2">
+			<xsl:attribute name="font-size">11pt</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template name="refine_toc-listof-title-style"><?extend?>
@@ -1036,7 +1047,7 @@
 		<xsl:attribute name="margin-left">0mm</xsl:attribute>
 		<xsl:attribute name="text-indent">0mm</xsl:attribute>
 		<xsl:attribute name="line-height">1.4</xsl:attribute>
-		<xsl:attribute name="margin-right">8mm</xsl:attribute>
+		<!-- <xsl:attribute name="margin-right">8mm</xsl:attribute> -->
 		<xsl:attribute name="font-style">italic</xsl:attribute>
 	</xsl:template>
 	
@@ -1068,19 +1079,23 @@
 							<xsl:apply-templates select="node()[not(self::mn:fmt-title)]"/>
 							
 							<xsl:if test="count(*) = 1 and mn:fmt-title"> <!-- if there isn't user ToC -->
-			
-								<fo:block role="SKIP" xsl:use-attribute-sets="toc-style">
 								
-									<fo:block role="TOC">
-										<xsl:apply-templates select="$contents/mnx:doc[@num = $num]/mnx:contents/mnx:item[@display = 'true']">
-											<xsl:with-param name="num" select="$num"/>
-										</xsl:apply-templates>
-									</fo:block>
-									
-									<xsl:call-template name="insertListsOf">
-										<xsl:with-param name="num" select="$num"/>
-									</xsl:call-template>
-								</fo:block>
+								<fo:block-container margin-right="8mm" role="SKIP">
+									<fo:block-container margin-right="0mm" role="SKIP">
+										<fo:block role="SKIP" xsl:use-attribute-sets="toc-style">
+										
+											<fo:block role="TOC">
+												<xsl:apply-templates select="$contents/mnx:doc[@num = $num]/mnx:contents/mnx:item[@display = 'true']">
+													<xsl:with-param name="num" select="$num"/>
+												</xsl:apply-templates>
+											</fo:block>
+											
+											<xsl:call-template name="insertListsOf">
+												<xsl:with-param name="num" select="$num"/>
+											</xsl:call-template>
+										</fo:block>
+									</fo:block-container>
+								</fo:block-container>
 							</xsl:if>
 						</fo:table-cell>
 					</fo:table-row>
@@ -2952,7 +2967,7 @@
 
 		<fo:static-content flow-name="footer" role="artifact">
 			<fo:block-container font-size="7.56pt" font-weight="bold" color="{$color_corporate_blue}" border-top="0.2pt solid black" line-height="1.43">
-				<fo:block margin-top="4.5mm">
+				<fo:block margin-top="4.2mm">
 					<!-- Publications dated before 2026 open with the
 						"IALA" association prefix -->
 					<xsl:if test="$iala_iala_prefix">
@@ -3010,14 +3025,14 @@
 						publication-date line -->
 					<xsl:if test="not($iala_is_standard and $iala_era_old)">
 						<fo:leader leader-pattern="space"/>
-						<xsl:text>P&#xa0;</xsl:text><fo:page-number />
+						<xsl:text>P&#xa0;</xsl:text><fo:page-number /><fo:wrapper role="artifact">&#xa0;</fo:wrapper>
 					</xsl:if>
 				</fo:block>
 				<xsl:if test="$iala_is_standard and $iala_era_old">
 					<fo:block text-align-last="justify">
 						<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
 						<fo:leader leader-pattern="space"/>
-						<xsl:text>P&#xa0;</xsl:text><fo:page-number />
+						<xsl:text>P&#xa0;</xsl:text><fo:page-number /><fo:wrapper role="artifact">&#xa0;</fo:wrapper>
 					</fo:block>
 				</xsl:if>
 			</fo:block-container>
