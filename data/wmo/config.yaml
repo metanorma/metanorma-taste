@@ -43,8 +43,8 @@ base-override:
     # each face is declared by the weights the stylesheet asks of it.
     # The Univers numbered sub-family names are the fontist family names
     # the backpage furniture (wmo-backpage.pdf: UniversLTStd Regular +
-    # Bold) resolves through: the 45 Light family carries the 65 Bold
-    # cut the stylesheet's bold resolves to. Stone Sans has no Regular;
+    # Bold) resolves through: the stylesheet asks the 45 Light family at
+    # bold only, which is its 65 Bold cut. Stone Sans has no Regular;
     # its Medium is the family's normal face.
     fonts: Source Han Sans
     output-extensions: xml,html,pdf,doc
@@ -52,7 +52,7 @@ base-override:
     Stone Sans ITC TT: [400, 700]
     PF Bague Sans Pro: [400]
     Univers LT Std 55: [400]
-    Univers LT Std 45 Light: [300, 700]
+    Univers LT Std 45 Light: [700]
     Source Code Pro: [400, 700]
     STIX Two Math: [400]
 doctypes:
