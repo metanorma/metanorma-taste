@@ -1235,7 +1235,8 @@
 	<!--   recommendations number only annex clauses (the Council      -->
 	<!--   recital page heading prints unnumbered).                   -->
 	<!-- ============================================================ -->
-	<xsl:template match="mn:fmt-title[@depth = '1']/mn:span[@class = 'fmt-caption-label']" mode="update_xml_step1" priority="3">		<xsl:choose>
+	<xsl:template match="mn:fmt-title[@depth = '1']/mn:span[@class = 'fmt-caption-label']" mode="update_xml_step1" priority="3">
+		<xsl:choose>
 			<xsl:when test="$iala_is_recommendation and not(ancestor::mn:annex)"/>
 			<xsl:otherwise>
 				<xsl:copy>
@@ -1248,7 +1249,19 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
-
+	
+	<!-- Add trailing dot for clause numbers for Guideline -->
+	<xsl:template match="mn:fmt-title[$iala_guide_family]/mn:span[@class = 'fmt-caption-label']" mode="update_xml_step1" priority="3">
+		<xsl:copy>
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates mode="update_xml_step1"/>
+			<xsl:if test="not(ancestor::mn:annex/mn:fmt-title[@depth = '1'])">
+				<xsl:text>.</xsl:text>
+			</xsl:if>
+		</xsl:copy>
+	</xsl:template>
+	
+	
 	<!-- Published recommendations number their annex clauses without the
 			annex letter and with a trailing dot ("1.", "2.", "2.1."): the
 			"A." prefix computed by Metanorma is dropped here. -->
@@ -1972,6 +1985,9 @@
 				<xsl:value-of select="normalize-space($fmt_title_section)"/>
 				<xsl:if test="normalize-space($fmt_title_section) = ''">
 					<xsl:value-of select="mn:fmt-title/mn:tab[1]/preceding-sibling::node()"/>
+				</xsl:if>
+				<xsl:if test="$iala_guide_family">
+					<xsl:text>.</xsl:text>
 				</xsl:if>
 			</xsl:when>
 			<xsl:otherwise>
