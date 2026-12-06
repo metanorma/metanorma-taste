@@ -40,9 +40,16 @@ base-override:
     # Math for formulas. Courier New is a system face. The Univers
     # numbered sub-family names are the fontist family names the
     # backpage furniture (wmo-backpage.pdf: UniversLTStd Regular +
-    # Bold) resolves through.
-    fonts: Stone Sans ITC TT;PF Bague Sans Pro;Univers LT Std 55;Univers LT Std 45 Light;Source Code Pro;Source Han Sans;STIX Two Math
+    # Bold) resolves through — each carries its Regular and Bold cuts,
+    # so they stay families; Stone Sans (Medium is its normal face) does
+    # too. PF Bague Sans Pro and the shared typefaces are declared by
+    # weight below.
+    fonts: Stone Sans ITC TT;Univers LT Std 55;Univers LT Std 45 Light;Source Han Sans
     output-extensions: xml,html,pdf,doc
+  fonts-manifest:
+    PF Bague Sans Pro: [400]
+    Source Code Pro: [400, 700]
+    STIX Two Math: [400]
 doctypes:
   # Governance publications (B5): plain Pantone covers
 - taste: manual
