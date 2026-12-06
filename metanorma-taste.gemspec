@@ -22,7 +22,6 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = spec.homepage
   spec.metadata["bug_tracker_uri"] = "#{spec.homepage}/issues"
 
-  # Specify which files should be added to the gem when it is released.
   spec.files = all_files_in_git
     .reject { |f| f.match(%r{\A(?:test|spec|features|bin|\.github)/}) }
     .reject { |f| f.match(%r{Rakefile|bin/rspec}) }
