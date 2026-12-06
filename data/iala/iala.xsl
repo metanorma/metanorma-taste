@@ -2579,11 +2579,9 @@
 				(the Annex D assessment matrix spreads over four pages) -->
 			<xsl:if test="not(ancestor::mn:clause[@type = 'revision'])">
 				<xsl:attribute name="padding-left">2.5mm</xsl:attribute>
-			</xsl:if>
-			<xsl:attribute name="padding-right">1.5mm</xsl:attribute>
-			<xsl:attribute name="padding-top">0.5mm</xsl:attribute>
-			<xsl:attribute name="padding-bottom">0.5mm</xsl:attribute>
-			<xsl:if test="not(ancestor::mn:clause[@type = 'revision'])">
+				<xsl:attribute name="padding-right">1.5mm</xsl:attribute>
+				<xsl:attribute name="padding-top">0.5mm</xsl:attribute>
+				<xsl:attribute name="padding-bottom">0.5mm</xsl:attribute>
 				<xsl:attribute name="font-size">9pt</xsl:attribute>
 			</xsl:if>
 			<xsl:attribute name="line-height">1.12</xsl:attribute>
