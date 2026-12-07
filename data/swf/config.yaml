@@ -15,8 +15,12 @@ base-override:
     publisher_abbr: SWF
     presentation-metadata-color-secondary: '#007724'
     presentation-metadata-backcover-text: spatialwebfoundation.org
-    fonts: Nacelle;Nacelle SemiBold;Nacelle Light
     output-extensions: xml,html,pdf,doc
+  # Nacelle Light and Nacelle SemiBold are the weights 300 and 600
+  # the stylesheets ask of the one family; the formula declares no
+  # weight for them, so the install leg asks their families
+  fonts-manifest:
+    Nacelle: [300, 400, 600]
 doctypes:
 - taste: standard
   base: standard
