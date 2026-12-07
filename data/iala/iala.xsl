@@ -1843,21 +1843,21 @@
 			this model; it applies to the standards family only. -->
 
 	<!-- Introduction: receives number 1 -->
-	<xsl:template match="mn:introduction/mn:fmt-title[not(mn:span[@class = 'fmt-caption-label'])][$iala_guide_family]" mode="update_xml_step1" priority="3">
+	<!-- <xsl:template match="mn:introduction/mn:fmt-title[not(mn:span[@class = 'fmt-caption-label'])][$iala_guide_family]" mode="update_xml_step1" priority="3">
 		<xsl:copy>
 			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
 			<mn:span class="fmt-caption-label"><mn:semx element="autonum">1</mn:semx></mn:span>
 			<mn:span class="fmt-caption-delim"><mn:tab/></mn:span>
 			<xsl:apply-templates select="node()" mode="update_xml_step1"/>
 		</xsl:copy>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- Normative references: move to the end of the document, retitle
 			"References", number after the last body clause -->
-	<xsl:template match="mn:sections/mn:references[@normative = 'true'][$iala_guide_family]" mode="update_xml_step1" priority="3">
+	<!-- <xsl:template match="mn:sections/mn:references[@normative = 'true'][$iala_guide_family]" mode="update_xml_step1" priority="3">
 		<xsl:variable name="num" select="count(../*[not(self::mn:references)]) + 2"/>
-		<!-- wrap as a clause so the heading renders through the normal
-				clause path exactly once -->
+		wrap as a clause so the heading renders through the normal
+				clause path exactly once
 		<mn:clause id="{@id}">
 			<xsl:attribute name="displayorder">998</xsl:attribute>
 			<mn:title>References</mn:title>
@@ -1869,7 +1869,7 @@
 			<mn:fmt-xref-label><mn:span class="fmt-element-name">Clause</mn:span><xsl:text> </xsl:text><mn:semx element="autonum"><xsl:value-of select="$num"/></mn:semx></mn:fmt-xref-label>
 			<xsl:apply-templates select="node()[not(self::mn:title or self::mn:fmt-title or self::mn:fmt-xref-label)]" mode="update_xml_step1"/>
 		</mn:clause>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- Further reading: follows References, numbered after it -->
 	<xsl:template match="mn:sections/mn:references[not(@normative = 'true')][$iala_guide_family]" mode="update_xml_step1" priority="3">
@@ -1965,10 +1965,10 @@
 			<xsl:when test="$iala_guide_family and self::mn:references[not(@normative = 'true')]">
 				<xsl:value-of select="count(parent::mn:sections/*[not(self::mn:references)]) + 3"/>
 			</xsl:when>
-			<xsl:when test="$iala_guide_family and self::mn:introduction">
-				<!-- the published guidelines number the Introduction as clause 1 -->
+			<!-- <xsl:when test="$iala_guide_family and self::mn:introduction">
+				the published guidelines number the Introduction as clause 1
 				<xsl:text>1</xsl:text>
-			</xsl:when>
+			</xsl:when> -->
 			<xsl:when test="$iala_is_model_course and self::mn:clause[starts-with(normalize-space(mn:title), 'Part')]">
 				<!-- the published model courses print their part dividers unnumbered -->
 			</xsl:when>
@@ -1980,9 +1980,9 @@
 				</xsl:variable>
 				<xsl:value-of select="substring-after($label, '.')"/>
 			</xsl:when>
-			<xsl:when test="$iala_guide_family and self::mn:clause[mn:fmt-title/@depth = 1][//mn:preface/mn:introduction]">
-				<!-- the preface Introduction carries clause 1: shift the body
-						clauses by one to the published numbering -->
+			<!-- <xsl:when test="$iala_guide_family and self::mn:clause[mn:fmt-title/@depth = 1][//mn:preface/mn:introduction]">
+				the preface Introduction carries clause 1: shift the body
+						clauses by one to the published numbering
 				<xsl:variable name="label">
 					<xsl:value-of select="normalize-space(mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)])"/>
 				</xsl:variable>
@@ -1992,7 +1992,7 @@
 					</xsl:when>
 					<xsl:otherwise><xsl:value-of select="$label"/></xsl:otherwise>
 				</xsl:choose>
-			</xsl:when>
+			</xsl:when> -->
 			<xsl:when test="mn:fmt-title">
 				<xsl:variable name="fmt_title_section">
 					<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]"/>
