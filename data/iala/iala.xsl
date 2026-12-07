@@ -1872,7 +1872,7 @@
 	</xsl:template> -->
 
 	<!-- Further reading: follows References, numbered after it -->
-	<xsl:template match="mn:sections/mn:references[not(@normative = 'true')][$iala_guide_family]" mode="update_xml_step1" priority="3">
+	<!-- <xsl:template match="mn:sections/mn:references[not(@normative = 'true')][$iala_guide_family]" mode="update_xml_step1" priority="3">
 		<xsl:variable name="num" select="count(../*[not(self::mn:references)]) + 3"/>
 		<mn:clause id="{@id}">
 			<xsl:attribute name="displayorder">999</xsl:attribute>
@@ -1885,14 +1885,40 @@
 			<mn:fmt-xref-label><mn:span class="fmt-element-name">Clause</mn:span><xsl:text> </xsl:text><mn:semx element="autonum"><xsl:value-of select="$num"/></mn:semx></mn:fmt-xref-label>
 			<xsl:apply-templates select="node()[not(self::mn:title or self::mn:fmt-title or self::mn:fmt-xref-label)]" mode="update_xml_step1"/>
 		</mn:clause>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- replace bibitem number in Further Reading section to dash -->
 	<xsl:template match="mn:references[contains(normalize-space(mn:fmt-title), 'Further reading')]/mn:bibitem/mn:biblio-tag/text()" mode="update_xml_step1" priority="3">
 		<xsl:text>-</xsl:text>
 	</xsl:template>
 
-<xsl:template name="processTables_Contents">
+	<xsl:template match="mn:bibliography" mode="update_xml_step1">
+		<xsl:copy>
+			<xsl:copy-of select="@*"/>
+			<!-- copy all elements from bibliography except 'Normative references' (moved to 'sections') -->
+			<xsl:for-each select="*[not(@normative='true') and not(*[@normative='true'])]">
+				<!-- <xsl:sort select="@displayorder" data-type="number"/> --> <!-- no need sort, because 'Further reading' without displayorder -->
+				<xsl:apply-templates select="." mode="update_xml_step1"/>
+			</xsl:for-each>
+		</xsl:copy>
+	</xsl:template>
+
+	<!-- Reference section: add number -->
+	<xsl:template match="mn:references[@normative = 'false'][$iala_guide_family]/mn:fmt-title" mode="update_xml_step1" priority="3">
+		<xsl:copy>
+			<xsl:copy-of select="@*"/>
+			<mn:span class="fmt-caption-label">
+				<xsl:for-each select="parent::mn:references"><!-- set context node -->
+					<xsl:call-template name="getReferencesNumber"/>
+				</xsl:for-each>
+				<xsl:text>.</xsl:text>
+			</mn:span>
+			<mn:tab/>
+			<xsl:apply-templates mode="update_xml_step1"/>
+		</xsl:copy>
+	</xsl:template>
+
+	<xsl:template name="processTables_Contents">
 		<mnx:tables>
 			<xsl:for-each select="//mn:table[not(ancestor::mn:metanorma-extension)][@id and mn:fmt-name and normalize-space(@id) != ''][not($iala_guide_family) or mn:fmt-name/mn:semx[@element = 'name' or @element = 'title']]">
 				<xsl:variable name="root">
@@ -1959,13 +1985,17 @@
 			teach the label resolution about the published numbering model. -->
 	<xsl:template name="getSection">
 		<xsl:choose>
-			<xsl:when test="$iala_guide_family and self::mn:references[@normative = 'true']">
+			<xsl:when test="$iala_guide_family and self::mn:references[@normative = 'false']">
+				<xsl:call-template name="getReferencesNumber"/>
+				<xsl:text>.</xsl:text>
+			</xsl:when>
+			<!-- <xsl:when test="$iala_guide_family and self::mn:references[@normative = 'true']">
 				<xsl:value-of select="count(parent::mn:sections/*[not(self::mn:references)]) + 2"/>
 			</xsl:when>
 			<xsl:when test="$iala_guide_family and self::mn:references[not(@normative = 'true')]">
 				<xsl:value-of select="count(parent::mn:sections/*[not(self::mn:references)]) + 3"/>
 			</xsl:when>
-			<!-- <xsl:when test="$iala_guide_family and self::mn:introduction">
+			<xsl:when test="$iala_guide_family and self::mn:introduction">
 				the published guidelines number the Introduction as clause 1
 				<xsl:text>1</xsl:text>
 			</xsl:when> -->
@@ -2011,7 +2041,12 @@
 		</xsl:choose>
 	</xsl:template>
 
-	<xsl:template name="getName">
+	<xsl:template name="getReferencesNumber">
+		<xsl:value-of select="count(ancestor::mn:metanorma/mn:sections/*[not(self::mn:references)]) + 
+						count(preceding-sibling::mn:references[@normative = 'false']) + 1"/>
+	</xsl:template>
+
+<!-- 	<xsl:template name="getName">
 		<xsl:choose>
 			<xsl:when test="$iala_guide_family and self::mn:references[@normative = 'true']">References</xsl:when>
 			<xsl:when test="$iala_guide_family and self::mn:references[not(@normative = 'true')]">Further reading</xsl:when>
@@ -2031,7 +2066,7 @@
 				<xsl:copy-of select="mn:title/node()"/>
 			</xsl:otherwise>
 		</xsl:choose>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- Published documents print reference entries as
 			"[n] <document identifier> <title>"; the formattedref built by the
@@ -2845,6 +2880,11 @@
 		<xsl:attribute name="margin-left"><xsl:value-of select="$margin_left"/>mm</xsl:attribute>
 	</xsl:template>
 
+	<xsl:template name="refine_bibliography-title-style"><?extend?>
+		<xsl:attribute name="text-align">left</xsl:attribute>
+		<xsl:attribute name="margin-bottom">10pt</xsl:attribute>
+	</xsl:template>
+
 	<xsl:template name="refine_bibitem-normative-list-style"><?extend?>
 		<xsl:attribute name="provisional-distance-between-starts">
 			<xsl:choose>
@@ -3172,6 +3212,28 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
+	
+	<!-- ====================================================================== -->
+	<!-- include 'References' / 'Further reading' section into main sections sequence, before Annexes, without new page -->
+	<!-- ====================================================================== -->
+	<xsl:template name="insertSectionsInPageSequence">
+		<xsl:element name="sections" namespace="{$namespace_full}"> <!-- save context element -->
+			<xsl:element name="page_sequence" namespace="{$namespace_full}">
+				<xsl:for-each select="/*/mn:sections/* | /*/mn:bibliography/mn:references[@normative='true']">
+					<xsl:sort select="@displayorder" data-type="number"/>
+					<xsl:apply-templates select="." mode="update_xml_step_move_pagebreak"/>
+				</xsl:for-each>
+				<xsl:for-each select="/*/mn:bibliography/*[not(@normative='true')] | 
+									/*/mn:bibliography/mn:clause[mn:references[not(@normative='true')]]">
+					<!-- note: mn:reference with 'Further reading; doesn't contain @displayorder, therefore xsl:sort omitted -->
+					<xsl:apply-templates select="." mode="update_xml_step_move_pagebreak"/>
+				</xsl:for-each>
+			</xsl:element>
+		</xsl:element>
+	</xsl:template>
+	<xsl:template name="insertBibliographyInSeparatePageSequences"/>
+	<!-- ====================================================================== -->
+	<!-- ====================================================================== -->
 
 	<xsl:variable name="IALA-Logo">
 		<xsl:copy-of select="//mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:logo/mn:image/*[local-name() = 'svg']"/>
