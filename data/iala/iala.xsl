@@ -1887,6 +1887,11 @@
 		</mn:clause>
 	</xsl:template>
 
+	<!-- replace bibitem number in Further Reading section to dash -->
+	<xsl:template match="mn:references[contains(normalize-space(mn:fmt-title), 'Further reading')]/mn:bibitem/mn:biblio-tag/text()" mode="update_xml_step1" priority="3">
+		<xsl:text>-</xsl:text>
+	</xsl:template>
+
 <xsl:template name="processTables_Contents">
 		<mnx:tables>
 			<xsl:for-each select="//mn:table[not(ancestor::mn:metanorma-extension)][@id and mn:fmt-name and normalize-space(@id) != ''][not($iala_guide_family) or mn:fmt-name/mn:semx[@element = 'name' or @element = 'title']]">
@@ -2036,7 +2041,8 @@
 			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
 			<!-- <xsl:value-of select="../mn:docidentifier[not(@scope)][1]"/> -->
 			<xsl:variable name="docidentifier_bibliotag" select="../mn:docidentifier[@scope = 'biblio-tag']"/>
-			<xsl:if test="not(starts-with(normalize-space(), $docidentifier_bibliotag))">
+			<xsl:if test="not(starts-with(normalize-space(), $docidentifier_bibliotag)) and
+			not(ancestor::mn:references[contains(normalize-space(mn:fmt-title), 'Further reading')])">
 				<xsl:value-of select="$docidentifier_bibliotag"/>
 				<xsl:text> </xsl:text>
 			</xsl:if>
@@ -2842,6 +2848,7 @@
 	<xsl:template name="refine_bibitem-normative-list-style"><?extend?>
 		<xsl:attribute name="provisional-distance-between-starts">
 			<xsl:choose>
+				<xsl:when test="ancestor::mn:references[contains(normalize-space(mn:fmt-title), 'Further reading')]">6mm</xsl:when>
 				<xsl:when test="string-length($docidentifier) = 0">0mm</xsl:when>
 				<xsl:when test="string-length($docidentifier) &gt; 19">46.5mm</xsl:when>
 				<xsl:when test="string-length($docidentifier) &gt; 10">37mm</xsl:when>
