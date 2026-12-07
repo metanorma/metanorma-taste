@@ -33,8 +33,6 @@ group :development do
   gem "rspec-command", "~> 1.0"
   gem "rubocop", "~> 1"
   gem "rubocop-performance"
-  gem "rubocop-rake"
-  gem "rubocop-rspec"
   # Build-time SCSS compiler for rake build_scss: never a runtime
   # dependency - the gem ships precompiled CSS only.
   gem "sassc-embedded", "~> 1"
