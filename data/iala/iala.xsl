@@ -1612,6 +1612,10 @@
 
 		<xsl:if test="parent::mn:dd">
 			<xsl:attribute name="margin-bottom">6pt</xsl:attribute>
+			<xsl:if test="$iala_guide_family">
+				<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
+				<xsl:attribute name="space-after">0pt</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="ancestor::*[2][self::mn:license-statement] and not(following-sibling::mn:p)">
 			<xsl:attribute name="space-after">0pt</xsl:attribute>
@@ -1728,6 +1732,12 @@
 		</xsl:if>
 
 		<xsl:copy-of select="@id"/>
+	</xsl:template>
+
+	<xsl:template name="refine_dt-block-style"><?extend?>
+		<xsl:if test="$iala_guide_family">
+				<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- rescirc: hoist the foreword content into sections. These documents
