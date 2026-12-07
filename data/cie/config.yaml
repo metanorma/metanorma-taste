@@ -1,0 +1,32 @@
+---
+flavor: cie
+owner: International Commission on Illumination (CIE)
+base-flavor: iso
+base-override:
+  filename-attributes:
+    copyright-notice: copyright.adoc
+    i18n-dictionary: i18n.yaml
+    htmlcoverpage: htmlcoverpage.html
+    htmlstylesheet-override: cover.css
+    publisher-logo: assets/cie-logo.svg
+    pdf-stylesheet-override: cie.xsl
+  value-attributes:
+    publisher: International Commission on Illumination
+    publisher_abbr: CIE
+    output-extensions: xml,html,pdf,rxl
+    body-font: Carlito, Calibri, Arial, sans-serif
+    header-font: Carlito, Calibri, Arial, sans-serif
+    monospace-font: "Source Code Pro, monospace"
+    fonts: Carlito;Raleway;Source Code Pro;Source Han Sans;STIX Two Math
+    # CIE prints its Technical Notes as "CIE TN 001:2014": the type
+    # abbreviation of the doctype, the three-digit document number, and
+    # the year of publication.
+    docidentifier: 'CIE {{ doctype_abbr }} {{ docnumeric | prepend: "000" | slice: -3,3 }}:{{ docyear }}'
+doctypes:
+  # Technical Note (TN): CIE's short technical papers. The ISO base
+  # flavour has no Technical Note type, so the document is processed as
+  # a technical report while carrying the taste's own doctype, label and
+  # identifier.
+  - taste: technical-note
+    base: technical-report
+    abbrev: TN

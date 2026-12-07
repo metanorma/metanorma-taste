@@ -91,7 +91,7 @@
 							</fo:table-cell>
 							<fo:table-cell text-align="right">
 								<!-- Example: OIML R 60-1 -->
-								<!-- <fo:block font-size="27pt" font-family="Jost SemiBold"> 
+								<!-- <fo:block font-size="27pt" font-family="Jost" font-weight="600">
 									<xsl:value-of select="$docidentifier"/>
 									<xsl:if test="$title_complementary != ''"><xsl:text> </xsl:text></xsl:if>
 									<xsl:copy-of select="$title_complementary"/>
@@ -102,7 +102,7 @@
 											<xsl:if test="$title_complementary != ''">
 												<xsl:attribute name="height">70</xsl:attribute>
 											</xsl:if>
-											<g font-family="Jost SemiBold" font-size="28pt" transform="scale({$ratio},1)">
+											<g font-family="Jost" font-weight="600" font-size="28pt" transform="scale({$ratio},1)">
 												<text x="{250 div $ratio}" y="25" text-anchor="end">
 													<xsl:value-of select="$docidentifier"/>
 												</text>
@@ -175,7 +175,7 @@
 							</fo:table-row>
 							<fo:table-row height="25mm" font-size="11pt" role="SKIP">
 								<fo:table-cell role="SKIP">
-									<fo:block role="SKIP" font-family="Jost Light">
+									<fo:block role="SKIP" font-family="Jost" font-weight="300">
 										<xsl:variable name="lang_other">
 											<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:title[@language != $curr_lang]">
 												<xsl:if test="not(preceding-sibling::mn:title[@language = current()/@language])">

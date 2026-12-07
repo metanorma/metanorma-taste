@@ -79,8 +79,7 @@ RSpec.describe Metanorma::TasteRegister do
       cfg = register.get_config(:"oiml-cs")
       # inherited from oiml
       expect(cfg.base_flavor).to eq("iso")
-      expect(cfg.base_override.value_attributes.fonts)
-        .to eq("Jost;Jost SemiBold;Jost Light")
+      expect(cfg.base_override.fonts_manifest).to eq("Jost" => [300, 400, 600])
       expect(cfg.base_override.value_attributes.output_extensions)
         .to include("pdf")
       # overridden by oiml-cs
@@ -150,6 +149,7 @@ RSpec.describe Metanorma::TasteRegister do
                            htmlintropage: "#{dir}/csa/html_csa_intro.html",
                            htmlstylesheet: "#{dir}/csa/htmlstyle.css",
                            monospacefont: "\"Source Code Pro\",monospace",
+                           number_authority: "iso-80000-1",
                            sourcehighlighter: true,
                            suppressasciimathdup: false,
                          })
@@ -559,20 +559,20 @@ RSpec.describe Metanorma::TasteRegister do
     end
 
     it "processes additive attributes correctly" do
-       # Test the additive font merge on swf, a taste with a stable,
-       # semicolon-delimited font stack. (pdfa was used here previously but
-       # its font config is tinkered with frequently, e.g. #171, which
-       # silently broke this pin.)
-       swf_fonts = "Nacelle;Nacelle SemiBold;Nacelle Light"
+       # Test the additive font merge on elf, a taste with a stable
+       # font list. (pdfa was used here previously but its font config is
+       # tinkered with frequently, e.g. #171, which silently broke this
+       # pin; swf declared its typefaces by weight and keeps no list.)
+       elf_fonts = "Source Sans 3"
        fonts = "D050000L;TeXGyreTermes;STIX Two Math;FreeSerif;FreeSans;Source Sans 3"
        attrs = [":fonts: #{fonts}"]
-       taste = described_class.get(:swf)
+       taste = described_class.get(:elf)
        result = taste.process_input_adoc_overrides(attrs, {})
-       expect(result).to include(":fonts: #{swf_fonts};#{fonts}")
+       expect(result).to include(":fonts: #{elf_fonts};#{fonts}")
 
        attrs = []
        result = taste.process_input_adoc_overrides(attrs, {})
-       expect(result).to include(":fonts: #{swf_fonts}")
+       expect(result).to include(":fonts: #{elf_fonts}")
     end
   end
 

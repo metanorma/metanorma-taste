@@ -1,0 +1,92 @@
+== copyright-statement
+=== {blank}
+
+[.text-center]
+*THE INTERNATIONAL COMMISSION ON ILLUMINATION*
+
+The International Commission on Illumination (CIE) is an organization devoted to international co-operation and exchange of information among its member countries on all matters relating to the art and science of lighting. Its membership consists of the National Committees in about 40 countries.
+
+The objectives of the CIE are:
+
+pass:[1]. To provide an international forum for the discussion of all matters relating to the science, technology and art in the fields of light and lighting and for the interchange of information in these fields between countries.
+
+pass:[2]. To develop basic standards and procedures of metrology in the fields of light and lighting.
+
+pass:[3]. To provide guidance in the application of principles and procedures in the development of international and national standards in the fields of light and lighting.
+
+pass:[4]. To prepare and publish standards, reports and other publications concerned with all matters relating to the science, technology and art in the fields of light and lighting.
+
+pass:[5]. To maintain liaison and technical interaction with other international organizations concerned with matters related to the science, technology, standardization and art in the fields of light and lighting.
+
+The work of the CIE is carried out by Technical Committees, organized in six Divisions. This work covers subjects ranging from fundamental matters to all types of lighting applications. The standards and technical reports developed by these international Divisions of the CIE are accepted throughout the world.
+
+A plenary session is held every four years at which the work of the Divisions and Technical Committees is reported and reviewed, and plans are made for the future. The CIE is recognized as the authority on all aspects of light and lighting. As such it occupies an important position among international organizations.
+
+[.text-center]
+*LA COMMISSION INTERNATIONALE DE L'ECLAIRAGE*
+
+La Commission Internationale de l'Eclairage (CIE) est une organisation qui se donne pour but la coopération internationale et l'échange d'informations entre les Pays membres sur toutes les questions relatives à l'art et à la science de l'éclairage. Elle est composée de Comités Nationaux représentant environ 40 pays.
+
+Les objectifs de la CIE sont :
+
+pass:[1]. De constituer un centre d'étude international pour toute matière relevant de la science, de la technologie et de l'art de la lumière et de l'éclairage et pour l'échange entre pays d'informations dans ces domaines.
+
+pass:[2]. D'élaborer des normes et des méthodes de base pour la métrologie dans les domaines de la lumière et de l'éclairage.
+
+pass:[3]. De donner des directives pour l'application des principes et des méthodes d'élaboration de normes internationales et nationales dans les domaines de la lumière et de l'éclairage.
+
+pass:[4]. De préparer et publier des normes, rapports et autres textes, concernant toutes matières relatives à la science, la technologie et l'art dans les domaines de la lumière et de l'éclairage.
+
+pass:[5]. De maintenir une liaison et une collaboration technique avec les autres organisations internationales concernées par des sujets relatifs à la science, la technologie, la normalisation et l'art dans les domaines de la lumière et de l'éclairage.
+
+Les travaux de la CIE sont effectués par Comités Techniques, organisés en six Divisions. Les sujets d'études s'étendent des questions fondamentales, à tous les types d'applications de l'éclairage. Les normes et les rapports techniques élaborés par ces Divisions Internationales de la CIE sont reconnus dans le monde entier.
+
+Tous les quatre ans, une Session plénière passe en revue le travail des Divisions et des Comités Techniques, en fait rapport et établit les projets de travaux pour l'avenir. La CIE est reconnue comme la plus haute autorité en ce qui concerne tous les aspects de la lumière et de l'éclairage. Elle occupe comme telle une position importante parmi les organisations internationales.
+
+[.text-center]
+*DIE INTERNATIONALE BELEUCHTUNGSKOMMISSION*
+
+Die Internationale Beleuchtungskommission (CIE) ist eine Organisation, die sich der internationalen Zusammenarbeit und dem Austausch von Informationen zwischen ihren Mitgliedsländern bezüglich der Kunst und Wissenschaft der Lichttechnik widmet. Die Mitgliedschaft besteht aus den Nationalen Komitees in rund 40 Ländern.
+
+Die Ziele der CIE sind:
+
+pass:[1]. Ein internationales Forum für Diskussionen aller Fragen auf dem Gebiet der Wissenschaft, Technik und Kunst der Lichttechnik und für den Informationsaustausch auf diesen Gebieten zwischen den einzelnen Ländern zu sein.
+
+pass:[2]. Grundnormen und Verfahren der Messtechnik auf dem Gebiet der Lichttechnik zu entwickeln.
+
+pass:[3]. Richtlinien für die Anwendung von Prinzipien und Vorgängen in der Entwicklung internationaler und nationaler Normen auf dem Gebiet der Lichttechnik zu erstellen.
+
+pass:[4]. Normen, Berichte und andere Publikationen zu erstellen und zu veröffentlichen, die alle Fragen auf dem Gebiet der Wissenschaft, Technik und Kunst der Lichttechnik betreffen.
+
+pass:[5]. Liaison und technische Zusammenarbeit mit anderen internationalen Organisationen zu unterhalten, die mit Fragen der Wissenschaft, Technik, Normung und Kunst auf dem Gebiet der Lichttechnik zu tun haben.
+
+Die Arbeit der CIE wird durch Technische Komitees geleistet, die in sechs Divisionen organisiert sind. Diese Arbeit betrifft Gebiete mit grundlegendem Inhalt bis zu allen Arten der Lichtanwendung. Die Normen und Technischen Berichte, die von diesen international zusammengesetzten Divisionen ausgearbeitet werden, sind auf der ganzen Welt anerkannt.
+
+Alle vier Jahre findet eine Session statt, in der die Arbeiten der Divisionen berichtet und überprüft werden, sowie neue Pläne für die Zukunft ausgearbeitet werden. Die CIE wird als höchste Autorität für alle Aspekte des Lichtes und der Beleuchtung angesehen. Auf diese Weise unterhält sie eine bedeutende Stellung unter den internationalen Organisationen.
+
+[.text-center]
+Published by the
+
+*COMMISSION INTERNATIONALE DE L'ECLAIRAGE*
+
+CIE Central Bureau
+
+Babenbergerstrasse 9/9A, 1010 Vienna, AUSTRIA
+
+Tel: +43 (0)1 714 31 87
+
+e-mail: ciecb@cie.co.at
+
+www.cie.co.at
+
+[.text-center]
+© {{ docyear }} International Commission on Illumination (CIE). All rights reserved.
+
+== license-statement
+=== {blank}
+
+== legal-statement
+=== {blank}
+
+== feedback-statement
+=== {blank}

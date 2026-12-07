@@ -12,10 +12,15 @@ RSpec.describe "WMO font-family chains" do # rubocop:disable RSpec/DescribeClass
   # Faces resolved from the operating system, not fontist.
   let(:system_fonts) { ["Courier New", "Arial", "Calibri", "Cambria Math"] }
 
+  # Faces provisioned by the taste: the fonts: list (families resolved
+  # without a weights declaration) and the families whose weights the
+  # fonts-manifest declares.
   let(:provisioned) do
     config = YAML.load_file(File.join(wmo_dir, "config.yaml"))
-    config.dig("base-override", "value-attributes", "fonts").split(";")
-      .map { |f| f.strip.downcase }
+    override = config["base-override"] || {}
+    fonts = override.dig("value-attributes", "fonts").to_s.split(";")
+    manifest = (override["fonts-manifest"] || {}).keys
+    (fonts + manifest).map { |f| f.strip.downcase }
   end
 
   # Static names of every font-family chain in the sheet; the

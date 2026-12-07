@@ -82,6 +82,11 @@ module Metanorma
         fonts: { delimiter: ";" },
       }.freeze
 
+      # The authority every flavor typesets numbers under unless its
+      # config says otherwise: ISO 80000-1 (comma decimal, space
+      # grouping). A document attribute of the same name wins over it.
+      DEFAULT_NUMBER_AUTHORITY = "iso-80000-1"
+
       # Initialize a new Base processor
       #
       # @param flavor [String, Symbol] The taste flavor identifier
@@ -151,6 +156,7 @@ module Metanorma
         # Add attributes from different sources
         add_file_based_overrides(override_attrs)
         add_base_configuration_overrides(override_attrs, attrs)
+        add_number_authority_overrides(override_attrs, attrs)
         add_bibliography_sort_overrides(override_attrs)
         add_urn_generation_overrides(override_attrs, attrs)
         apply_doctype_overrides(attrs, override_attrs)
@@ -277,6 +283,30 @@ module Metanorma
           item.abbrev.to_s.empty? and next
           override_attrs <<
             ":sort-biblio-#{item.abbrev}: #{item.rank}: #{item.name}"
+        end
+      end
+
+      # The number authority: +:number-authority:+ (and the configured
+      # +:number-authority-format:+) document attributes, read by isodoc
+      # and plurimath. Every flavor typesets numbers under ISO 80000-1;
+      # the config's numbers section overrides that default, and a
+      # document attribute of the same name wins over both.
+      def add_number_authority_overrides(override_attrs, attrs)
+        numbers = @config.base_override&.numbers
+        authority = numbers&.authority.to_s
+        authority = DEFAULT_NUMBER_AUTHORITY if authority.empty?
+        unless document_attribute?(attrs, "number-authority")
+          override_attrs << ":number-authority: #{authority}"
+        end
+        format = numbers&.format.to_s
+        if !format.empty? && !document_attribute?(attrs, "number-authority-format")
+          override_attrs << ":number-authority-format: #{format}"
+        end
+      end
+
+      def document_attribute?(attrs, name)
+        attrs.any? do |attr|
+          attr.start_with?(":#{name}: ") || attr == ":#{name}:"
         end
       end
 
