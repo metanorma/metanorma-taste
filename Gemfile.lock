@@ -309,35 +309,6 @@ GIT
       metanorma-generic (~> 3.5.1)
 
 GIT
-  remote: https://github.com/metanorma/metanorma-standoc
-  revision: e292c48540dafd51b39f4e6c0a82b2ed72be48e7
-  branch: main
-  specs:
-    metanorma-standoc (3.5.36)
-      addressable (~> 2.8)
-      asciidoctor (~> 2.0.0)
-      base64
-      concurrent-ruby
-      crass (~> 1.0.0)
-      csv
-      isodoc (~> 3.7.2)
-      leptris (~> 1.9.440)
-      metanorma-core (~> 0.2.3)
-      metanorma-document (~> 0.5.3)
-      metanorma-mirror
-      metanorma-plugin-glossarist (~> 0.5)
-      metanorma-plugin-lutaml (~> 0.7, >= 0.7.74)
-      metanorma-plugin-plantuml (~> 1.0.0)
-      metanorma-utils (~> 2.0.13)
-      moxml (~> 0.6.1)
-      png_conform (~> 0.1.7)
-      relaton (~> 3.1.1)
-      relaton-iev (~> 2.0)
-      svg_conform (~> 0.2.7)
-      uri
-      vectory (~> 0.13, >= 0.13.2)
-
-GIT
   remote: https://github.com/metanorma/metanorma-utils
   revision: e14409d87ffdfdf7d676f6195113e0762d04b043
   branch: main
@@ -376,8 +347,8 @@ GIT
 PATH
   remote: .
   specs:
-    metanorma-taste (1.1.31)
-      lutaml-model (~> 0.8.156)
+    metanorma-taste (1.1.39)
+      lutaml-model (~> 0.8.211)
 
 GEM
   remote: https://rubygems.org/
@@ -939,12 +910,12 @@ GEM
       rexml (~> 3.3)
       thor (~> 1.3)
       yeptris (~> 0.6.86)
-    lutaml-model (0.8.195)
+    lutaml-model (0.8.213)
       base64 (>= 0.1.1)
       bigdecimal
       canon
       concurrent-ruby
-      liquid (>= 4.0, < 6.0)
+      liquid (~> 5.14)
       moxml (~> 0.6.23)
       ostruct
       parsanol (~> 1.5.0)
@@ -1012,6 +983,29 @@ GEM
     metanorma-release (0.2.28)
       relaton (~> 3.1.1)
       thor (~> 1.0)
+    metanorma-standoc (3.5.48)
+      addressable (~> 2.8)
+      asciidoctor (~> 2.0.0)
+      base64
+      concurrent-ruby
+      crass (~> 1.0.0)
+      csv
+      isodoc (~> 3.7.2)
+      leptris (~> 1.9.440)
+      metanorma-core (~> 0.2.3)
+      metanorma-document (~> 0.5.3)
+      metanorma-mirror
+      metanorma-plugin-glossarist (~> 0.5)
+      metanorma-plugin-lutaml (~> 0.7, >= 0.7.74)
+      metanorma-plugin-plantuml (~> 1.0.0)
+      metanorma-utils (~> 2.0.13)
+      moxml (~> 0.6.1)
+      png_conform (~> 0.1.7)
+      relaton (~> 3.1.1)
+      relaton-iev (~> 2.0)
+      svg_conform (~> 0.2.7)
+      uri
+      vectory (~> 0.13, >= 0.13.2)
     metanorma-un (0.12.23)
       iso-639
       metanorma-standoc (~> 3.5.7)
@@ -1153,7 +1147,7 @@ GEM
       coderay (~> 1.1)
       method_source (~> 1.0)
       reline (>= 0.6.0)
-    pubid (2.0.60)
+    pubid (2.0.65)
       benchmark
       lutaml-model (~> 0.8)
       parsanol (~> 1.5.0)
@@ -1186,7 +1180,7 @@ GEM
     readline (0.0.4)
       reline
     regexp_parser (2.13.4)
-    relaton (3.1.19)
+    relaton (3.1.27)
       addressable (~> 2.8)
       algolia (~> 2.3.0)
       base64 (~> 0.3)
@@ -1209,7 +1203,7 @@ GEM
       loc_mods (~> 0.3.0)
       logger (~> 1.6)
       lutaml-hal (~> 0.2.8)
-      lutaml-model (~> 0.8.171)
+      lutaml-model (~> 0.8.211)
       lutaml-store (~> 0.3.11)
       mechanize (~> 2.10)
       mini_portile2 (~> 2.8.0)
@@ -1217,7 +1211,7 @@ GEM
       niso-jats (~> 0.3.4)
       parallel (~> 1.26)
       parsanol (~> 1.5.0)
-      pubid (~> 2.0.55)
+      pubid (~> 2.0.64)
       rfcxml (~> 0.4.3)
       rubyzip (~> 3.7)
       singleton
@@ -1512,13 +1506,13 @@ DEPENDENCIES
   metanorma-plateau!
   metanorma-plugin-lutaml!
   metanorma-ribose!
-  metanorma-standoc!
+  metanorma-standoc (~> 3.5.42)
   metanorma-taste!
   metanorma-utils!
   mnconvert
   pry
   rake (~> 13.0)
-  relaton (~> 3.1.8)
+  relaton (~> 3.1.24)
   relaton-iev (= 2.0.2)
   rspec (~> 3.0)
   rspec-command (~> 1.0)
@@ -1674,7 +1668,7 @@ CHECKSUMS
   lutaml-graphviz (0.1.0) sha256=790188290e17a044f8d85abe5be2a8e51f34376e0dedbfbffae58c6f40f8f267
   lutaml-hal (0.2.9) sha256=a685015d43ff7fa17e486991d8bd6d965186c2c36bd67c2c79946b0c0338f5db
   lutaml-jsonschema (0.1.30) sha256=1fdf2727c052e80e77ad467cfecba6dccccde5fa4f79119af18809e1c2ae8202
-  lutaml-model (0.8.195) sha256=0dd8921c6ae2e3908b688055d6656ff30b9d2edcc4c96e56c5352f0068a4e86f
+  lutaml-model (0.8.213) sha256=db4279fbcb95d6a3a2771f30a433925fa2e429c029073359fc4ab7f8a406792e
   lutaml-openapi (0.1.7) sha256=f8924eaf6e866a3ad60e5654541b136a2337d72edd689a48ecb27ceed0c03d80
   lutaml-path (0.2.4) sha256=cbcc1c78e3630a35bb3a33cfc2a616329b771af690faa1584f6af962d05b8be2
   lutaml-store (0.3.14) sha256=3d0004ac724ef591defe8903bcc4adce6d64c314f4a69b982ade41cd81945452
@@ -1710,8 +1704,8 @@ CHECKSUMS
   metanorma-plugin-plantuml (1.0.17) sha256=932a2d96efd9b993c8d87de3d7d49d017e3f79056962a4d54d88abd5373c38a6
   metanorma-release (0.2.28) sha256=470a9fddf5afb5d95505ab1d0637c637a4c3c8030da3ea71134c6f8dd9e6c441
   metanorma-ribose (2.9.3)
-  metanorma-standoc (3.5.36)
-  metanorma-taste (1.1.31)
+  metanorma-standoc (3.5.48) sha256=94a305e050b7dbb5a08a464d5557de7f94d8ac38e64c48fcc031b788cd8d1b70
+  metanorma-taste (1.1.39)
   metanorma-un (0.12.23) sha256=6a72e79577e25c87f191a6595c4cef9d18af7f080d10bf9932bad8a0375c6373
   metanorma-utils (2.0.16)
   method_source (1.1.0) sha256=181301c9c45b731b4769bc81e8860e72f9161ad7d66dd99103c9ab84f560f5c5
@@ -1777,7 +1771,7 @@ CHECKSUMS
   prism (2.1.0-x86_64-linux-musl) sha256=249f45981726923e259b927902246219fa25ad10a76f43849c9aee1a3d3ec5b8
   process_executer (4.1.3) sha256=57f4b179fbb6e947676e179187ea6ec64a35d7125eaa31e2b9a1fe91ff18abf0
   pry (0.16.1) sha256=d92d82c86e7f2dc34beec6d2892d5cf5ea517eea22eed3ceabb38ee62a98accc
-  pubid (2.0.60) sha256=36b6f8b8a752290255f3c47334758dc06903357db7c4afbd5ccb12e81ac42219
+  pubid (2.0.65) sha256=abd11c58b76857bdfae639728a88e20955e31ec1ed6576c6af8b72e020ee3389
   public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rack (3.2.9) sha256=8235c1d08f0c461bedcff4413bbeba888173e5b09e1332ae951c98f0ee460dcc
@@ -1792,7 +1786,7 @@ CHECKSUMS
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   readline (0.0.4) sha256=6138eef17be2b98298b672c3ea63bf9cb5158d401324f26e1e84f235879c1d6a
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
-  relaton (3.1.19) sha256=686b26bd8039eeca9e0ecbaca536ab7f1ad664c276f3d2bc07869bcec5d3b33e
+  relaton (3.1.27) sha256=5b24790f15431db334e868a08f9bdf87cb30cd3e5fc0d58b4218a88fc628ef7d
   relaton-iev (2.0.2) sha256=ec77f5ad4700c8856aaacf9655eaf026c4a87acdfb17eca9af53520e8bf5b638
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
   rexml (3.4.4) sha256=19e0a2c3425dfbf2d4fc1189747bdb2f849b6c5e74180401b15734bc97b5d142
