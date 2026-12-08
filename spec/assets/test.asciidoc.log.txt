@@ -1,0 +1,14 @@
+= Document title
+Author
+:boilerplate-authority: /Users/hassan/metanorma/.lanes/metanorma-taste/206-03-metanorma-taste-add-pdf-to-iala-formats/data/evs/copyright.adoc
+:publisher_logo: /Users/hassan/metanorma/.lanes/metanorma-taste/206-03-metanorma-taste-add-pdf-to-iala-formats/data/evs/logo.png
+:i18nyaml: /Users/hassan/metanorma/.lanes/metanorma-taste/206-03-metanorma-taste-add-pdf-to-iala-formats/data/evs/i18n.yaml
+:pdf-stylesheet-override: /Users/hassan/metanorma/.lanes/metanorma-taste/206-03-metanorma-taste-add-pdf-to-iala-formats/data/evs/evs.xsl
+:publisher: Estonian Centre for Standardisation and Accreditation
+:publisher_abbr: EVS
+:output-extensions: xml,html,pdf,doc,presentation
+:number-authority: iso-80000-1
+:docfile: test.adoc
+
+== Scope
+This is a blank document

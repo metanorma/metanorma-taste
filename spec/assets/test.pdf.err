@@ -1,0 +1,2 @@
+The contents of fo:region-body on page ii exceed its viewport by 5385 millipoints. (See position 1:5033)
+Please check the PDF and if necessary, report this issue at the following link: https://github.com/metanorma/mn-native-pdf/issues/new, and attach the XSL-FO file or fragment: '/Users/hassan/metanorma/.lanes/metanorma-taste/206-03-metanorma-taste-add-pdf-to-iala-formats/spec/assets/test.pdf.fo.xml'.
