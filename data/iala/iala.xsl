@@ -1308,6 +1308,37 @@
 		</fo:block>
 	</xsl:template>
 
+	<!-- move References and Further Reading before Annexes -->
+	<xsl:template name="processMainSectionsDefault_Contents">
+		<xsl:variable name="nodes_sections_">
+			<xsl:for-each select="/*/mn:sections/*">
+				<node id="{@id}"/>
+			</xsl:for-each>
+		</xsl:variable>
+		<xsl:variable name="nodes_sections" select="xalan:nodeset($nodes_sections_)"/>
+		
+		<xsl:for-each select="/*/mn:sections/* | /*/mn:bibliography/mn:references[@normative='true'] |
+			/*/mn:bibliography/mn:clause[mn:references[@normative='true']]">
+			<xsl:sort select="@displayorder" data-type="number"/>
+			<!-- process Section's title -->
+			<xsl:variable name="preceding-sibling_id" select="$nodes_sections/node[@id = current()/@id]/preceding-sibling::node[1]/@id"/>
+			<xsl:if test="$preceding-sibling_id != ''">
+				<xsl:apply-templates select="parent::*/*[@type = 'section-title' and @id = $preceding-sibling_id and not(@displayorder)]" mode="contents_no_displayorder"/>
+			</xsl:if>
+			<xsl:apply-templates select="." mode="contents"/>
+		</xsl:for-each>
+		
+		<xsl:for-each select="/*/mn:bibliography/*[not(@normative='true') and not(mn:references[@normative='true'])][count(.//mn:bibitem[not(@hidden) = 'true']) &gt; 0] | 
+								/*/mn:bibliography/mn:clause[mn:references[not(@normative='true')]][count(.//mn:bibitem[not(@hidden) = 'true']) &gt; 0]">
+			<xsl:apply-templates select="." mode="contents"/>
+		</xsl:for-each>
+		
+		<xsl:for-each select="/*/mn:annex">
+			<xsl:sort select="@displayorder" data-type="number"/>
+			<xsl:apply-templates select="." mode="contents"/>
+		</xsl:for-each>
+	</xsl:template><!-- END: processMainSectionsDefault_Contents -->
+
 	<!-- ============================================================ -->
 	<!-- Published standards carry no table captions (and therefore no -->
 	<!-- List of Tables in the contents); recommendations keep them.   -->
