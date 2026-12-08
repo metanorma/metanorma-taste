@@ -1175,6 +1175,9 @@
 		<xsl:if test="$level = 4">
 			<xsl:attribute name="font-size">11pt</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="ancestor::mn:annex and $level = 2">
+			<xsl:attribute name="space-before">20pt</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- the information-paper leaflet prints its definition entries as
@@ -1255,7 +1258,7 @@
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="update_xml_step1"/>
-			<xsl:if test="not(ancestor::mn:annex/mn:fmt-title[@depth = '1'])">
+			<xsl:if test="not(../parent::mn:annex)"> <!-- ancestor::mn:annex/mn:fmt-title[@depth = '1'] -->
 				<xsl:text>.</xsl:text>
 			</xsl:if>
 		</xsl:copy>
@@ -2845,6 +2848,9 @@
 				<xsl:attribute name="keep-with-previous">always</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
+		<xsl:if test="$iala_guide_family and parent::mn:ol">
+			<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- rescirc operative items carry the computed period label on the li,
@@ -3147,6 +3153,15 @@
 	</xsl:template>
 	<xsl:template match="mn:annex[$iala_is_manual]" mode="contents" priority="3">
 		<xsl:apply-templates mode="contents"/>
+	</xsl:template>
+
+	<!-- omit line break for Annex title -->
+	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-delim']/mn:br[$iala_guide_family]" mode="update_xml_step1" priority="4">
+		<mn:tab/>
+	</xsl:template>
+	
+	<xsl:template name="refine_annex-title-style"><?extend?>
+		<xsl:attribute name="text-align">left</xsl:attribute>
 	</xsl:template>
 
 	<!-- the printed MRCP Contents carries no level-1 entries (the Word ToC
