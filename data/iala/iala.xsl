@@ -1365,6 +1365,14 @@
 		<xsl:attribute name="color"><xsl:value-of select="$color_secondary_gray"/></xsl:attribute>
 	</xsl:attribute-set>
 
+	<xsl:attribute-set name="table-name-style"><?extend?>
+		<xsl:attribute name="font-size">11pt</xsl:attribute>
+		<xsl:attribute name="font-weight">normal</xsl:attribute>
+		<xsl:attribute name="font-style">italic</xsl:attribute>
+		<xsl:attribute name="color"><xsl:value-of select="$color_secondary_gray"/></xsl:attribute>
+		<xsl:attribute name="space-before">12pt</xsl:attribute>
+		<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
+	</xsl:attribute-set>
 
 	<!-- ============================================================ -->
 	<!-- ============================================================ -->
@@ -2348,6 +2356,10 @@
 	</xsl:template>
 
 	<xsl:template match="mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-delim']" mode="update_xml_step1" priority="4">
+		<padding value="5mm"/>
+	</xsl:template>
+	
+	<xsl:template match="mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-delim']" mode="update_xml_step1" priority="4">
 		<padding value="5mm"/>
 	</xsl:template>
 	
