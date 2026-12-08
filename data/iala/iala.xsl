@@ -2866,6 +2866,10 @@
 		<xsl:if test="$iala_rescirc_legacy and self::mn:ol">
 			<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="$iala_guide_family and self::mn:ul">
+			<xsl:attribute name="provisional-distance-between-starts">7mm</xsl:attribute>
+			<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- Published recital lists run a slightly wider item gap (the base
@@ -2876,6 +2880,15 @@
 			letter keeps its last two items bound so the printed page break
 			inside the list reproduces. -->
 	<xsl:template name="refine_list-item-style">
+		<xsl:if test="$iala_guide_family and parent::mn:ol">
+			<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="$iala_guide_family and parent::mn:ul">
+			<xsl:if test="not(preceding-sibling::mn:li)">
+				<xsl:attribute name="margin-top">7pt</xsl:attribute>
+			</xsl:if>
+			<xsl:attribute name="margin-bottom">7pt</xsl:attribute>
+		</xsl:if>
 		<xsl:if test="ancestor::mn:table">
 			<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
 		</xsl:if>
@@ -2893,9 +2906,6 @@
 			<xsl:if test="count(following-sibling::mn:li) &lt;= 1">
 				<xsl:attribute name="keep-with-previous">always</xsl:attribute>
 			</xsl:if>
-		</xsl:if>
-		<xsl:if test="$iala_guide_family and parent::mn:ol">
-			<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
 
