@@ -560,8 +560,8 @@
 				
 				<fo:block-container height="10mm" role="SKIP"><fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block></fo:block-container>
 				
-				<fo:block-container margin-left="17mm">
-					<fo:block-container margin-left="0mm">
+				<fo:block-container margin-left="17mm" margin-right="55mm">
+					<fo:block-container margin-left="0mm" margin-right="0mm">
 						<fo:table table-layout="fixed" width="100%" role="SKIP">
 							<fo:table-body role="SKIP">
 								<fo:table-row role="SKIP" height="100mm">
