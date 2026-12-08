@@ -31,7 +31,7 @@ Gem::Specification.new do |spec|
   spec.bindir = "bin"
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "lutaml-model", "~> 0.8.214", "!= 0.8.215"
+  spec.add_dependency "lutaml-model", "~> 0.8.214", "!= 0.8.215", "!= 0.8.216"
   spec.add_dependency "singleton"
   spec.add_dependency "uniword"
 end
