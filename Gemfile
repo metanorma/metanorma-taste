@@ -26,6 +26,8 @@ group :development do
   gem "rspec-command", "~> 1.0"
   gem "rubocop", "~> 1"
   gem "rubocop-performance"
+  gem "rubocop-rake"
+  gem "rubocop-rspec"
   gem "sassc-embedded", "~> 1"
   gem "simplecov", "~> 0.15"
 end
