@@ -2176,7 +2176,10 @@
 	<!-- the published model-course contents carry no Foreword entry -->
 	<xsl:template match="mn:foreword[$iala_is_model_course]" mode="contents" priority="3"/>
 	<!-- the published guide-family contents list no annex entries -->
-	<xsl:template match="mn:annex[$iala_guide_family]" mode="contents" priority="3"/>
+	<!--<xsl:template match="mn:annex[$iala_guide_family]" mode="contents" priority="3"/> -->
+	
+	<!-- Only level 1 headings (i.e. Annex title (Head 1) and Appendix title (Head 1) are included for an annex or appendix in the TOC. -->
+	<xsl:template match="mn:annex/*[$iala_guide_family]" mode="contents" priority="3"/>
 
 	<!-- Landscape pages for wide tables                              -->
 	<!-- ============================================================ -->
