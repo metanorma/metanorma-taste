@@ -2061,11 +2061,14 @@
 				<xsl:variable name="fmt_title_section">
 					<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]"/>
 				</xsl:variable>
-				<xsl:value-of select="normalize-space($fmt_title_section)"/>
-				<xsl:if test="normalize-space($fmt_title_section) = ''">
-					<xsl:value-of select="mn:fmt-title/mn:tab[1]/preceding-sibling::node()"/>
-				</xsl:if>
-				<xsl:if test="$iala_guide_family">
+				<xsl:variable name="title_value">
+					<xsl:value-of select="normalize-space($fmt_title_section)"/>
+					<xsl:if test="normalize-space($fmt_title_section) = ''">
+						<xsl:value-of select="mn:fmt-title/mn:tab[1]/preceding-sibling::node()"/>
+					</xsl:if>
+				</xsl:variable>
+				<xsl:value-of select="$title_value"/>
+				<xsl:if test="$iala_guide_family and normalize-space($title_value) != ''">
 					<xsl:text>.</xsl:text>
 				</xsl:if>
 			</xsl:when>
