@@ -1284,8 +1284,8 @@
 		</xsl:choose>
 	</xsl:template>
 	
-	<!-- Add trailing dot for clause numbers for Guideline -->
-	<xsl:template match="mn:fmt-title[$iala_guide_family]/mn:span[@class = 'fmt-caption-label']" mode="update_xml_step1" priority="3">
+	<!-- Add trailing dot for clause numbers for Guideline and Standard -->
+	<xsl:template match="mn:fmt-title[$iala_guide_family or $iala_is_standard]/mn:span[@class = 'fmt-caption-label']" mode="update_xml_step1" priority="3">
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
 			<xsl:apply-templates mode="update_xml_step1"/>
@@ -2058,7 +2058,7 @@
 			teach the label resolution about the published numbering model. -->
 	<xsl:template name="getSection">
 		<xsl:choose>
-			<xsl:when test="$iala_guide_family and self::mn:references[@normative = 'false']">
+			<xsl:when test="($iala_guide_family or $iala_is_standard) and self::mn:references[@normative = 'false']">
 				<xsl:call-template name="getReferencesNumber"/>
 				<xsl:text>.</xsl:text>
 			</xsl:when>
@@ -2107,7 +2107,7 @@
 					</xsl:if>
 				</xsl:variable>
 				<xsl:value-of select="$title_value"/>
-				<xsl:if test="$iala_guide_family and normalize-space($title_value) != ''">
+				<xsl:if test="($iala_guide_family or $iala_is_standard) and normalize-space($title_value) != ''">
 					<xsl:text>.</xsl:text>
 				</xsl:if>
 			</xsl:when>
