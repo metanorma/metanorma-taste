@@ -1199,6 +1199,10 @@
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="$iala_is_standard and $level = 1">
+			<!-- rule after title, no need big space -->
+			<xsl:attribute name="space-after">4pt</xsl:attribute>
+		</xsl:if>
 		<xsl:if test="$level = 2 or $level = 3">
 			<!-- <xsl:attribute name="font-size">11pt</xsl:attribute> To do --> 
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
@@ -1261,6 +1265,24 @@
 	<xsl:template match="mn:fmt-title[@depth = '3']/text()[1][following-sibling::*[1][self::mn:tab]][translate(substring(., 1, 1), '0123456789.', '') = '']">
 		<fo:inline font-size="11pt"><xsl:value-of select="."/></fo:inline>
 	</xsl:template>
+
+
+	<!-- Add rule after Section title, for Standard -->
+	<xsl:template match="mn:fmt-title[@depth = '1'][ancestor::mn:sections][$iala_is_standard]" mode="update_xml_step1" priority="3">
+		<xsl:copy>
+			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
+			<xsl:apply-templates mode="update_xml_step1"/>
+		</xsl:copy>
+		<mn:title-rule/>
+	</xsl:template>
+	
+	<xsl:template match="mn:title-rule">
+		<!-- small horizontal line -->
+		<fo:block keep-with-next="always" space-after="2.5mm" margin-left="-1mm" font-size="1pt" role="SKIP">
+			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt"/>
+		</fo:block>
+	</xsl:template>
+
 
 	<!-- ============================================================ -->
 	<!-- Published-PDF parity for clause numbering:                   -->
