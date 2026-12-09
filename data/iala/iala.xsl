@@ -316,9 +316,15 @@
 				
 			<!-- Cover page -->
 			<fo:simple-page-master master-name="cover-page" page-width="{$pageWidth}mm" page-height="{$pageHeight}mm">
-				<fo:region-body margin-top="48mm" margin-bottom="31mm" margin-left="6mm" margin-right="7mm"/>
+				<xsl:variable name="cover-page-footer-extent">
+					<xsl:choose>
+						<xsl:when test="$iala_is_standard">40</xsl:when>
+						<xsl:otherwise>31</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
+				<fo:region-body margin-top="48mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="6mm" margin-right="7mm"/>
 				<fo:region-before region-name="cover-page-header" extent="48mm" />
-				<fo:region-after region-name="cover-page-footer" extent="31mm"/>
+				<fo:region-after region-name="cover-page-footer" extent="{$cover-page-footer-extent}mm"/>
 				<fo:region-start extent="6mm"/>
 				<fo:region-end extent="7mm"/>
 			</fo:simple-page-master>
@@ -471,13 +477,19 @@
 					<!-- Legacy brand (<= 2023): Saint Germain address block and the
 						bilingual organization name of the former association -->
 					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_legacy">
-						<fo:block text-align="center" font-size="6pt" role="SKIP">
-							<fo:block margin-top="4mm">10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-							<fo:block>Tél. +33 (0)1 34 51 70 01 – contact@iala-aism.org</fo:block>
-							<fo:block font-weight="bold" color="{$color_corporate_blue}">www.iala-aism.org</fo:block>
-							<fo:block color="{$color_corporate_blue}" margin-top="1.5mm">International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
-							<fo:block color="{$color_corporate_blue}">Association Internationale de Signalisation Maritime</fo:block>
-						</fo:block>
+						<fo:block-container margin-left="17mm" margin-top="6mm" font-size="8pt" line-height="1.21" role="SKIP">
+							<fo:block-container margin-left="0mm" role="SKIP">
+								<fo:block color="rgb(128, 128, 128)" role="SKIP">
+									<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
+									<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:basic-link external-destination="mailto:contact@iala-aism.org" fox:alt-text="contact@iala-aism.org">contact@iala-aism.org</fo:basic-link></fo:block>
+								</fo:block>
+								<fo:block font-size="9pt" font-weight="bold" color="{$color_corporate_blue}" margin-top="1mm" margin-bottom="1mm">www.iala-aism.org</fo:block>
+								<fo:block color="{$color_corporate_blue}" role="SKIP">
+									<fo:block>International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
+									<fo:block color="{$color_corporate_blue}">Association Internationale de Signalisation Maritime</fo:block>
+								</fo:block>
+							</fo:block-container>
+						</fo:block-container>
 					</xsl:when>
 					<!-- Transitional brand (2024-2025): legacy address block with the
 						new organization name and iala.int -->
@@ -569,6 +581,9 @@
 								<fo:table-row role="SKIP" height="100mm">
 									<fo:table-cell role="SKIP" font-size="25pt" text-transform="uppercase" line-height="1.07">
 										<fo:block>
+											<xsl:if test="$iala_is_standard">
+												<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
+											</xsl:if>
 											<!-- Example: G1199 -->
 											<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
 										</fo:block>
@@ -593,6 +608,9 @@
 											<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
 										</fo:block>
 										<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
+											<xsl:if test="$iala_is_standard">
+												<xsl:attribute name="margin-bottom">10mm</xsl:attribute>
+											</xsl:if>
 											<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template>
 										</fo:block>
 									</fo:table-cell>
