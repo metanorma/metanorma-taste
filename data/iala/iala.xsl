@@ -18,6 +18,7 @@
 			<xsl:when test="$iala_rescirc_legacy">30.5</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:when test="$iala_is_letter">28.5</xsl:when>
+			<xsl:when test="$iala_is_standard">27.5</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -36,6 +37,7 @@
 			<xsl:when test="$iala_rescirc_legacy">34.4</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">27.5</xsl:when>
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
+			<xsl:when test="$iala_is_standard">30</xsl:when>
 			<xsl:otherwise>26</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -3015,6 +3017,9 @@
 			<xsl:otherwise>
 				<fo:static-content flow-name="header" role="artifact">
 					<fo:block text-align="right" margin-top="7.5mm" margin-right="-4.5mm" font-size="0pt">
+						<xsl:if test="$iala_is_standard">
+							<xsl:attribute name="margin-right">-1mm</xsl:attribute>
+						</xsl:if>
 						<xsl:if test="xalan:nodeset($IALA-Logo)/*">
 							<fo:instream-foreign-object content-width="7.25mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
 								<xsl:copy-of select="$IALA-Logo"/>
