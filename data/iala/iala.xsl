@@ -562,14 +562,14 @@
 							<xsl:text>IALA </xsl:text>
 						</xsl:if>
 						<xsl:call-template name="getVariable"><xsl:with-param name="variable">doctype_full</xsl:with-param></xsl:call-template>
-					</fo:block>
-					<!-- Published recommendations print the recital qualifier as the
+						
+						<!-- Published recommendations print the recital qualifier as the
 							second banner line, in the case the document prints -->
-					<xsl:if test="$iala_is_recommendation and $iala_normativity != ''">
-						<fo:block font-size="25pt" font-weight="bold" margin-left="17mm" margin-right="17mm">
+						<xsl:if test="$iala_is_recommendation and $iala_normativity != ''">
+							<xsl:value-of select="$linebreak"/>
 							<xsl:value-of select="$iala_normativity"/>
-						</fo:block>
-					</xsl:if>
+						</xsl:if>
+					</fo:block>
 				</fo:block-container>
 				
 				<fo:block-container height="10mm" role="SKIP"><fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block></fo:block-container>
