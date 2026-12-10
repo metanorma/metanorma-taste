@@ -646,35 +646,29 @@
 		<xsl:if test="$iala_is_standard and $iala_era_old">
 			<fo:page-sequence master-reference="page" format="1" force-page-count="no-force">
 				<fo:flow flow-name="xsl-region-body">
-					<fo:block-container margin-left="7mm" margin-right="4mm">
-						<xsl:choose>
-							<xsl:when test="/mn:metanorma/mn:preface/mn:clause[@type = 'recitals'] | /mn:metanorma/mn:sections/mn:clause[@type = 'recitals']">
-								<fo:block font-size="15pt" color="{$color_corporate_blue}" margin-top="17mm" margin-bottom="12mm" text-transform="uppercase">
-									<xsl:apply-templates select="(/mn:metanorma/mn:preface/mn:clause[@type = 'recitals'] | /mn:metanorma/mn:sections/mn:clause[@type = 'recitals'])[1]/mn:fmt-title" mode="iala_recitals_title"/>
-								</fo:block>
-								<fo:block font-size="10pt" line-height="1.4" text-align="justify">
-									<xsl:for-each select="(/mn:metanorma/mn:preface/mn:clause[@type = 'recitals'] | /mn:metanorma/mn:sections/mn:clause[@type = 'recitals'])[1]/mn:p">
-										<fo:block margin-bottom="2.5mm">
-											<xsl:apply-templates select="."/>
-										</fo:block>
-									</xsl:for-each>
-								</fo:block>
-							</xsl:when>
-							<xsl:otherwise>
-							<fo:block font-size="15pt" color="{$color_corporate_blue}" margin-top="17mm" margin-bottom="12mm">
-								THE GENERAL ASSEMBLY
-							</fo:block>
-							<fo:block font-size="10pt" line-height="1.4" text-align="justify">
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">BEARING IN MIND</fo:inline> the provisions of the United Nations Convention on the Law of the Sea (UNCLOS) and the International Convention for the Safety of Life at Sea (SOLAS),</fo:block>
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">RECOGNIZING</fo:inline> that the aim of IALA is to foster the safe, economic and efficient movement of vessels, through improvement and harmonization of Marine Aids to Navigation world-wide,</fo:block>
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">RECALLING</fo:inline> article 7 of the IALA Constitution regarding the authority, duties and functions of the General Assembly,</fo:block>
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">RECALLING ALSO</fo:inline> that a goal of the work of IALA is that Marine Aids to Navigation are developed and harmonized through international cooperation and the provision of standards as described in the Strategic Vision,</fo:block>
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">HAVING CONSIDERED</fo:inline> the advice of the Council provided to General Assembly at its 13th Session,</fo:block>
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">APPROVES</fo:inline> the IALA Standard <xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:docnumber)"/>&#160;<xsl:apply-templates select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main']/node()"/>, and</fo:block>
-								<fo:block margin-bottom="2.5mm"><fo:inline font-weight="bold">INVITES</fo:inline> members and Marine Aids to Navigation authorities world-wide to undertake to implement the provisions of the Standard.</fo:block>
-							</fo:block>
-							</xsl:otherwise>
-						</xsl:choose>
+					<fo:block-container margin-left="7mm" margin-right="9.5mm">
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<xsl:choose>
+								<xsl:when test="/mn:metanorma/mn:preface/mn:clause[@type = 'recitals'] | /mn:metanorma/mn:sections/mn:clause[@type = 'recitals']">
+									<xsl:apply-templates select="(/mn:metanorma/mn:preface/mn:clause[@type = 'recitals'] | /mn:metanorma/mn:sections/mn:clause[@type = 'recitals'])[1]/node()"/>
+								</xsl:when>
+								<xsl:otherwise>
+									<xsl:variable name="clause_general_assembly_default">
+										<mn:clause type="recitals">
+											<mn:fmt-title depth="1" id="_clause_general_assembly_default_title">The General Assembly</mn:fmt-title>
+											<mn:p><mn:strong>BEARING IN MIND</mn:strong> the provisions of the United Nations Convention on the Law of the Sea (UNCLOS) and the International Convention for the Safety of Life at Sea (SOLAS),</mn:p>
+											<mn:p><mn:strong>RECOGNIZING</mn:strong> that the aim of IALA is to foster the safe, economic and efficient movement of vessels, through improvement and harmonization of Marine Aids to Navigation world-wide,</mn:p>
+											<mn:p><mn:strong>RECALLING</mn:strong> article 7 of the IALA Constitution regarding the authority, duties and functions of the General Assembly,</mn:p>
+											<mn:p><mn:strong>RECALLING ALSO</mn:strong> that a goal of the work of IALA is that Marine Aids to Navigation are developed and harmonized through international cooperation and the provision of standards as described in the Strategic Vision,</mn:p>
+											<mn:p><mn:strong>HAVING CONSIDERED</mn:strong> the advice of the Council provided to General Assembly at its 13th Session,</mn:p>
+											<mn:p><mn:strong>APPROVES</mn:strong> the IALA Standard <xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:docnumber)"/>&#160;<xsl:apply-templates select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main']/node()"/>, and</mn:p>
+											<mn:p><mn:strong>INVITES</mn:strong> members and Marine Aids to Navigation authorities world-wide to undertake to implement the provisions of the Standard.</mn:p>
+										</mn:clause>
+									</xsl:variable>
+									<xsl:apply-templates select="xalan:nodeset($clause_general_assembly_default)/mn:clause/node()"/>
+								</xsl:otherwise>
+							</xsl:choose>
+						</fo:block-container>
 					</fo:block-container>
 				</fo:flow>
 			</fo:page-sequence>
@@ -965,9 +959,9 @@
 			and suppressed from every other flow, the contents included. -->
 	<xsl:template match="mn:clause[@type = 'recitals']" mode="contents"/>
 	<xsl:template match="mn:clause[@type = 'recitals']" priority="3"/>
-	<xsl:template match="mn:clause[@type = 'recitals']/mn:fmt-title" mode="iala_recitals_title">
+	<!-- <xsl:template match="mn:clause[@type = 'recitals']/mn:fmt-title" mode="iala_recitals_title">
 		<xsl:value-of select="."/>
-	</xsl:template>
+	</xsl:template> -->
 
 	<xsl:attribute-set name="toc-title-style"><?extend?>
 		<xsl:attribute name="font-size">28pt</xsl:attribute>
@@ -1216,6 +1210,14 @@
 		</xsl:if>
 		<xsl:if test="ancestor::mn:annex and $level = 2">
 			<xsl:attribute name="space-before">20pt</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="../@type = 'recitals'">
+			<xsl:attribute name="font-family">Arial</xsl:attribute>
+			<xsl:attribute name="font-size">20pt</xsl:attribute>
+			<xsl:attribute name="font-weight">normal</xsl:attribute>
+			<xsl:attribute name="margin-top">6mm</xsl:attribute>
+			<xsl:attribute name="margin-bottom">14.5mm</xsl:attribute>
+			<xsl:attribute name="color">rgb(0, 32, 96)</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
 
@@ -1829,7 +1831,11 @@
 				</xsl:otherwise>
 			</xsl:choose>
 		</xsl:if>
-
+		<xsl:if test="ancestor::mn:clause[@type = 'recitals']">
+			<xsl:attribute name="line-height">1.22</xsl:attribute>
+			<xsl:attribute name="space-after">12pt</xsl:attribute>
+			<xsl:attribute name="text-align">left</xsl:attribute>
+		</xsl:if>
 		<xsl:copy-of select="@id"/>
 	</xsl:template>
 
