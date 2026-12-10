@@ -18,6 +18,11 @@ instance WmoTasteLabelStyle < LabelStyle {
   // * IHO annexes switch between "Annex" and "Appendix" (xref annexlbl, obligation-driven) — same obligation-condition gap as ITU
 
 
+  // Figures, tables and formulas number per chapter, "Figure 9-1": the
+  // IHO stack numbers every asset hierarchically with "-"
+  // (isodoc/iho/xref.rb: hierarchical_asset_names, hiersep), in the body
+  // and in annexes.
+
   // EXTRACTION NOTES:
   // * the taste inherits its parent flavor scheme; taste i18n carries doctype vocabulary only, no label overrides
 
@@ -278,19 +283,20 @@ instance AnnexExampleLabeller < Labeller {
 
 // Figure labeling
 instance FigureLabelTemplate < LabelTemplate {
-  pattern = "{figure} %n"
+  pattern = "{figure} %pn-%n"
   definition "Template for local figure references in the main document"
 }
 
 instance FigureGlobalLabelTemplate < LabelTemplate {
-  pattern = "{figure} %n"
+  pattern = "{figure} %pn-%n"
   definition "Template for global figure references in the main document"
 }
 
 instance FigureLabeller < Labeller {
   id = "figure_labeller"
   sequence = DecimalNumericSequence
-  context = DocumentContext
+  context = ClauseContext
+  parent = ClauseLabeller
   type = "figure"
   template = FigureLabelTemplate
   global_template = FigureGlobalLabelTemplate
@@ -298,12 +304,12 @@ instance FigureLabeller < Labeller {
 }
 
 instance AnnexFigureLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn.%n"
+  pattern = "{figure} %pn-%n"
   definition "Template for local figure references in annexes"
 }
 
 instance AnnexFigureGlobalLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn.%n"
+  pattern = "{figure} %pn-%n"
   definition "Template for global figure references in annexes"
 }
 
@@ -342,19 +348,20 @@ instance SubfigureLabeller < Labeller {
 
 // Table labeling
 instance TableLabelTemplate < LabelTemplate {
-  pattern = "{table} %n"
+  pattern = "{table} %pn-%n"
   definition "Template for local table references in the main document"
 }
 
 instance TableGlobalLabelTemplate < LabelTemplate {
-  pattern = "{table} %n"
+  pattern = "{table} %pn-%n"
   definition "Template for global table references in the main document"
 }
 
 instance TableLabeller < Labeller {
   id = "table_labeller"
   sequence = DecimalNumericSequence
-  context = DocumentContext
+  context = ClauseContext
+  parent = ClauseLabeller
   type = "table"
   template = TableLabelTemplate
   global_template = TableGlobalLabelTemplate
@@ -362,12 +369,12 @@ instance TableLabeller < Labeller {
 }
 
 instance AnnexTableLabelTemplate < LabelTemplate {
-  pattern = "{table} %pn.%n"
+  pattern = "{table} %pn-%n"
   definition "Template for local table references in annexes"
 }
 
 instance AnnexTableGlobalLabelTemplate < LabelTemplate {
-  pattern = "{table} %pn.%n"
+  pattern = "{table} %pn-%n"
   definition "Template for global table references in annexes"
 }
 
@@ -488,19 +495,20 @@ instance SubclauseExampleLabeller < Labeller {
 
 // Formula labeling
 instance FormulaLabelTemplate < LabelTemplate {
-  pattern = "(%n)"
+  pattern = "(%pn-%n)"
   definition "Template for local formula references in the main document"
 }
 
 instance FormulaGlobalLabelTemplate < LabelTemplate {
-  pattern = "Formula (%n)"
+  pattern = "Formula (%pn-%n)"
   definition "Template for global formula references in the main document"
 }
 
 instance FormulaLabeller < Labeller {
   id = "formula_labeller"
   sequence = DecimalNumericSequence
-  context = DocumentContext
+  context = ClauseContext
+  parent = ClauseLabeller
   type = "formula"
   template = FormulaLabelTemplate
   global_template = FormulaGlobalLabelTemplate
@@ -508,12 +516,12 @@ instance FormulaLabeller < Labeller {
 }
 
 instance AnnexFormulaLabelTemplate < LabelTemplate {
-  pattern = "(%pn.%n)"
+  pattern = "(%pn-%n)"
   definition "Template for local formula references in annexes"
 }
 
 instance AnnexFormulaGlobalLabelTemplate < LabelTemplate {
-  pattern = "Formula (%pn.%n)"
+  pattern = "Formula (%pn-%n)"
   definition "Template for global formula references in annexes"
 }
 

@@ -12,7 +12,13 @@
 //   labellers retain the ISO lettered form for documents that carry
 //   annexes.
 //
-// Pending corpus verification: subclause dots, figure/table forms.
+// * Figures and tables: per-chapter numbers "Figure 1-1", "Table 5-1".
+//   The IHO base flavor that IALA documents compile with numbers every
+//   asset per chapter (isodoc/iho/xref.rb hierarchical_asset_names,
+//   hiersep "-"); the S and R samples print "Table 1-1", "Table 5-1",
+//   "Table 8-1".
+//
+// Pending corpus verification: subclause dots.
 
 instance IALAStandardLabelStyle < LabelStyle {
   name = "IALA Standard Label Style"
@@ -201,17 +207,18 @@ instance AnnexSubclauseLabeller < Labeller {
 }
 
 instance FigureLabelTemplate < LabelTemplate {
-  pattern = "Figure %n"
-  definition "Template for figure caption labels"
+  pattern = "Figure %pn-%n"
+  definition "Template for figure caption labels (chapter-prefixed)"
 }
 
 instance FigureLabeller < Labeller {
   id = "figure_labeller"
   sequence = DecimalNumericSequence
-  context = DocumentContext
+  context = ClauseContext
+  parent = ClauseLabeller
   type = "figure"
   template = FigureLabelTemplate
-  definition "Labeller for figures"
+  definition "Labeller for figures, numbered per chapter"
 }
 
 instance AnnexFigureLabelTemplate < LabelTemplate {
@@ -230,17 +237,18 @@ instance AnnexFigureLabeller < Labeller {
 }
 
 instance TableLabelTemplate < LabelTemplate {
-  pattern = "Table %n"
-  definition "Template for table caption labels"
+  pattern = "Table %pn-%n"
+  definition "Template for table caption labels (chapter-prefixed)"
 }
 
 instance TableLabeller < Labeller {
   id = "table_labeller"
   sequence = DecimalNumericSequence
-  context = DocumentContext
+  context = ClauseContext
+  parent = ClauseLabeller
   type = "table"
   template = TableLabelTemplate
-  definition "Labeller for tables"
+  definition "Labeller for tables, numbered per chapter"
 }
 
 instance AnnexTableLabelTemplate < LabelTemplate {
