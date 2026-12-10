@@ -1200,6 +1200,10 @@
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="$iala_is_standard and $level = 1">
+			<xsl:if test="not(../preceding-sibling::*)">
+				<!-- space before Introduction, first page -->
+				<xsl:attribute name="margin-top">8mm</xsl:attribute>
+			</xsl:if>
 			<!-- rule after title, no need big space -->
 			<xsl:attribute name="space-after">4pt</xsl:attribute>
 		</xsl:if>
@@ -1278,7 +1282,7 @@
 	
 	<xsl:template match="mn:title-rule">
 		<!-- small horizontal line -->
-		<fo:block keep-with-next="always" space-after="2.5mm" margin-left="-1mm" font-size="1pt" role="SKIP">
+		<fo:block keep-with-next="always" space-after="2.5mm" margin-left="-0.5mm" font-size="1pt" role="SKIP">
 			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt"/>
 		</fo:block>
 	</xsl:template>
