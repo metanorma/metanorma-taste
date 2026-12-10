@@ -555,7 +555,7 @@
 					</xsl:attribute>
 
 
-					<fo:block font-size="25pt" font-weight="bold" margin-left="17mm" margin-right="17mm" margin-top="4pt" text-transform="uppercase">
+					<fo:block font-size="25pt" font-weight="bold" margin-left="17mm" margin-right="17mm" margin-top="4pt" text-transform="uppercase" line-height="1">
 						<!-- Publications dated before 2026 read "IALA STANDARD" /
 							"IALA GUIDELINE" / "IALA MODEL COURSE" on the banner -->
 						<xsl:if test="$iala_iala_prefix">
@@ -1192,6 +1192,10 @@
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
+			<xsl:if test="$iala_is_recommendation">
+				<xsl:attribute name="font-size">24pt</xsl:attribute>
+				<xsl:attribute name="color">24pt</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$iala_is_standard and $level = 1">
 			<xsl:if test="not(../preceding-sibling::*)">
@@ -1348,24 +1352,30 @@
 		</xsl:choose>
 	</xsl:variable>
 
-	<xsl:template match="mn:sections/mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']][$iala_is_recommendation]" priority="3">
+	<xsl:template match="mn:sections//mn:clause[mn:fmt-title[@depth = 1][normalize-space(.) = 'The Council']][$iala_is_recommendation]" priority="3">
 		<fo:block role="Sect">
+			<xsl:copy-of select="@id"/>
 			<fo:block font-size="24pt" font-weight="bold" color="{$color_toc_title}" text-transform="uppercase" margin-bottom="20pt" role="H1">
-				<xsl:copy-of select="mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'])]"/>
+				<!-- <xsl:copy-of select="mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'])]"/> -->
+				<xsl:apply-templates select="mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'] or self::mn:tab)]"/>
 			</fo:block>
-			<fo:block font-size="12pt" margin-left="{$iala_council_indent}" margin-right="10mm">
-				<xsl:apply-templates select="*[not(self::mn:fmt-title)]"/>
-			</fo:block>
+			<fo:block-container margin-left="{$iala_council_indent}">
+				<fo:block-container margin-left="0">
+					<fo:block font-size="12pt"><!-- margin-right="10mm" -->
+						<xsl:apply-templates select="*[not(self::mn:fmt-title)]"/>
+					</fo:block>
+				</fo:block-container>
+			</fo:block-container>
 		</fo:block>
 	</xsl:template>
 
 	<!-- Council recital paragraphs and list items run at 12pt with the
 			published line pitch (the base p style is tighter) -->
-	<xsl:template match="mn:p[ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']][$iala_is_recommendation]]" priority="4">
+	<!-- <xsl:template match="mn:p[ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']][$iala_is_recommendation]]" priority="4">
 		<fo:block line-height="1.275" text-align="justify" margin-bottom="5.5pt" role="P">
 			<xsl:apply-templates/>
 		</fo:block>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- move References and Further Reading before Annexes -->
 	<xsl:template name="processMainSectionsDefault_Contents">
@@ -1836,6 +1846,21 @@
 			<xsl:attribute name="space-after">12pt</xsl:attribute>
 			<xsl:attribute name="text-align">left</xsl:attribute>
 		</xsl:if>
+		
+		<!-- Council recital paragraphs and list items run at 12pt with the
+			published line pitch (the base p style is tighter) -->
+		<xsl:if test="$iala_is_recommendation and
+				ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']]">
+			<xsl:if test="not(ancestor::mn:li)">
+				<xsl:attribute name="line-height">1.23</xsl:attribute>
+				<xsl:attribute name="text-align">justify</xsl:attribute>
+				<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="ancestor::mn:li">
+				<xsl:attribute name="text-align">left</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+		
 		<xsl:copy-of select="@id"/>
 	</xsl:template>
 
@@ -2128,6 +2153,9 @@
 					<xsl:otherwise><xsl:value-of select="$label"/></xsl:otherwise>
 				</xsl:choose>
 			</xsl:when> -->
+			<xsl:when test="$iala_is_recommendation and self::mn:clause[mn:fmt-title[normalize-space(mn:semx[@element = 'title']) = 'The Council']]">
+				<!-- omit number 1 for The Council section -->
+			</xsl:when>
 			<xsl:when test="mn:fmt-title">
 				<xsl:variable name="fmt_title_section">
 					<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]"/>
@@ -2280,6 +2308,9 @@
 			</xsl:otherwise>
 		</xsl:choose>
 	</xsl:template>
+
+	<!-- no Contents in Recommendations -->
+	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation]" mode="contents" priority="3"/>
 
 	<!-- the published model-course contents carry no Foreword entry -->
 	<xsl:template match="mn:foreword[$iala_is_model_course]" mode="contents" priority="3"/>
@@ -2933,6 +2964,10 @@
 			<xsl:attribute name="provisional-distance-between-starts">7mm</xsl:attribute>
 			<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="$iala_is_recommendation and
+				ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']]">
+			<xsl:attribute name="provisional-distance-between-starts">9.5mm</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- Published recital lists run a slightly wider item gap (the base
@@ -2956,7 +2991,7 @@
 			<xsl:attribute name="margin-bottom">0pt</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']][$iala_is_recommendation]">
-			<xsl:attribute name="margin-bottom">5pt</xsl:attribute>
+			<xsl:attribute name="margin-bottom">6pt</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="$iala_rescirc_legacy and parent::mn:ol">
 			<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
