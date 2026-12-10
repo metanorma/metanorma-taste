@@ -9,11 +9,15 @@ RSpec.describe "the taste LADL label profiles" do
   # label style profile lives at data/<taste>/<taste>_label_style.lml,
   # following the IALA exemplar (metanorma-taste#318).
   {
+    "cie" => "CieTaste Label Style",
     "csa" => "CsaTaste Label Style",
     "dsa" => "DsaTaste Label Style",
     "elf" => "ElfTaste Label Style",
     "enosema" => "EnosemaTaste Label Style",
+    "evs" => "EvsTaste Label Style",
     "icc" => "IccTaste Label Style",
+    "jcgm" => "JcgmTaste Label Style",
+    "mbxif" => "MbxifTaste Label Style",
     "oiml" => "OimlTaste Label Style",
     "oiml-cs" => "OimlCsTaste Label Style",
     "pdfa" => "PdfaTaste Label Style",
