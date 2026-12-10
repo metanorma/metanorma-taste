@@ -13,8 +13,10 @@
 //   Communication Principle").
 // * Notes: ISO/IEC-inherited NOTE/NOTE n conditional form.
 //
-// Tables: no G1199 corpus evidence yet — ISO-style hierarchical form
-// pending corpus verification.
+// * Tables: per-chapter numbers "Table 1-1", as the figures. The IHO
+//   base flavor that IALA documents compile with numbers every asset
+//   per chapter (isodoc/iho/xref.rb hierarchical_asset_names, hiersep
+//   "-"); IALA R1025 and S-family samples print "Table 1-1", "Table 5-1".
 //
 // The S-family (IALA standards, e.g. S1040 Ed 2.0: "1.  TITLE") has its
 // own profile: iala_standard_label_style.lml.
@@ -245,19 +247,20 @@ instance AnnexFigureLabeller < Labeller {
   definition "Labeller for figures in annexes"
 }
 
-// Tables: ISO-style hierarchical form pending corpus evidence.
+// Per-chapter table numbers: "Table 1-1".
 instance TableLabelTemplate < LabelTemplate {
-  pattern = "Table %n"
-  definition "Template for table caption labels"
+  pattern = "Table %pn-%n"
+  definition "Template for table caption labels (chapter-prefixed)"
 }
 
 instance TableLabeller < Labeller {
   id = "table_labeller"
   sequence = DecimalNumericSequence
-  context = DocumentContext
+  context = ClauseContext
+  parent = ClauseLabeller
   type = "table"
   template = TableLabelTemplate
-  definition "Labeller for tables"
+  definition "Labeller for tables, numbered per chapter"
 }
 
 instance AnnexTableLabelTemplate < LabelTemplate {
