@@ -777,7 +777,7 @@
 	<xsl:template match="mn:clause[@type = 'annex-contents']" priority="3">
 		<fo:block role="Sect" break-before="page">
 			<xsl:apply-templates select="mn:fmt-title"/>
-			<fo:block font-size="11pt" line-height="1.6" margin-top="8mm" margin-bottom="4mm">
+			<fo:block font-size="11pt" line-height="1.6" margin-top="3mm">
 				<xsl:apply-templates select="//mn:annex" mode="iala_annex_contents"/>
 			</fo:block>
 		</fo:block>
@@ -785,46 +785,66 @@
 	<xsl:template match="mn:clause[@type = 'annex-contents']/mn:fmt-title" priority="3">
 		<!-- the printed annex contents title is 20pt, one step below the
 			section-title style -->
-		<fo:block xsl:use-attribute-sets="toc-title-style" font-size="20pt" margin-top="13mm" margin-bottom="8mm">
+		<fo:block xsl:use-attribute-sets="toc-title-style" font-size="20pt"><!-- margin-top="13mm" margin-bottom="8mm" -->
 			<xsl:call-template name="refine_toc-title-style"/>
 			<xsl:call-template name="insertTitleWithLine"/>
 		</fo:block>
 	</xsl:template>
 	<xsl:template match="mn:annex" mode="iala_annex_contents">
-		<xsl:apply-templates select="mn:clause" mode="iala_annex_contents"/>
+		<fo:block-container margin-right="11mm" role="SKIP">
+			<fo:block-container margin-right="0mm" role="SKIP">
+				<fo:block role="TOC" color="{$color_corporate_blue}">
+					<xsl:apply-templates select="mn:clause" mode="iala_annex_contents"/>
+				</fo:block>
+			</fo:block-container>
+		</fo:block-container>
 	</xsl:template>
 	<!-- Annex clause entry: the caption label as rewritten for print
 			("1." / "2.1.") plus the clause title; depth-2 titles upper case,
 			sub-clause titles as typed. -->
-	<xsl:template match="mn:annex/mn:clause | mn:annex/mn:clause/mn:clause" mode="iala_annex_contents">
-		<fo:block text-align-last="justify" margin-bottom="1.5mm">
-			<xsl:choose>
-				<xsl:when test="mn:fmt-title[@depth = '3']">
-					<!-- sub-clause entries: 11pt regular, titles as typed -->
-					<fo:inline font-size="11pt" color="{$color_corporate_blue}">
-						<xsl:copy-of select="mn:fmt-title/mn:span[@class = 'fmt-caption-label']/node()"/>
-						<xsl:text>&#160;</xsl:text>
-						<xsl:copy-of select="mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'])]"/>
-					</fo:inline>
-				</xsl:when>
-				<xsl:otherwise>
-					<!-- top-level annex clause entries: 12pt bold, titles upper case -->
-					<fo:inline font-size="12pt" font-weight="bold" color="{$color_corporate_blue}">
-						<xsl:copy-of select="mn:fmt-title/mn:span[@class = 'fmt-caption-label']/node()"/>
-						<xsl:text>&#160;&#160;</xsl:text>
-						<fo:inline text-transform="uppercase">
-							<xsl:copy-of select="mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'])]"/>
-						</fo:inline>
-					</fo:inline>
-				</xsl:otherwise>
-			</xsl:choose>
-			<fo:leader leader-pattern="dots" font-size="11pt" color="{$color_corporate_blue}"/>
-			<fo:page-number-citation ref-id="{@id}"/>
-		</fo:block>
+	<xsl:template match="mn:annex//mn:clause" mode="iala_annex_contents"><!-- | mn:annex/mn:clause/mn:clause-->
+		<xsl:variable name="level">
+			<xsl:call-template name="getLevel"/>
+		</xsl:variable>
+		<xsl:if test="mn:fmt-title[@depth &lt;= 3]">
+			<fo:block role="TOCI">
+				<fo:list-block provisional-distance-between-starts="10mm" role="SKIP" line-height="1.2" margin-top="4pt">
+					<xsl:if test="mn:fmt-title[@depth = 2]">
+						<xsl:attribute name="text-transform">uppercase</xsl:attribute>
+						<xsl:attribute name="font-weight">bold</xsl:attribute>
+					</xsl:if>
+					<xsl:if test="mn:fmt-title[@depth = 3]">
+						<xsl:attribute name="font-size">11pt</xsl:attribute>
+						<xsl:attribute name="provisional-distance-between-starts">12.5mm</xsl:attribute>
+					</xsl:if>
+					<fo:list-item role="SKIP">
+						<fo:list-item-label end-indent="label-end()">
+							<fo:block role="SKIP">
+								<xsl:apply-templates select="mn:fmt-title/mn:span[@class = 'fmt-caption-label']/node()"/>
+							</fo:block>
+						</fo:list-item-label>
+						<fo:list-item-body role="SKIP" start-indent="body-start()">
+							<fo:block role="Reference" text-align-last="justify" margin-left="0mm" text-indent="0mm">
+								<xsl:variable name="alt_text" select="normalize-space(mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'] or self::mn:tab)])"/>
+								<fo:basic-link fox:alt-text="{$alt_text}" internal-destination="{@id}">
+									<xsl:apply-templates select="mn:fmt-title/node()[not(self::mn:span[@class = 'fmt-caption-label'] or self::mn:span[@class = 'fmt-caption-delim'] or self::mn:tab)]"/>
+									<fo:inline role="SKIP" keep-together.within-line="always">
+										<fo:leader leader-pattern="dots"/>
+										<fo:page-number-citation role="SKIP" ref-id="{@id}"/>
+									</fo:inline>
+								</fo:basic-link>
+							</fo:block>
+						</fo:list-item-body>
+					</fo:list-item>
+				</fo:list-block>
+			</fo:block>
+		</xsl:if>
 		<xsl:apply-templates select="mn:clause" mode="iala_annex_contents"/>
 	</xsl:template>
 	<!-- deeper annex nesting prints no contents entries -->
-	<xsl:template match="mn:annex/mn:clause/mn:clause/mn:clause" mode="iala_annex_contents"/>
+	<!-- <xsl:template match="mn:annex/mn:clause/mn:clause/mn:clause" mode="iala_annex_contents"/> -->
+	
+	
 	<xsl:attribute-set name="page-sequence-main"><?extend?>
 		<xsl:attribute name="force-page-count">no-force</xsl:attribute>
 	</xsl:attribute-set>
@@ -1194,7 +1214,8 @@
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 			<xsl:if test="$iala_is_recommendation">
 				<xsl:attribute name="font-size">24pt</xsl:attribute>
-				<xsl:attribute name="color">24pt</xsl:attribute>
+				<xsl:attribute name="color"><xsl:value-of select="$color_toc_title"/></xsl:attribute>
+				<xsl:attribute name="margin-bottom">20pt</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$iala_is_standard and $level = 1">
@@ -2456,6 +2477,11 @@
 	<xsl:template match="mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-delim']" mode="update_xml_step1" priority="4">
 		<padding value="5mm"/>
 	</xsl:template>
+	
+	<!-- omit tab after section number for Annex Contents -->
+	<xsl:template match="mn:clause[@type = 'annex-contents']/mn:fmt-title/mn:span[@class = 'fmt-caption-delim'][$iala_is_recommendation]" mode="update_xml_step1" priority="4"/>
+	
+	
 	
 	<!-- li/fmt-name -->
 	<xsl:template match="mn:ol/mn:li/mn:fmt-name" priority="2" mode="update_xml_step1">
