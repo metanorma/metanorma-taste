@@ -1213,8 +1213,10 @@
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 			<xsl:if test="$iala_is_recommendation">
-				<xsl:attribute name="font-size">24pt</xsl:attribute>
-				<xsl:attribute name="color"><xsl:value-of select="$color_toc_title"/></xsl:attribute>
+				<xsl:if test="not(ancestor::mn:annex)">
+					<xsl:attribute name="font-size">24pt</xsl:attribute>
+					<xsl:attribute name="color"><xsl:value-of select="$color_toc_title"/></xsl:attribute>
+				</xsl:if>
 				<xsl:attribute name="margin-bottom">20pt</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
@@ -1226,8 +1228,15 @@
 			<!-- rule after title, no need big space -->
 			<xsl:attribute name="space-after">4pt</xsl:attribute>
 		</xsl:if>
-		<xsl:if test="$level = 2 or $level = 3">
-			<!-- <xsl:attribute name="font-size">11pt</xsl:attribute> To do --> 
+		<xsl:if test="$level = 2">
+			<xsl:attribute name="font-size">12pt</xsl:attribute>
+			<xsl:if test="$iala_is_recommendation">
+				<xsl:if test="ancestor::mn:annex">
+					<xsl:attribute name="font-size">14pt</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
+		</xsl:if>
+		<xsl:if test="$level = 3">
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="$level = 4">
@@ -1307,10 +1316,27 @@
 		<mn:title-rule/>
 	</xsl:template>
 	
+	<!-- Add rule after 2th and 3rd level clause Annex title, for Recommendation -->
+	<xsl:template match="mn:fmt-title[@depth = '2' or @depth = '3'][ancestor::mn:annex][$iala_is_recommendation]" mode="update_xml_step1" priority="3">
+		<xsl:copy>
+			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
+			<xsl:apply-templates mode="update_xml_step1"/>
+		</xsl:copy>
+		<mn:title-rule/>
+	</xsl:template>
+	
 	<xsl:template match="mn:title-rule">
 		<!-- small horizontal line -->
 		<fo:block keep-with-next="always" space-after="2.5mm" margin-left="-0.5mm" font-size="1pt" role="SKIP">
-			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt"/>
+			<xsl:if test="$iala_is_recommendation">
+				<xsl:attribute name="space-before">5mm</xsl:attribute>
+			</xsl:if>
+			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt">
+				<xsl:if test="$iala_is_recommendation and preceding-sibling::*[1][self::mn:fmt-title][@depth = '3']">
+					<xsl:attribute name="color">black</xsl:attribute>
+					<xsl:attribute name="rule-thickness">0.75</xsl:attribute>
+				</xsl:if>
+			</fo:leader>
 		</fo:block>
 	</xsl:template>
 
@@ -1352,7 +1378,7 @@
 	<!-- Published recommendations number their annex clauses without the
 			annex letter and with a trailing dot ("1.", "2.", "2.1."): the
 			"A." prefix computed by Metanorma is dropped here. -->
-	<xsl:template match="mn:fmt-title[@depth = '2' or @depth = '3']/mn:span[@class = 'fmt-caption-label'][$iala_is_recommendation][ancestor::mn:annex]" mode="update_xml_step1" priority="3">
+	<xsl:template match="mn:fmt-title[@depth &gt;= 2]/mn:span[@class = 'fmt-caption-label'][$iala_is_recommendation][ancestor::mn:annex]" mode="update_xml_step1" priority="3">
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
 			<xsl:copy-of select="node()[position() &gt; 2]"/>
@@ -2177,6 +2203,12 @@
 			<xsl:when test="$iala_is_recommendation and self::mn:clause[mn:fmt-title[normalize-space(mn:semx[@element = 'title']) = 'The Council']]">
 				<!-- omit number 1 for The Council section -->
 			</xsl:when>
+			<xsl:when test="$iala_is_recommendation and ancestor::mn:annex and 
+						self::mn:clause[mn:fmt-title[@depth &gt;= 2]/mn:span[@class = 'fmt-caption-label']]">
+				<xsl:copy-of select="mn:fmt-title/mn:span[@class = 'fmt-caption-label']/node()[position() &gt; 2]"/>
+				<xsl:text>.</xsl:text>
+			</xsl:when>
+			
 			<xsl:when test="mn:fmt-title">
 				<xsl:variable name="fmt_title_section">
 					<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]"/>
@@ -2986,7 +3018,7 @@
 		<xsl:if test="$iala_rescirc_legacy and self::mn:ol">
 			<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
 		</xsl:if>
-		<xsl:if test="$iala_guide_family and self::mn:ul">
+		<xsl:if test="($iala_guide_family or $iala_is_recommendation) and self::mn:ul">
 			<xsl:attribute name="provisional-distance-between-starts">7mm</xsl:attribute>
 			<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
 		</xsl:if>
@@ -3007,7 +3039,7 @@
 		<xsl:if test="$iala_guide_family and parent::mn:ol">
 			<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
 		</xsl:if>
-		<xsl:if test="$iala_guide_family and parent::mn:ul">
+		<xsl:if test="($iala_guide_family or $iala_is_recommendation) and parent::mn:ul">
 			<xsl:if test="not(preceding-sibling::mn:li)">
 				<xsl:attribute name="margin-top">7pt</xsl:attribute>
 			</xsl:if>
@@ -3339,7 +3371,7 @@
 	</xsl:template>
 
 	<!-- omit line break for Annex title -->
-	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-delim']/mn:br[$iala_guide_family]" mode="update_xml_step1" priority="4">
+	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-delim']/mn:br[$iala_guide_family or $iala_is_recommendation]" mode="update_xml_step1" priority="4">
 		<mn:tab/>
 	</xsl:template>
 	
