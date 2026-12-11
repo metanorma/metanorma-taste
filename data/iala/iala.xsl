@@ -567,7 +567,7 @@
 							second banner line, in the case the document prints -->
 						<xsl:if test="$iala_is_recommendation and $iala_normativity != ''">
 							<xsl:value-of select="$linebreak"/>
-							<xsl:value-of select="$iala_normativity"/>
+							<fo:inline text-transform="none"><xsl:value-of select="$iala_normativity"/></fo:inline>
 						</xsl:if>
 					</fo:block>
 				</fo:block-container>
@@ -575,6 +575,9 @@
 				<fo:block-container height="10mm" role="SKIP"><fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block></fo:block-container>
 				
 				<fo:block-container margin-left="17mm" margin-right="55mm">
+					<xsl:if test="$iala_is_recommendation">
+						<xsl:attribute name="margin-right">17mm</xsl:attribute>
+					</xsl:if>
 					<fo:block-container margin-left="0mm" margin-right="0mm">
 						<fo:table table-layout="fixed" width="100%" role="SKIP">
 							<fo:table-body role="SKIP">
@@ -3020,7 +3023,9 @@
 		</xsl:if>
 		<xsl:if test="($iala_guide_family or $iala_is_recommendation) and self::mn:ul">
 			<xsl:attribute name="provisional-distance-between-starts">7mm</xsl:attribute>
-			<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
+			<xsl:if test="not(ancestor::mn:ol)">
+				<xsl:attribute name="margin-left">6.35mm</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$iala_is_recommendation and
 				ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']]">
