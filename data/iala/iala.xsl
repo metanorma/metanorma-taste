@@ -1320,7 +1320,7 @@
 	</xsl:template>
 	
 	<!-- Add rule after 2th and 3rd level clause Annex title, for Recommendation -->
-	<xsl:template match="mn:fmt-title[@depth = '2' or @depth = '3'][ancestor::mn:annex][$iala_is_recommendation]" mode="update_xml_step1" priority="3">
+	<xsl:template match="mn:fmt-title[@depth = '2' or @depth = '3'][ancestor::mn:annex and not(ancestor::mn:appendix)][$iala_is_recommendation]" mode="update_xml_step1" priority="3">
 		<xsl:copy>
 			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
 			<xsl:apply-templates mode="update_xml_step1"/>
@@ -1384,8 +1384,15 @@
 	<xsl:template match="mn:fmt-title[@depth &gt;= 2]/mn:span[@class = 'fmt-caption-label'][$iala_is_recommendation][ancestor::mn:annex]" mode="update_xml_step1" priority="3">
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
-			<xsl:copy-of select="node()[position() &gt; 2]"/>
-			<xsl:text>.</xsl:text>
+			<xsl:choose>
+				<xsl:when test="ancestor::mn:appendix and ../@depth = 2">
+					<xsl:apply-templates select="node()" mode="update_xml_step1"/>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:copy-of select="node()[position() &gt; 2]"/>
+					<xsl:text>.</xsl:text>
+				</xsl:otherwise>
+			</xsl:choose>
 		</xsl:copy>
 	</xsl:template>
 
@@ -3380,8 +3387,24 @@
 		<mn:tab/>
 	</xsl:template>
 	
+	<!-- add page break before Appendix -->
+	<xsl:template match="mn:appendix" mode="update_xml_step1" priority="4">
+		<mn:pagebreak from_source_xml="true" />
+		<xsl:copy>
+			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
+			<xsl:apply-templates select="node()" mode="update_xml_step1"/>
+		</xsl:copy>
+	</xsl:template>
+	
+	
 	<xsl:template name="refine_annex-title-style"><?extend?>
 		<xsl:attribute name="text-align">left</xsl:attribute>
+	</xsl:template>
+	
+	<xsl:template name="refine_appendix-title-style"><?extend?>
+		<xsl:attribute name="text-align">left</xsl:attribute>
+		<xsl:call-template name="refine_annex-title-style"/>
+		<xsl:call-template name="refine_title-style"/>
 	</xsl:template>
 
 	<!-- the printed MRCP Contents carries no level-1 entries (the Word ToC
