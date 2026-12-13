@@ -14,7 +14,6 @@ RSpec.describe "the taste LADL label profiles" do
     "dsa" => "DsaTaste Label Style",
     "elf" => "ElfTaste Label Style",
     "enosema" => "EnosemaTaste Label Style",
-    "evs" => "EvsTaste Label Style",
     "iala" => "IALA Label Style",
     "icc" => "IccTaste Label Style",
     "jcgm" => "JcgmTaste Label Style",
