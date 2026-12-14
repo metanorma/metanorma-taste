@@ -27,7 +27,7 @@
 	     resolutions open the whole page near the sheet top -->
 	<xsl:variable name="marginTopFirst">
 		<xsl:choose>
-			<xsl:when test="$iala_is_letter">46</xsl:when>
+			<xsl:when test="$iala_is_letter">52</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
@@ -52,6 +52,7 @@
 		<xsl:choose>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
+			<xsl:when test="$iala_is_letter">9.5</xsl:when>
 			<xsl:otherwise>13.2</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -93,6 +94,9 @@
 	<xsl:variable name="color_secondary_gray_10">rgb(237, 237, 237)</xsl:variable>
 
 	<xsl:variable name="color_toc_title">rgb(0, 159, 227)</xsl:variable>
+
+	<xsl:variable name="color_1_footer">rgb(70, 120, 134)</xsl:variable>
+	<xsl:variable name="color_2_footer">rgb(21, 96, 130)</xsl:variable>
 
 	<!-- ============================================================ -->
 	<!-- Document kind switches                                       -->
@@ -494,7 +498,7 @@
 					<!-- Transitional brand (2024-2025): legacy address block with the
 						new organization name and iala.int -->
 					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_transitional">
-						<fo:block text-align="center" font-size="6pt" role="SKIP">
+						<fo:block text-align="left" font-size="6pt" role="SKIP">
 							<fo:block margin-top="4mm">10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
 							<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:block>
 							<fo:block font-weight="bold" color="{$color_corporate_blue}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
@@ -1215,6 +1219,7 @@
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
+			
 			<xsl:if test="$iala_is_recommendation">
 				<xsl:if test="not(ancestor::mn:annex)">
 					<xsl:attribute name="font-size">24pt</xsl:attribute>
@@ -1222,15 +1227,27 @@
 				</xsl:if>
 				<xsl:attribute name="margin-bottom">20pt</xsl:attribute>
 			</xsl:if>
-		</xsl:if>
-		<xsl:if test="$iala_is_standard and $level = 1">
-			<xsl:if test="not(../preceding-sibling::*)">
-				<!-- space before Introduction, first page -->
-				<xsl:attribute name="margin-top">8mm</xsl:attribute>
+			
+			<xsl:if test="$iala_is_standard">
+				<xsl:if test="not(../preceding-sibling::*)">
+					<!-- space before Introduction, first page -->
+					<xsl:attribute name="margin-top">8mm</xsl:attribute>
+				</xsl:if>
+				<!-- rule after title, no need big space -->
+				<xsl:attribute name="space-after">4pt</xsl:attribute>
 			</xsl:if>
-			<!-- rule after title, no need big space -->
-			<xsl:attribute name="space-after">4pt</xsl:attribute>
+			
+			<xsl:if test="$iala_is_letter">
+				<xsl:attribute name="font-size">11pt</xsl:attribute>
+				<xsl:attribute name="font-weight">normal</xsl:attribute>
+				<xsl:attribute name="color">black</xsl:attribute>
+				<xsl:attribute name="text-decoration">underline</xsl:attribute>
+				<xsl:attribute name="text-transform">none</xsl:attribute>
+				<xsl:attribute name="space-before">12pt</xsl:attribute>
+				<xsl:attribute name="space-after">12pt</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
+		
 		<xsl:if test="$level = 2">
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
 			<xsl:if test="$iala_is_recommendation">
@@ -1271,6 +1288,27 @@
 			</xsl:for-each>
 		</fo:block>
 	</xsl:template>
+	
+	
+	<xsl:template match="mn:dl[$iala_is_letter][count(mn:dt) = 2][mn:dt[1][normalize-space() = 'Subject:']][mn:dt[2][normalize-space() = 'To:']]" priority="3">
+		<fo:list-block provisional-distance-between-starts="25mm" line-height="1.2" role="SKIP" margin-bottom="6mm">
+			<xsl:for-each select="mn:dt">
+				<fo:list-item role="P">
+					<fo:list-item-label end-indent="label-end()" role="SKIP">
+						<fo:block role="SKIP" >
+							<xsl:apply-templates/>
+						</fo:block>
+					</fo:list-item-label>
+					<fo:list-item-body start-indent="body-start()" role="SKIP">
+						<fo:block role="SKIP" margin-bottom="14pt">
+							<xsl:apply-templates select="following-sibling::mn:dd[1]/node()"/>
+						</fo:block>
+					</fo:list-item-body>
+				</fo:list-item>
+			</xsl:for-each>
+		</fo:list-block>
+	</xsl:template>
+	
 
 	<!-- the leaflet contents heading prints as "Table of Contents" -->
 	<xsl:template match="mn:preface//mn:clause[@type = 'toc']/mn:fmt-title[$iala_is_information_paper]" priority="4">
@@ -1845,13 +1883,15 @@
 					<xsl:attribute name="space-after">0pt</xsl:attribute>
 				</xsl:when>
 				<xsl:when test="not(ancestor::mn:td)">
-					<xsl:attribute name="line-height">140%</xsl:attribute>
+					<!-- <xsl:attribute name="line-height">140%</xsl:attribute> -->
+					<xsl:attribute name="line-height">1.22</xsl:attribute>
 					<xsl:variable name="letter_p" select="normalize-space()"/>
 					<!-- the correspondence body prints the paragraph gap a shade
 					     looser than the base default (pre-list paragraphs keep
 					     the base tightening) -->
 					<xsl:if test="not(following-sibling::*[1][self::mn:ol or self::mn:ul or self::mn:note or self::mn:termnote or self::mn:example or self::mn:dl])">
-						<xsl:attribute name="space-after">7.5pt</xsl:attribute>
+						<!-- <xsl:attribute name="space-after">7.5pt</xsl:attribute> -->
+						<xsl:attribute name="space-after">13.5pt</xsl:attribute>
 					</xsl:if>
 					<xsl:if test="starts-with($letter_p, 'Subject:')">
 						<xsl:attribute name="space-after">11.5pt</xsl:attribute>
@@ -1860,7 +1900,7 @@
 						<xsl:attribute name="space-after">24.9pt</xsl:attribute>
 					</xsl:if>
 					<xsl:if test="starts-with($letter_p, 'Dear ')">
-						<xsl:attribute name="space-after">10.6pt</xsl:attribute>
+						<xsl:attribute name="space-after">12pt</xsl:attribute>
 					</xsl:if>
 					<!-- the printed page break falls inside the final membership
 					     list, with the closing paragraph and the signature block
@@ -2372,8 +2412,8 @@
 		</xsl:choose>
 	</xsl:template>
 
-	<!-- no Contents in Recommendations -->
-	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation]" mode="contents" priority="3"/>
+	<!-- no Contents in Recommendations and Circular Letters -->
+	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation or $iala_is_letter]" mode="contents" priority="3"/>
 
 	<!-- the published model-course contents carry no Foreword entry -->
 	<xsl:template match="mn:foreword[$iala_is_model_course]" mode="contents" priority="3"/>
@@ -2700,14 +2740,19 @@
 				     header region (see insertHeader); the flow opens with the
 				     letter number (bold, right-aligned) and the date, as
 				     printed -->
-				<fo:block text-align="right" font-weight="bold" margin-top="14mm" margin-right="2mm">
-					<xsl:text>Circular Letter </xsl:text>
-					<xsl:value-of select="$iala_docidentifier"/>
-				</fo:block>
-				<fo:block text-align="right" margin-top="3.5mm" margin-right="2mm">
-					<xsl:call-template name="rescirc_date"/>
-				</fo:block>
-				<fo:block font-size="0pt" margin-bottom="9.5mm">&#xa0;</fo:block>
+				<fo:block-container margin-left="114mm" role="SKIP">
+					<fo:block-container margin-left="0mm" role="SKIP" text-align="center">
+						<fo:block font-weight="bold" margin-top="6.5mm">
+							<xsl:text>Circular Letter </xsl:text>
+							<xsl:value-of select="$iala_docidentifier"/>
+						</fo:block>
+						<fo:block margin-top="4mm" margin-right="-2mm">
+							<xsl:call-template name="rescirc_date"/>
+						</fo:block>
+					</fo:block-container>
+				</fo:block-container>
+				
+				<fo:block font-size="0pt" margin-bottom="10mm">&#xa0;</fo:block>
 			</xsl:when>
 			<xsl:when test="starts-with($iala_docidentifier, 'GA')">
 				<!-- GA resolutions: docidentifier top left, language top
@@ -3038,6 +3083,12 @@
 				ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']]">
 			<xsl:attribute name="provisional-distance-between-starts">9.5mm</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="following-sibling::*[1][self::mn:p]">
+			<xsl:attribute name="space-after">12pt</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="$iala_is_letter">
+			<xsl:attribute name="margin-left">6mm</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- Published recital lists run a slightly wider item gap (the base
@@ -3111,6 +3162,9 @@
 		<xsl:variable name="provisional_distance_between_starts_value" select="number(normalize-space($provisional_distance_between_starts))"/>
 		<xsl:variable name="margin_left" select="$provisional_distance_between_starts_value + 6 * $count_ancestor_lists"/>
 		<xsl:attribute name="margin-left"><xsl:value-of select="$margin_left"/>mm</xsl:attribute>
+		<xsl:if test="$iala_is_letter">
+			<xsl:attribute name="margin-left">0mm</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template name="refine_bibliography-title-style"><?extend?>
@@ -3148,17 +3202,19 @@
 				     region of the page-first master; the continuation pages
 				     keep the small right-hand logo of the published template -->
 				<fo:static-content flow-name="header-first" role="artifact">
-					<fo:block text-align="center" margin-top="5mm" font-size="0pt">
-						<fo:instream-foreign-object content-width="41mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+					<fo:block text-align="center" margin-left="-6mm" margin-top="3mm" font-size="0pt">
+						<fo:instream-foreign-object content-width="47mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
 							<xsl:copy-of select="$IALA-Logo-full"/>
 						</fo:instream-foreign-object>
 					</fo:block>
 				</fo:static-content>
 				<fo:static-content flow-name="header" role="artifact">
-					<fo:block text-align="right" margin-top="5mm" margin-right="-4.5mm" font-size="0pt">
-						<fo:instream-foreign-object content-width="20mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
-							<xsl:copy-of select="$IALA-Logo-full"/>
-						</fo:instream-foreign-object>
+					<fo:block text-align="right" margin-top="6mm" margin-right="-1.5mm" font-size="0pt">
+						<xsl:if test="xalan:nodeset($IALA-Logo)/*">
+							<fo:instream-foreign-object content-width="15mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+								<xsl:copy-of select="$IALA-Logo"/>
+							</fo:instream-foreign-object>
+						</xsl:if>
 					</fo:block>
 				</fo:static-content>
 			</xsl:when>
@@ -3188,6 +3244,22 @@
 
 	<xsl:template name="insertFooter">
 		<xsl:choose>
+			<xsl:when test="$iala_is_letter">
+				<fo:static-content flow-name="footer" role="artifact">
+					<fo:block-container margin-top="7mm" margin-left="3mm">
+						<fo:block-container margin-left="0mm">
+							<fo:block font-family="Times New Roman" text-align="left" font-size="9pt" role="SKIP">
+								<fo:block margin-top="4mm">10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
+								<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
+								<fo:block color="{$color_1_footer}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
+								<fo:block font-size="9.5pt" color="{$color_2_footer}" margin-top="2mm">
+									<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
+								</fo:block>
+							</fo:block>
+						</fo:block-container>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
 			<xsl:when test="$iala_is_rescirc and number(substring(normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on), 1, 4)) &lt; 2016">
 				<fo:static-content flow-name="footer" role="artifact">
 					<!-- the legacy (A12-era) print sets the association address
@@ -3407,6 +3479,18 @@
 		<xsl:call-template name="refine_title-style"/>
 	</xsl:template>
 
+	<xsl:template name="refine_link-style"><?extend?>
+		<xsl:if test="$iala_is_letter">
+			<xsl:attribute name="color">black</xsl:attribute>
+			<xsl:attribute name="font-weight">bold</xsl:attribute>
+		</xsl:if>
+	</xsl:template>
+	
+	<xsl:template name="refine_sup-style"><?extend?>
+		<xsl:attribute name="font-size">64%</xsl:attribute>
+		<xsl:attribute name="vertical-align">top</xsl:attribute>
+	</xsl:template>
+	
 	<!-- the printed MRCP Contents carries no level-1 entries (the Word ToC
 			was built from the level 2-4 headings only) and no ANNEX A-E
 			entries themselves, but keeps the annex subsection entries
