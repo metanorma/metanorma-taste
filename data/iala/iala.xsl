@@ -15,6 +15,7 @@
 	<xsl:variable name="iala_rescirc_a1x" select="$iala_is_resolution and not(starts-with($iala_docidentifier, 'GA')) and not($iala_rescirc_legacy)"/>
 	<xsl:variable name="marginTop">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">35</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">30.5</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:when test="$iala_is_letter">28.5</xsl:when>
@@ -27,6 +28,7 @@
 	     resolutions open the whole page near the sheet top -->
 	<xsl:variable name="marginTopFirst">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">13.5</xsl:when>
 			<xsl:when test="$iala_is_letter">52</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
@@ -43,6 +45,7 @@
 	</xsl:variable>
 	<xsl:variable name="marginLeftRight1">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
 			<xsl:otherwise>16</xsl:otherwise>
@@ -50,6 +53,7 @@
 	</xsl:variable>
 	<xsl:variable name="marginLeftRight2">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
 			<xsl:when test="$iala_is_letter">9.5</xsl:when>
@@ -152,14 +156,18 @@
 	<xsl:variable name="iala_ga_series" select="substring-before(concat($iala_docidentifier, '.'), '.')"/>
 	<xsl:variable name="iala_ga_ordinal" select="number(substring-after($iala_ga_series, 'GA'))"/>
 	<xsl:variable name="iala_ga_ordinal_suffix">
-		<xsl:choose>
+		<xsl:call-template name="number-to-ordinal">
+			<xsl:with-param name="number" select="$iala_ga_ordinal"/>
+		</xsl:call-template>
+		<!-- <xsl:choose>
 			<xsl:when test="$iala_ga_ordinal = 1">st</xsl:when>
 			<xsl:when test="$iala_ga_ordinal = 2">nd</xsl:when>
 			<xsl:when test="$iala_ga_ordinal = 3">rd</xsl:when>
 			<xsl:otherwise>th</xsl:otherwise>
-		</xsl:choose>
+		</xsl:choose> -->
 	</xsl:variable>
 	<xsl:variable name="iala_docdate" select="normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on)"/>
+	<xsl:variable name="iala_adopted_date" select="normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'adopted']/mn:on)"/>
 	<xsl:variable name="iala_lang" select="normalize-space(/mn:metanorma/mn:bibdata/mn:language[@current = 'true'])"/>
 	<xsl:variable name="iala_title_en" select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')])"/>
 
@@ -241,7 +249,8 @@
 		<xsl:attribute name="font-family-generic">Sans</xsl:attribute>
 		<xsl:attribute name="font-size">11pt</xsl:attribute>
 	</xsl:attribute-set>
-
+	
+	
 	<!-- The taste declares Source Code Pro as its monospace face, but
 	     the base pre/tt styles hardcode Courier New first and never
 	     consult the monospace-font attribute; lead with the declared
@@ -1273,6 +1282,13 @@
 			<xsl:attribute name="margin-bottom">14.5mm</xsl:attribute>
 			<xsl:attribute name="color">rgb(0, 32, 96)</xsl:attribute>
 		</xsl:if>
+		
+		<xsl:if test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">
+			<xsl:attribute name="font-size">12pt</xsl:attribute>
+			<xsl:attribute name="color">rgb(54, 95, 145)</xsl:attribute>
+		</xsl:if>
+		
+		
 	</xsl:template>
 
 	<!-- the information-paper leaflet prints its definition entries as
@@ -1958,6 +1974,19 @@
 			</xsl:if>
 		</xsl:if>
 		
+		<xsl:if test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">
+			<xsl:attribute name="font-size">12pt</xsl:attribute>
+			<xsl:attribute name="line-height">1.22</xsl:attribute>
+			<xsl:attribute name="space-after">15pt</xsl:attribute>
+			<xsl:if test="not(preceding-sibling::mn:p)"><!-- starts-with(normalize-space(), 'THE ASSEMBLY,') -->
+				<xsl:attribute name="space-after">30pt</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="ancestor::mn:annex">
+				<xsl:attribute name="font-size">11pt</xsl:attribute>
+				<xsl:attribute name="space-after">6pt</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+		
 		<xsl:copy-of select="@id"/>
 	</xsl:template>
 
@@ -2412,8 +2441,9 @@
 		</xsl:choose>
 	</xsl:template>
 
-	<!-- no Contents in Recommendations and Circular Letters -->
-	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation or $iala_is_letter]" mode="contents" priority="3"/>
+	<!-- no Contents in Recommendations, Circular Letters, General Assembly Resolutions -->
+	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation or $iala_is_letter or
+			($iala_is_resolution and starts-with($iala_docidentifier, 'GA'))]" mode="contents" priority="3"/>
 
 	<!-- the published model-course contents carry no Foreword entry -->
 	<xsl:template match="mn:foreword[$iala_is_model_course]" mode="contents" priority="3"/>
@@ -2680,7 +2710,7 @@
 	     the same page (no cover page-sequence, no Contents, no Foreword).
 	     The first sections element carries the letterhead ahead of its
 	     normal rendering. -->
-<xsl:template match="/*/mn:sections/mn:page_sequence/*[1][$iala_is_rescirc]" priority="4">
+	<xsl:template match="/*/mn:sections/mn:page_sequence/*[1][$iala_is_rescirc]" priority="4">
 		<xsl:call-template name="rescirc_letterhead"/>
 		<xsl:choose>
 			<xsl:when test="self::mn:ol or self::mn:ul">
@@ -2718,6 +2748,20 @@
 			</xsl:call-template>
 			<xsl:text> </xsl:text>
 			<xsl:value-of select="substring($iala_docdate, 1, 4)"/>
+		</xsl:if>
+	</xsl:template>
+	
+	<xsl:template name="rescirc_adopted_date">
+		<xsl:if test="$iala_adopted_date != ''">
+			<xsl:if test="substring($iala_adopted_date, 9, 2) != ''">
+				<xsl:value-of select="substring($iala_adopted_date, 9, 2)"/>
+				<xsl:text> </xsl:text>
+			</xsl:if>
+			<xsl:call-template name="getMonthByNum">
+				<xsl:with-param name="num" select="substring($iala_adopted_date, 6, 2)"/>
+			</xsl:call-template>
+			<xsl:text> </xsl:text>
+			<xsl:value-of select="substring($iala_adopted_date, 1, 4)"/>
 		</xsl:if>
 	</xsl:template>
 
@@ -2758,30 +2802,33 @@
 				<!-- GA resolutions: docidentifier top left, language top
 				     right, centered logo, assembly / document block, rule,
 				     centered resolution line and title -->
-				<fo:block-container width="100%" role="SKIP">
-					<fo:block text-align="left" font-weight="bold" font-size="10pt">
-						<xsl:value-of select="$iala_docid_slash"/>
-					</fo:block>
-				</fo:block-container>
-				<fo:block text-align="right" font-size="10pt" margin-top="-4mm" margin-right="2mm">
-					<xsl:value-of select="translate($iala_lang, 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')"/>
-				</fo:block>
-				<fo:block text-align="center" margin-top="6mm">
-					<fo:instream-foreign-object content-width="26mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+
+				<!-- Example: GA01/Res.12 -->
+				<fo:block font-size="11pt"><xsl:value-of select="$iala_docid_slash"/></fo:block>
+				<!-- Example: EN -->
+				<fo:block text-align="right" font-size="14pt" color="rgb(54, 95, 145)" text-transform="uppercase"><xsl:value-of select="$iala_lang"/></fo:block>
+				
+				<fo:block text-align="center" margin-top="0mm">
+					<fo:instream-foreign-object content-width="28.5mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
 						<xsl:copy-of select="$IALA-Logo-full"/>
 					</fo:instream-foreign-object>
 				</fo:block>
-				<fo:table table-layout="fixed" width="100%" role="SKIP" margin-top="8mm">
+				<!-- horizontal rule -->
+				<fo:block margin-top="2mm" margin-bottom="3mm">
+					<fo:leader leader-pattern="rule" leader-length="100%" color="{$color_corporate_blue}" rule-thickness="0.75pt"/>
+				</fo:block>
+				<xsl:variable name="color_header">rgb(36, 64, 97)</xsl:variable>
+				<fo:table table-layout="fixed" width="100%" role="SKIP" font-size="12pt" line-height="1.23" color="{$color_header}">
 					<fo:table-column column-width="50%"/>
 					<fo:table-column column-width="50%"/>
 					<fo:table-body role="SKIP">
 						<fo:table-row role="SKIP">
-							<fo:table-cell role="SKIP" font-size="10pt" line-height="1.3">
-								<fo:block><xsl:value-of select="$iala_ga_ordinal"/><xsl:value-of select="$iala_ga_ordinal_suffix"/> General Assembly</fo:block>
+							<fo:table-cell role="SKIP" padding-left="1mm">
+								<fo:block><xsl:value-of select="$iala_ga_ordinal"/><fo:inline vertical-align="top" font-size="67%"><xsl:value-of select="$iala_ga_ordinal_suffix"/></fo:inline> General Assembly</fo:block>
 								<fo:block>International Organization</fo:block>
 								<fo:block>for Marine Aids to Navigation</fo:block>
 							</fo:table-cell>
-							<fo:table-cell role="SKIP" font-size="10pt" line-height="1.3" text-align="right">
+							<fo:table-cell role="SKIP" text-align="right" padding-right="1mm">
 								<fo:block><xsl:value-of select="$iala_docid_slash"/></fo:block>
 								<fo:block><xsl:call-template name="rescirc_date"/></fo:block>
 								<fo:block>Original: <xsl:call-template name="rescirc_lang_name"/></fo:block>
@@ -2789,20 +2836,25 @@
 						</fo:table-row>
 					</fo:table-body>
 				</fo:table>
-				<!-- the printed rule: a run of underscores in the published PDF -->
-				<fo:block font-size="10pt" margin-top="4mm" margin-right="2mm" role="SKIP">___________________________________________________________________</fo:block>
-				<fo:block text-align="center" font-weight="bold" font-size="11pt" margin-top="9mm">
-					<xsl:text>Resolution </xsl:text>
-					<xsl:value-of select="$iala_docidentifier"/>
+				
+				<fo:block text-align="center" font-weight="bold" font-size="12pt" margin-top="15mm" color="{$color_header}" role="SKIP">
+					<fo:block margin-bottom="12pt">
+						<xsl:text>Resolution </xsl:text>
+						<xsl:value-of select="$iala_docidentifier"/>
+					</fo:block>
+					<!-- <fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block> -->
+					<fo:block>
+						<xsl:text>Adopted on </xsl:text>
+						<xsl:call-template name="rescirc_adopted_date"/>
+						<xsl:variable name="adopted_comment" select="normalize-space(/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:adopted-comment)"/>
+						<xsl:if test="$adopted_comment != ''">
+							<xsl:value-of select="concat(' (', $adopted_comment, ')')"/>
+						</xsl:if>
+					</fo:block>
 				</fo:block>
-				<fo:block text-align="center" font-weight="bold" font-size="11pt" margin-top="8pt">
-					<xsl:text>Adopted on </xsl:text>
-					<xsl:call-template name="rescirc_date"/>
-				</fo:block>
-				<fo:block text-align="center" font-weight="bold" font-size="11pt" margin-top="8pt" text-transform="uppercase" color="{$color_primary_recommendation}">
+				<fo:block text-align="center" font-weight="bold" font-size="12pt" margin-top="12pt" margin-bottom="7mm" text-transform="uppercase" color="rgb(0, 112, 192)">
 					<xsl:value-of select="$iala_title_en"/>
 				</fo:block>
-				<fo:block font-size="0pt" margin-bottom="7mm">&#xa0;</fo:block>
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:choose>
@@ -2841,7 +2893,7 @@
 						</fo:block>
 						<fo:block text-align="right" margin-top="6pt" margin-right="2mm">
 							<xsl:text>Adopted on </xsl:text>
-							<xsl:call-template name="rescirc_date"/>
+							<xsl:call-template name="rescirc_adopted_date"/>
 						</fo:block>
 						<fo:block font-weight="bold" font-size="12pt" text-transform="uppercase" color="black" margin-top="15mm">
 							<xsl:value-of select="$iala_title_en"/>
@@ -3468,9 +3520,20 @@
 		</xsl:copy>
 	</xsl:template>
 	
+	<!-- omit A after Annex for General Assembly Resolution -->
+	<xsl:template match="mn:annex/mn:fmt-title//mn:semx[@element = 'autonum'][$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="5"/>
+	<!-- omit strong for Annex -->
+	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label']/mn:strong[$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="4">
+		<xsl:apply-templates mode="update_xml_step1"/>
+	</xsl:template>
+	
 	
 	<xsl:template name="refine_annex-title-style"><?extend?>
 		<xsl:attribute name="text-align">left</xsl:attribute>
+		<xsl:if test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">
+			<xsl:attribute name="text-align">center</xsl:attribute>
+			<xsl:attribute name="line-height">2</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 	
 	<xsl:template name="refine_appendix-title-style"><?extend?>
