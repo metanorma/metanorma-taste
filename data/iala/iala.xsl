@@ -136,6 +136,7 @@
 	<xsl:variable name="iala_first_header_region">
 		<xsl:choose>
 			<xsl:when test="$iala_is_letter">header-first</xsl:when>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">header-first</xsl:when>
 			<xsl:otherwise>header</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -397,6 +398,14 @@
 					<fo:conditional-page-master-reference odd-or-even="odd" master-reference="page"/>
 				</fo:repeatable-page-master-alternatives>
 			</fo:page-sequence-master>
+			
+			<fo:page-sequence-master master-name="document_ga_annex">
+				<fo:repeatable-page-master-alternatives>
+					<fo:conditional-page-master-reference odd-or-even="even" master-reference="even"/>
+					<fo:conditional-page-master-reference odd-or-even="odd" master-reference="odd"/>
+				</fo:repeatable-page-master-alternatives>
+			</fo:page-sequence-master>
+			
 			<fo:page-sequence-master master-name="document-portrait">
 				<fo:repeatable-page-master-alternatives>
 					<xsl:if test="$iala_is_rescirc">
@@ -861,6 +870,14 @@
 	<!-- <xsl:template match="mn:annex/mn:clause/mn:clause/mn:clause" mode="iala_annex_contents"/> -->
 	
 	
+	<!-- render 'Annex' in black, normal for General Assembly -->
+	<xsl:template match="mn:annex/mn:fmt-title/text()[$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" priority="3">
+		<fo:inline font-weight="normal" text-transform="none" color="black">
+			<xsl:value-of select="."/>
+		</fo:inline>
+		<xsl:value-of select="$linebreak"/>
+	</xsl:template>
+	
 	<xsl:attribute-set name="page-sequence-main"><?extend?>
 		<xsl:attribute name="force-page-count">no-force</xsl:attribute>
 	</xsl:attribute-set>
@@ -872,6 +889,10 @@
 			running footer (see the trailing page of S1050/S1060) -->
 		<xsl:if test="$iala_is_standard">
 			<xsl:attribute name="force-page-count">end-on-even</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA') and mn:annex">
+			<xsl:attribute name="master-reference">document_ga_annex</xsl:attribute>
+			<xsl:attribute name="initial-page-number">1</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
 
@@ -1978,12 +1999,12 @@
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
 			<xsl:attribute name="line-height">1.22</xsl:attribute>
 			<xsl:attribute name="space-after">15pt</xsl:attribute>
-			<xsl:if test="not(preceding-sibling::mn:p)"><!-- starts-with(normalize-space(), 'THE ASSEMBLY,') -->
-				<xsl:attribute name="space-after">30pt</xsl:attribute>
-			</xsl:if>
 			<xsl:if test="ancestor::mn:annex">
 				<xsl:attribute name="font-size">11pt</xsl:attribute>
 				<xsl:attribute name="space-after">6pt</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="not(preceding-sibling::mn:p)"><!-- starts-with(normalize-space(), 'THE ASSEMBLY,') -->
+				<xsl:attribute name="space-after">30pt</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
 		
@@ -3270,6 +3291,44 @@
 					</fo:block>
 				</fo:static-content>
 			</xsl:when>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA') and mn:annex">
+				<fo:static-content flow-name="header-odd" role="artifact">
+					<fo:block-container absolute-position="fixed" left="10mm" top="9mm">
+						<fo:block>
+							<xsl:if test="xalan:nodeset($IALA-Logo)/*">
+								<fo:instream-foreign-object content-width="9.5mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+									<xsl:copy-of select="$IALA-Logo"/>
+								</fo:instream-foreign-object>
+							</xsl:if>
+						</fo:block>
+					</fo:block-container>
+					<fo:block-container height="100%" font-size="11pt">
+						<fo:block padding-top="12.5mm" text-align="right">
+							<xsl:value-of select="$iala_docid_slash"/>
+							<xsl:value-of select="$linebreak"/>
+							<fo:inline>Annex, page <fo:page-number /></fo:inline>
+						</fo:block>
+					</fo:block-container>
+				</fo:static-content>
+				<fo:static-content flow-name="header-even" role="artifact">
+					<fo:block-container absolute-position="fixed" left="195mm" top="3mm">
+						<fo:block>
+							<xsl:if test="xalan:nodeset($IALA-Logo)/*">
+								<fo:instream-foreign-object content-width="9.5mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+									<xsl:copy-of select="$IALA-Logo"/>
+								</fo:instream-foreign-object>
+							</xsl:if>
+						</fo:block>
+					</fo:block-container>
+					<fo:block-container height="100%" font-size="11pt">
+						<fo:block padding-top="12.5mm" text-align="right">
+							<xsl:value-of select="$iala_docid_slash"/>
+							<xsl:value-of select="$linebreak"/>
+							<fo:inline>Annex, page <fo:page-number /></fo:inline>
+						</fo:block>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
 			<xsl:when test="$iala_is_rescirc">
 				<!-- the published resolutions carry no running header: the
 				     letterhead logo rides the first body page in the flow -->
@@ -3521,11 +3580,14 @@
 	</xsl:template>
 	
 	<!-- omit A after Annex for General Assembly Resolution -->
-	<xsl:template match="mn:annex/mn:fmt-title//mn:semx[@element = 'autonum'][$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="5"/>
-	<!-- omit strong for Annex -->
-	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label']/mn:strong[$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="4">
-		<xsl:apply-templates mode="update_xml_step1"/>
+	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label'][$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="5">
+		<xsl:value-of select=".//mn:span[@class = 'fmt-element-name']"/>
 	</xsl:template>
+	
+	<!-- omit strong for Annex -->
+	<!-- <xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label']/mn:strong[$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="4">
+		<xsl:apply-templates mode="update_xml_step1"/>
+	</xsl:template> -->
 	
 	
 	<xsl:template name="refine_annex-title-style"><?extend?>
