@@ -5,7 +5,6 @@ RSpec.describe Metanorma::Taste do
     it "returns the correct mapping of flavors" do
       expect(described_class.aliases)
         .to eq({
-                 cie: :iso,
                  dsa: :iso,
                  csa: :generic,
                  elf: :iso,
