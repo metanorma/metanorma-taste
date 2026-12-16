@@ -11,10 +11,11 @@
 	     - circular letters: the letterhead rides page 1 at 19mm and the
 	       body continues at 28.5mm, with the printed footer zone kept
 	       free at the bottom. -->
-	<xsl:variable name="iala_rescirc_legacy" select="$iala_is_rescirc and number(substring(normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on), 1, 4)) &lt; 2016"/>
+	<xsl:variable name="iala_rescirc_legacy" select="$iala_is_rescirc and number(substring($iala_docdate, 1, 4)) &lt; 2016"/>
 	<xsl:variable name="iala_rescirc_a1x" select="$iala_is_resolution and not(starts-with($iala_docidentifier, 'GA')) and not($iala_rescirc_legacy)"/>
 	<xsl:variable name="marginTop">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">30.5</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">35</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">30.5</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
@@ -28,6 +29,7 @@
 	     resolutions open the whole page near the sheet top -->
 	<xsl:variable name="marginTopFirst">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">24.5</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">13.5</xsl:when>
 			<xsl:when test="$iala_is_letter">52</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
@@ -36,6 +38,8 @@
 	</xsl:variable>
 	<xsl:variable name="marginBottom">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">36</xsl:when>
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">36</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">34.4</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">27.5</xsl:when>
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
@@ -45,6 +49,7 @@
 	</xsl:variable>
 	<xsl:variable name="marginLeftRight1">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">25</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
@@ -53,6 +58,7 @@
 	</xsl:variable>
 	<xsl:variable name="marginLeftRight2">
 		<xsl:choose>
+			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">35</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
@@ -81,6 +87,7 @@
 	<xsl:variable name="color_primary_guideline">rgb(64, 126, 201)</xsl:variable>
 	<xsl:variable name="color_primary_guideline_50">rgb(178, 193, 237)</xsl:variable>
 	<xsl:variable name="color_primary_guideline_20">rgb(218, 223, 246)</xsl:variable>
+	<xsl:variable name="color_primary_resolution">rgb(54, 95, 145)</xsl:variable>
 	
 	<!-- SECONDARY COLOURS -->
 	<xsl:variable name="color_secondary_purple">rgb(153, 80, 159)</xsl:variable>
@@ -167,8 +174,16 @@
 			<xsl:otherwise>th</xsl:otherwise>
 		</xsl:choose> -->
 	</xsl:variable>
-	<xsl:variable name="iala_docdate" select="normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on)"/>
 	<xsl:variable name="iala_adopted_date" select="normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'adopted']/mn:on)"/>
+	<xsl:variable name="iala_docdate_">
+		<xsl:variable name="date" select="normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on)"/>
+		<xsl:value-of select="$date"/>
+		<xsl:if test="$date = ''">
+			<xsl:value-of select="$iala_adopted_date"/>
+		</xsl:if>
+	</xsl:variable>
+	<xsl:variable name="iala_docdate" select="normalize-space($iala_docdate_)"/>
+	
 	<xsl:variable name="iala_lang" select="normalize-space(/mn:metanorma/mn:bibdata/mn:language[@current = 'true'])"/>
 	<xsl:variable name="iala_title_en" select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')])"/>
 
@@ -198,7 +213,7 @@
 	<!-- language-tagged ext/doctype (Standard / Recommendation).     -->
 	<!-- ============================================================ -->
 	<xsl:variable name="iala_doctype_full" select="normalize-space(/mn:metanorma/mn:bibdata/mn:ext/mn:doctype[normalize-space(@language) != ''])"/>
-	<xsl:variable name="iala_year" select="substring(normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on), 1, 4)"/>
+	<xsl:variable name="iala_year" select="substring($iala_docdate, 1, 4)"/>
 	<!-- NaN comparisons are false, so unknown years stay out of every era -->
 	<xsl:variable name="iala_era_legacy" select="number($iala_year) &lt; 2024"/>
 	<xsl:variable name="iala_era_transitional" select="number($iala_year) &gt;= 2024 and number($iala_year) &lt; 2026"/>
@@ -1306,7 +1321,7 @@
 		
 		<xsl:if test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
-			<xsl:attribute name="color">rgb(54, 95, 145)</xsl:attribute>
+			<xsl:attribute name="color"><xsl:value-of select="$color_primary_resolution"/></xsl:attribute>
 		</xsl:if>
 		
 		
@@ -2463,8 +2478,7 @@
 	</xsl:template>
 
 	<!-- no Contents in Recommendations, Circular Letters, General Assembly Resolutions -->
-	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation or $iala_is_letter or
-			($iala_is_resolution and starts-with($iala_docidentifier, 'GA'))]" mode="contents" priority="3"/>
+	<xsl:template match="mn:clause[@type = 'toc'][$iala_is_recommendation or $iala_is_letter or $iala_is_resolution]" mode="contents" priority="3"/>
 
 	<!-- the published model-course contents carry no Foreword entry -->
 	<xsl:template match="mn:foreword[$iala_is_model_course]" mode="contents" priority="3"/>
@@ -2827,7 +2841,7 @@
 				<!-- Example: GA01/Res.12 -->
 				<fo:block font-size="11pt"><xsl:value-of select="$iala_docid_slash"/></fo:block>
 				<!-- Example: EN -->
-				<fo:block text-align="right" font-size="14pt" color="rgb(54, 95, 145)" text-transform="uppercase"><xsl:value-of select="$iala_lang"/></fo:block>
+				<fo:block text-align="right" font-size="14pt" color="{$color_primary_resolution}" text-transform="uppercase"><xsl:value-of select="$iala_lang"/></fo:block>
 				
 				<fo:block text-align="center" margin-top="0mm">
 					<fo:instream-foreign-object content-width="28.5mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
@@ -2879,47 +2893,59 @@
 			</xsl:when>
 			<xsl:otherwise>
 				<xsl:choose>
-					<xsl:when test="number(substring(normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on), 1, 4)) &lt; 2016">
+					<xsl:when test="number($iala_year) &lt; 2016">
 						<!-- Legacy assembly resolutions (A12 era): logo left,
 						     association name block right, resolution and
 						     adoption lines, then the title. FOP collapses a
 						     leading table margin, so the printed offset rides
 						     a spacer block -->
-						<fo:block font-size="0pt" margin-bottom="4mm">&#xa0;</fo:block>
-						<fo:table table-layout="fixed" width="100%" role="SKIP">
-							<fo:table-column column-width="30%"/>
-							<fo:table-column column-width="70%"/>
-							<fo:table-body role="SKIP">
-								<fo:table-row role="SKIP">
-									<fo:table-cell role="SKIP">
-										<fo:block text-align="left" margin-top="4mm">
-											<fo:instream-foreign-object content-width="30mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
-												<xsl:copy-of select="$IALA-Logo-full"/>
-											</fo:instream-foreign-object>
-										</fo:block>
-									</fo:table-cell>
-									<fo:table-cell role="SKIP" text-align="justify" font-style="italic" font-weight="bold" color="{$color_primary_recommendation}" font-size="10pt">
-										<fo:block>IALA &#8212; AISM <fo:inline font-weight="normal">(International Association of Marine</fo:inline></fo:block>
-										<fo:block><fo:inline font-weight="normal">Aids to Navigation and Lighthouse Authorities</fo:inline></fo:block>
-										<fo:block><fo:inline font-weight="normal">Association Internationale de Signalisation Maritime)</fo:inline></fo:block>
-									</fo:table-cell>
-								</fo:table-row>
-							</fo:table-body>
-						</fo:table>
-						<fo:block text-align="right" font-weight="bold" margin-top="8.5mm" margin-right="2mm">
-							<xsl:text>IALA General Assembly Resolution </xsl:text>
-							<!-- the A12-era print sets the session-less resolution
-							     index: A12-01 prints as A.01 -->
-							<xsl:value-of select="concat(substring($iala_docidentifier, 1, 1), '.', substring-after($iala_docidentifier, '-'))"/>
+						<fo:block-container margin-right="-10mm">
+							<fo:block-container margin-right="0mm">
+								<fo:table table-layout="fixed" width="100%" role="SKIP">
+									<fo:table-column column-width="proportional-column-width(72)"/>
+									<fo:table-column column-width="proportional-column-width(90)"/>
+									<fo:table-body role="SKIP">
+										<fo:table-row role="SKIP">
+											<fo:table-cell role="SKIP">
+												<fo:block text-align="left">
+													<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
+												</fo:block>
+											</fo:table-cell>
+											<fo:table-cell role="SKIP"  color="{$color_primary_resolution}" font-size="11pt">
+												<fo:block text-align="justify" text-align-last="justify" font-family="Century Gothic" font-size="10pt" margin-top="1mm">
+													<fo:inline font-weight="bold" font-size="11pt">IALA &#8212; AISM</fo:inline><xsl:text> (International Association of Marine</xsl:text>
+													<xsl:value-of select="$linebreak"/>
+													<xsl:text>Aids to Navigation and Lighthouse Authorities</xsl:text>
+													<xsl:value-of select="$linebreak"/>
+													<fo:inline font-style="italic">Association Internationale de Signalisation Maritime</fo:inline><xsl:text>)</xsl:text>
+												</fo:block>
+											</fo:table-cell>
+										</fo:table-row>
+									</fo:table-body>
+								</fo:table>
+							</fo:block-container>
+						</fo:block-container>
+						
+						
+						<fo:block text-align="right" margin-top="5.5mm" font-size="12pt" role="SKIP">
+							<fo:block font-weight="bold">
+								<xsl:text>IALA General Assembly </xsl:text>
+								<fo:inline font-size="14pt">
+									<xsl:text>Resolution </xsl:text>
+								<!-- the A12-era print sets the session-less resolution
+										 index: A12-01 prints as A.01 -->
+									<xsl:value-of select="concat(substring($iala_docidentifier, 1, 1), '.', substring-after($iala_docidentifier, '-'))"/>
+								</fo:inline>
+							</fo:block>
+							<fo:block>
+								<xsl:text>Adopted on </xsl:text>
+								<xsl:call-template name="rescirc_adopted_date"/>
+							</fo:block>
 						</fo:block>
-						<fo:block text-align="right" margin-top="6pt" margin-right="2mm">
-							<xsl:text>Adopted on </xsl:text>
-							<xsl:call-template name="rescirc_adopted_date"/>
-						</fo:block>
-						<fo:block font-weight="bold" font-size="12pt" text-transform="uppercase" color="black" margin-top="15mm">
+						
+						<fo:block font-weight="bold" font-size="12pt" text-transform="uppercase" color="black" margin-top="14mm" margin-bottom="5mm">
 							<xsl:value-of select="$iala_title_en"/>
 						</fo:block>
-						<fo:block font-size="0pt" margin-bottom="4mm">&#xa0;</fo:block>
 					</xsl:when>
 					<xsl:otherwise>
 						<!-- A1x assembly resolutions (A13): docidentifier
@@ -3359,31 +3385,64 @@
 				<fo:static-content flow-name="footer" role="artifact">
 					<fo:block-container margin-top="7mm" margin-left="3mm">
 						<fo:block-container margin-left="0mm">
-							<fo:block font-family="Times New Roman" text-align="left" font-size="9pt" role="SKIP">
-								<fo:block margin-top="4mm">10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-								<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
-								<fo:block color="{$color_1_footer}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
-								<fo:block font-size="9.5pt" color="{$color_2_footer}" margin-top="2mm">
-									<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
-								</fo:block>
+							<fo:block margin-top="4mm">
+								<xsl:call-template name="insertFooterText_var1"/>
 							</fo:block>
 						</fo:block-container>
 					</fo:block-container>
 				</fo:static-content>
 			</xsl:when>
-			<xsl:when test="$iala_is_rescirc and number(substring(normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on), 1, 4)) &lt; 2016">
+			<xsl:when test="$iala_is_rescirc and number($iala_year) &lt; 2016">
 				<fo:static-content flow-name="footer" role="artifact">
 					<!-- the legacy (A12-era) print sets the association address
 					     block in 10pt Century Gothic: right-aligned first line,
 					     centred address lines, no rule above -->
-					<fo:block-container font-size="10pt" margin-top="4.5mm" line-height="1.25">
-						<fo:block text-align="right">IALA-AISM</fo:block>
-						<fo:block text-align="center">10, rue des Gaudines &#8211; 78100 Saint-Germain-en-Laye &#8211; France</fo:block>
-						<fo:block text-align="center">Tel.: +33 1 34 51 70 01 &#8211; Fax: +33 1 34 51 82 05</fo:block>
-						<fo:block text-align="center">e-mail: contact@iala-aism.org &#8211; web: www.iala-aism.org</fo:block>
+					<fo:block-container font-family="Century Gothic" font-size="10pt" margin-top="6mm" line-height="1.25" text-align="right" color="{$color_primary_resolution}" margin-right="-10mm">
+						<fo:block-container margin-right="0mm">
+							<fo:block>IALA-AISM</fo:block>
+							<fo:block>10, rue des Gaudines &#8211; 78100 Saint-Germain-en-Laye &#8211; France</fo:block>
+							<fo:block>Tel.: +33 1 34 51 70 01 &#8211; Fax: +33 1 34 51 82 05</fo:block>
+							<fo:block>e-mail: contact@iala-aism.org &#8211; web: www.iala-aism.org</fo:block>
+						</fo:block-container>
 					</fo:block-container>
 				</fo:static-content>
 			</xsl:when>
+			
+			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">
+				<fo:static-content flow-name="footer" role="artifact">
+					<fo:block-container margin-top="5mm" margin-left="-15mm" margin-right="-20mm" border-top="1pt solid {$color_corporate_blue}">
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<fo:block-container margin-left="108mm">
+								<fo:block-container margin-left="0mm">
+									<fo:table table-layout="fixed" width="100%" role="SKIP" margin-top="3mm">
+										<fo:table-column column-width="proportional-column-width(15)"/>
+										<fo:table-column column-width="proportional-column-width(60)"/>
+										<fo:table-body role="SKIP">
+											<fo:table-row role="SKIP">
+												<fo:table-cell role="SKIP" display-align="center" padding-top="1mm">
+													<fo:block>
+														<fo:instream-foreign-object content-width="16.5mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+															<xsl:copy-of select="$IALA-Logo-full"/>
+														</fo:instream-foreign-object>
+													</fo:block>
+												</fo:table-cell>
+												<fo:table-cell role="SKIP" display-align="center" padding-left="1mm">
+													<fo:block>
+														<xsl:call-template name="insertFooterText_var1">
+															<xsl:with-param name="font-size">6.7</xsl:with-param>
+														</xsl:call-template>
+													</fo:block>
+												</fo:table-cell>
+											</fo:table-row>
+										</fo:table-body>
+									</fo:table>
+								</fo:block-container>
+							</fo:block-container>
+						</fo:block-container>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
+			
 			<xsl:when test="$iala_is_rescirc">
 				<!-- the published PDFs carry no footer text for resolutions
 				     and circular letters: the address block is a graphic -->
@@ -3535,6 +3594,18 @@
 		</fo:static-content>
 			</xsl:otherwise>
 		</xsl:choose>
+	</xsl:template>
+
+	<xsl:template name="insertFooterText_var1">
+		<xsl:param name="font-size">9</xsl:param>
+		<fo:block font-family="Times New Roman" text-align="left" font-size="{$font-size}pt" role="SKIP">
+			<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
+			<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
+			<fo:block color="{$color_1_footer}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
+			<fo:block font-size="{$font-size + 0.5}pt" color="{$color_2_footer}" margin-top="2mm">
+				<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
+			</fo:block>
+		</fo:block>
 	</xsl:template>
 
 	<!-- Reports and manuals carry the printed caption numbers inside the
@@ -4200,7 +4271,441 @@
 			MjA3ODkgMDAwMDAgbg0KMDAwMDAyMDg0MCAwMDAwMCBuDQowMDAwMDIwODkzIDAwMDAwIG4N
 			CjAwMDAwMjQ1MjQgMDAwMDAgbg0KdHJhaWxlcg0KPDwvU2l6ZSA1Mi9JRFs8RDY1NjkwN0RB
 			QzU1MjI0NkFDNkNFNTU1MEEwMUFBNTk+PEFGMjEyNjk1RTM1RUVENDE5NjQ1NzU4NDI3NkJC
-			RDgyPl0+Pg0Kc3RhcnR4cmVmDQoxMTYNCiUlRU9GDQo=
-</xsl:text>
+			RDgyPl0+Pg0Kc3RhcnR4cmVmDQoxMTYNCiUlRU9GDQo=</xsl:text>
 	</xsl:variable>
+	
+	<xsl:variable name="IALA-AISM-Logo">
+		<xsl:text>data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAADLCAIAAAAHhi2hAAAAAXNSR0IArs4c6QAAAARnQU1B
+			AACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAFpGSURBVHhe7Z0FnJTV9/+HkC5FQEkB
+			AUFEDFAxMDAAFRVUFLH9KooKgoqiYIGEimIgKhiUotKxPd2z3d1Nd+//PXPWy+MQu4srLL+/
+			h/N6Xve5z83zuaeemR10PR6aXyW++JGv/1X2m65C9uteIft1r5D9ulc793i4aqztqxv9SUSV
+			+NHP3P8q+01XIft1r5D9ulfIft2rnUd/6qoSa/vq9J6tVeKw8E3/KvtNVyH7da+Q/bpXyH7d
+			q531ni1VYm1fXZh7S5U41FP6r7LfdBWyX/cK2a97hezXvdo5zL25Sqztq7M4MqvEVkf6v8p+
+			01XIft0rZL/uFbJf92pniyO7SqztqzNa06rEJmvKv8p+01XIft0rZL/uFbJf92pnozWjSqzt
+			qwt25laJw+w5/yr7TVch+3WvkP26V8h+3audgx0FVWJtX12IM69KrHfk/qvsN12F7Ne9Qvbr
+			XiH7da92DnEWVom1fXVhzszjcrAtLdCSYonM32hMDLKmWiLypN5orx62uHKs7jwf58ImR5Ye
+			s2DPXBMaa48pCnNmhNjTWQAzsoZAc7LMfixrx6wMhzky2FqAKckcnmuOyNtgSDB5ckJsaabw
+			HIMrS+/M1HOVgq/s173a2cARsWUZ3cg5Ve/MdURvohBiyw5z5ByXtX1PCJ4rvpTVG9zZbFXv
+			ymSroY4Mo+dvnf8hg1+oJS3YmEzZ7MwxObO5AhjS5LgwtXdSe7oI0W95irUDVoatkfmAxGlg
+			TFN4LkfEGpUPM50XPC8zneJ/HTyTuyDUzrnJM4cXUgg0p4faWEmeH2aKtX1PCN5GU3KIPUPv
+			zAqxpW80JXENtWcYXNl6R/VwiCXD5M4PNKYGGFKMzlwDzMqcaEN+mDNro9E7oz26iDUAp9Gd
+			47c8xX7DVsgB7MuWzhRGTy7DUl4XFh/M7hxAlQ2EbNk7rBdFb9mve7VzGDFkRKHRnWfy5Oud
+			ORsMLC+TGuqPy9q+JzGb6Z7ELY6YYntMcbA1zbsNV3YQhb/3P2UOsWZYPAWh1kyzp8AeWQyW
+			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
+			</xsl:text>
+	</xsl:variable>
+	
 </xsl:stylesheet>
