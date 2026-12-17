@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?><xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:fo="http://www.w3.org/1999/XSL/Format" xmlns:mn="https://www.metanorma.org/ns/standoc" xmlns:mnx="https://www.metanorma.org/ns/xslt" xmlns:mathml="http://www.w3.org/1998/Math/MathML" xmlns:xalan="http://xml.apache.org/xalan" xmlns:fox="http://xmlgraphics.apache.org/fop/extensions" xmlns:pdf="http://xmlgraphics.apache.org/fop/extensions/pdf" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:java="http://xml.apache.org/xalan/java" xmlns:barcode="http://barcode4j.krysalis.org/ns" xmlns:redirect="http://xml.apache.org/xalan/redirect" exclude-result-prefixes="java" extension-element-prefixes="redirect" version="1.0">
 
-	<xsl:param name="syntax-highlight">true</xsl:param> 
+	<xsl:param name="syntax-highlight">true</xsl:param>
+
+	<!-- PDF Association: embed formula MathML as Associated Files (/AF) -->
+	<xsl:param name="add_math_as_attachment">true</xsl:param>
 
 	<xsl:variable name="pageWidth">210</xsl:variable><!-- A4. No units! in mm -->
 	<xsl:variable name="pageHeight">297</xsl:variable><!-- A4. No units! in mm -->
