@@ -156,7 +156,10 @@ RSpec.describe Metanorma::TasteRegister do
       info = register.isodoc_attrs(:csa, :pdf).compact.transform_values do |v|
         v.is_a?(String) && File.exist?(v) ? File.expand_path(v) : v
       end
-      expect(info).to eq({ pdfstylesheet: "#{dir}/csa/csa.standard.xsl" })
+      expect(info).to eq({
+                           pdfstylesheet: "#{dir}/csa/csa.standard.xsl",
+                           sourcehighlighter: true,
+                         })
       info = register.isodoc_attrs(:csa, :doc).compact.transform_values do |v|
         v.is_a?(String) && File.exist?(v) ? File.expand_path(v) : v
       end
@@ -164,6 +167,7 @@ RSpec.describe Metanorma::TasteRegister do
                            header: "#{dir}/csa/header.html",
                            headerfont: "Lato,\"Source Sans Pro\",sans-serif",
                            monospacefont: "\"Source Code Pro\",monospace",
+                           sourcehighlighter: true,
                            standardstylesheet: "#{dir}/csa/csa.css",
                            wordcoverpage: "#{dir}/csa/word_csa_titlepage.html",
                            wordintropage: "#{dir}/csa/word_csa_intro.html",
