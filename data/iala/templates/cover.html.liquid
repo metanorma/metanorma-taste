@@ -1,5 +1,12 @@
-<section class="title-section" aria-label="Cover">
-  <p class="cover-publisher">{{ publisher_name | escape }}</p>
+<section class="title-section iala-cover" aria-label="Cover">
+  <div class="coverpage-logo">
+    <div class="logo-img">
+      {% if publisher_logos %}{% for logo in publisher_logos %}{{ logo }}{% endfor %}{% endif %}
+    </div>
+  </div>
+  <div class="coverpage-organisation">
+    <span>{{ publisher_name | escape }}</span>
+  </div>
   {% if doc_id %}<p class="cover-doc-id">{{ doc_id | escape }}</p>{% endif %}
   {% if title %}<h1 class="cover-title">{{ title | escape }}</h1>{% endif %}
   {{ tc_html }}{{ stage_html }}{{ dates_html }}
