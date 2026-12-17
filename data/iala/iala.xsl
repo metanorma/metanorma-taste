@@ -516,15 +516,7 @@
 					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_legacy">
 						<fo:block-container margin-left="17mm" margin-top="6mm" font-size="8pt" line-height="1.21" role="SKIP">
 							<fo:block-container margin-left="0mm" role="SKIP">
-								<fo:block color="rgb(128, 128, 128)" role="SKIP">
-									<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-									<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:basic-link external-destination="mailto:contact@iala-aism.org" fox:alt-text="contact@iala-aism.org">contact@iala-aism.org</fo:basic-link></fo:block>
-								</fo:block>
-								<fo:block font-size="9pt" font-weight="bold" color="{$color_corporate_blue}" margin-top="1mm" margin-bottom="1mm">www.iala-aism.org</fo:block>
-								<fo:block color="{$color_corporate_blue}" role="SKIP">
-									<fo:block>International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
-									<fo:block color="{$color_corporate_blue}">Association Internationale de Signalisation Maritime</fo:block>
-								</fo:block>
+								<xsl:call-template name="insertFooterText_var2"/>
 							</fo:block-container>
 						</fo:block-container>
 					</xsl:when>
@@ -1978,11 +1970,11 @@
 			<xsl:attribute name="line-height">120%</xsl:attribute>
 			<xsl:variable name="a13_row" select="count(ancestor::mn:td[1]/parent::mn:tr[1]/preceding-sibling::mn:tr) + 1 + count(ancestor::mn:tbody[1]/preceding-sibling::mn:thead[1]/mn:tr)"/>
 			<xsl:choose>
-				<xsl:when test="$a13_row = 3 and count(preceding-sibling::mn:p) = 1">
+				<xsl:when test="$a13_row = 6 and count(preceding-sibling::mn:p) = 1">
 					<xsl:attribute name="font-size">12pt</xsl:attribute>
 					<xsl:attribute name="space-after">0pt</xsl:attribute>
 				</xsl:when>
-				<xsl:when test="$a13_row = 5">
+				<xsl:when test="$a13_row &gt;= 6">
 					<xsl:attribute name="space-after">6pt</xsl:attribute>
 				</xsl:when>
 				<xsl:otherwise>
@@ -2950,7 +2942,7 @@
 					<xsl:otherwise>
 						<!-- A1x assembly resolutions (A13): docidentifier
 						     top right, centered logo, then the body -->
-						<fo:block text-align="right" font-size="11pt" margin-right="2mm">
+						<fo:block text-align="right" font-size="11pt" margin-right="-2mm">
 							<xsl:text>Resolution </xsl:text>
 							<xsl:value-of select="$iala_docidentifier"/>
 						</fo:block>
@@ -3013,6 +3005,11 @@
 		<xsl:if test="$iala_is_standard and ancestor::mn:table[ancestor::mn:clause[mn:fmt-title[contains(translate(normalize-space(.), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), 'document history')]]]">
 			<xsl:attribute name="keep-with-next">always</xsl:attribute>
 		</xsl:if>
+		
+		<xsl:if test="$iala_rescirc_a1x">
+			<xsl:attribute name="min-height">0mm</xsl:attribute>
+		</xsl:if>
+		
 	</xsl:template>
 	
 	<xsl:template name="refine_table-cell-style"><?extend?>
@@ -3056,14 +3053,34 @@
 			<xsl:attribute name="padding-top">2.2mm</xsl:attribute>
 			<xsl:attribute name="padding-bottom">2.2mm</xsl:attribute>
 			<xsl:attribute name="border">none</xsl:attribute>
+			<xsl:if test="following-sibling::mn:td">
+				<xsl:attribute name="border-right">0.2pt solid black</xsl:attribute>
+				<xsl:attribute name="padding-right">1mm</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="preceding-sibling::mn:td">
+				<xsl:attribute name="padding-left">2mm</xsl:attribute>
+			</xsl:if>
 			<xsl:variable name="a13_row" select="count(parent::mn:tr/preceding-sibling::mn:tr) + 1 + count(ancestor::mn:tbody[1]/preceding-sibling::mn:thead[1]/mn:tr)"/>
 			<xsl:attribute name="font-size">
 				<xsl:choose>
-					<xsl:when test="$a13_row = 1">16pt</xsl:when>
-					<xsl:when test="$a13_row = 2 or $a13_row = 3">14pt</xsl:when>
+					<xsl:when test="$a13_row = 1 or $a13_row = 3">18pt</xsl:when>
+					<xsl:when test="$a13_row = 2 or $a13_row = 4">16pt</xsl:when>
+					<xsl:when test="$a13_row = 5 or $a13_row = 4">14pt</xsl:when>
 					<xsl:otherwise>11pt</xsl:otherwise>
 				</xsl:choose>
 			</xsl:attribute>
+			<xsl:if test="$a13_row &lt;= 3">
+				<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
+				<xsl:attribute name="padding-top">0mm</xsl:attribute>
+				<xsl:attribute name="padding-bottom">0mm</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="$a13_row = 4">
+				<xsl:attribute name="padding-top">3mm</xsl:attribute>
+				<xsl:attribute name="padding-bottom">0mm</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="$a13_row = 5">
+				<xsl:attribute name="padding-top">0mm</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<!-- the letter membership tables print compact: tight rows on a
 			trimmed table width -->
@@ -3443,6 +3460,14 @@
 				</fo:static-content>
 			</xsl:when>
 			
+			<xsl:when test="$iala_rescirc_a1x">
+				<fo:static-content flow-name="footer" role="artifact">
+					<fo:block-container font-size="8pt" role="SKIP">
+						<xsl:call-template name="insertFooterText_var3"/>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
+			
 			<xsl:when test="$iala_is_rescirc">
 				<!-- the published PDFs carry no footer text for resolutions
 				     and circular letters: the address block is a graphic -->
@@ -3605,6 +3630,30 @@
 			<fo:block font-size="{$font-size + 0.5}pt" color="{$color_2_footer}" margin-top="2mm">
 				<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
 			</fo:block>
+		</fo:block>
+	</xsl:template>
+	
+	<xsl:template name="insertFooterText_var2">
+		<fo:block color="rgb(128, 128, 128)" role="SKIP">
+			<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
+			<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:basic-link external-destination="mailto:contact@iala-aism.org" fox:alt-text="contact@iala-aism.org">contact@iala-aism.org</fo:basic-link></fo:block>
+		</fo:block>
+		<fo:block font-size="9pt" font-weight="bold" color="{$color_corporate_blue}" margin-top="1mm" margin-bottom="1mm">www.iala-aism.org</fo:block>
+		<fo:block color="{$color_corporate_blue}" role="SKIP">
+			<fo:block>International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
+			<fo:block color="{$color_corporate_blue}">Association Internationale de Signalisation Maritime</fo:block>
+		</fo:block>
+	</xsl:template>
+	
+	<xsl:template name="insertFooterText_var3">
+		<fo:block color="rgb(128, 128, 128)" role="SKIP">
+			<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
+			<fo:block>Tél. +33 (0)1 34 51 70 01 – Fax: +33 (0)1 34 51 82 05 – <fo:basic-link external-destination="mailto:contact@iala-aism.org" fox:alt-text="contact@iala-aism.org">contact@iala-aism.org</fo:basic-link></fo:block>
+		</fo:block>
+		<fo:block font-size="8pt" font-weight="bold" color="{$color_corporate_blue}" margin-bottom="2mm">www.iala-aism.org</fo:block>
+		<fo:block font-size="7pt" color="{$color_corporate_blue}" role="SKIP">
+			<fo:block>International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
+			<fo:block color="{$color_corporate_blue}">Association Internationale de Signalisation Maritime</fo:block>
 		</fo:block>
 	</xsl:template>
 
