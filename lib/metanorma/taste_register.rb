@@ -96,6 +96,31 @@ module Metanorma
       (@transformer_hooks ||= {})[normalize_flavor_name(taste)] = block
     end
 
+    # Register a taste directory shipped by a flavor gem.
+    #
+    # Reads +<dir>/config.yaml+ and registers the taste under its +flavor+
+    # name (with +base-taste+ inheritance resolved against the
+    # already-registered tastes). Flavor gems that own their taste
+    # configuration call this at load, so the config (attribute overrides,
+    # doctypes, fonts) is available without metanorma-taste hosting the
+    # data. Idempotent: an already-registered name is left untouched.
+    def self.register_taste_directory(dir)
+      instance.register_taste_directory(dir)
+    end
+
+    def register_taste_directory(dir)
+      content = File.read(File.join(dir, "config.yaml"), encoding: "UTF-8")
+      hash = YAML.safe_load(content) || {}
+      flavor = (hash["flavor"] || File.basename(dir)).to_s
+      return if @taste_configs.key?(flavor.to_sym)
+
+      resolve_and_register_taste(
+        flavor,
+        { flavor => { "hash" => hash, "content" => content,
+                      "directory" => dir } },
+      )
+    end
+
     # The document-model transformer specs contributed by +taste+ (e.g. the
     # OIML taste's STS transformer), or +{}+ when the taste declares none.
     # Memoised. The taste's +transformers.rb+ shim is required on first use, so
