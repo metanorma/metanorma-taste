@@ -10,7 +10,7 @@ base-override:
     htmlcoverpage: htmlcoverpage.html
     htmlstylesheet-override: htmlstylesheet-override.css
     pdf-stylesheet-override: pdfa.xsl
-    # relaton-render-config: relaton-render-config.yaml
+    relaton-render-config: relaton-render-config.yaml
   value-attributes:
     publisher: PDF Association
     publisher_abbr: PDF Association
@@ -25,6 +25,9 @@ base-override:
     fonts: "Noto Sans;Noto Sans HK;Noto Sans JP;Noto Sans KR;Noto Sans SC;Noto Sans TC;Noto Sans Mono;Noto Sans Mono CJK HK;Noto Sans Mono CJK JP;Noto Sans Mono CJK KR;Noto Sans Mono CJK SC;Noto Sans Mono CJK TC"
     output-extensions: xml,html,pdf
     toclevels-html: 6
+    # the author's reftext in `[[[ID,Display text]]]` labels resolved
+    # references too, so resolved and manual entries share one scheme
+    biblio-tag-display: true
     docidentifier: '{{ doctype_abbr }}-{{ docnumeric | prepend: "000" | slice: -3,3 }}{% if bibdata.status.stage.abbreviation %}-{{ bibdata.status.stage.abbreviation }}{% endif %}{% if edition %}-{{ edition }}{% endif %}{% if draft %} v{{ draft }}{% endif %}'
   # the typefaces and the weights the stylesheets ask of them. 600 and
   # 800 come from text inside the document's SVG diagrams (the PlantUML

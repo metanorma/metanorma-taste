@@ -32,6 +32,7 @@ module Metanorma
       attribute :toc_figures, :string
       attribute :toc_tables, :string
       attribute :toc_recommendations, :string
+      attribute :biblio_tag_display, :string
 
       key_value do
         map "publisher", to: :publisher
@@ -69,6 +70,7 @@ module Metanorma
         map "toc-figures", to: :toc_figures
         map "toc-tables", to: :toc_tables
         map "toc-recommendations", to: :toc_recommendations
+        map "biblio-tag-display", to: :biblio_tag_display
       end
     end
   end

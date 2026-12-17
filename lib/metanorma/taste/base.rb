@@ -74,6 +74,7 @@ module Metanorma
         toc_figures: "toc-figures",
         toc_tables: "toc-tables",
         toc_recommendations: "toc-recommendations",
+        biblio_tag_display: "biblio-tag-display",
       }.freeze
 
       # Additive value attributes: if the document already has a value for this
