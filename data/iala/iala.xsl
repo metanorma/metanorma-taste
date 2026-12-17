@@ -348,14 +348,27 @@
 				<xsl:variable name="cover-page-footer-extent">
 					<xsl:choose>
 						<xsl:when test="$iala_is_standard">40</xsl:when>
+						<xsl:when test="$iala_is_information_paper">105</xsl:when>
 						<xsl:otherwise>31</xsl:otherwise>
 					</xsl:choose>
 				</xsl:variable>
-				<fo:region-body margin-top="48mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="6mm" margin-right="7mm"/>
+				<xsl:variable name="cover-page-start-extent">
+					<xsl:choose>
+						<xsl:when test="$iala_is_information_paper">25</xsl:when>
+						<xsl:otherwise>6</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
+				<xsl:variable name="cover-page-end-extent">
+					<xsl:choose>
+						<xsl:when test="$iala_is_information_paper">25</xsl:when>
+						<xsl:otherwise>6</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
+				<fo:region-body margin-top="48mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="{$cover-page-start-extent}mm" margin-right="{$cover-page-end-extent}mm"/>
 				<fo:region-before region-name="cover-page-header" extent="48mm" />
 				<fo:region-after region-name="cover-page-footer" extent="{$cover-page-footer-extent}mm"/>
-				<fo:region-start extent="6mm"/>
-				<fo:region-end extent="7mm"/>
+				<fo:region-start extent="{$cover-page-start-extent}mm"/>
+				<fo:region-end extent="{$cover-page-end-extent}mm"/>
 			</fo:simple-page-master>
 		
 			<fo:simple-page-master master-name="page" page-width="{$pageWidth}mm" page-height="{$pageHeight}mm">
@@ -453,41 +466,51 @@
 				the date, the IALA-AISM logo over the pre-2014 address block;
 				no docidentifier, no URN and no banner block. -->
 		<xsl:if test="$iala_is_information_paper">
-		<fo:page-sequence master-reference="cover-page" force-page-count="no-force" initial-page-number="1" color="{$color_corporate_blue}">
-			<fo:static-content flow-name="cover-page-header" id="__internal_layout__coverpage_image_{$num}_{generate-id()}" role="SKIP">
+		<fo:page-sequence master-reference="cover-page" force-page-count="no-force" initial-page-number="1">
+			<!--<fo:static-content flow-name="cover-page-header" id="__internal_layout__coverpage_image_{$num}_{generate-id()}" role="SKIP">
 				<fo:block text-align="center" margin-left="0.5mm" margin-top="3mm" font-size="0pt">
 					<fo:instream-foreign-object content-width="47mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
 						<xsl:copy-of select="$IALA-Logo-full"/>
 					</fo:instream-foreign-object>
 				</fo:block>
-			</fo:static-content>
+			</fo:static-content> -->
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
-				<fo:block-container font-size="9pt" margin-left="2.5mm" role="SKIP">
-					<fo:block margin-top="4mm">20ter, rue Schnapper, 78100</fo:block>
+				<fo:block-container font-size="11pt" text-align="center" role="SKIP" margin-top="3mm" margin-left="1.5mm">
+					<fo:block font-size="0pt" margin-bottom="22mm">
+						<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
+					</fo:block>
+					<fo:block>20ter, rue Schnapper, 78100</fo:block>
 					<fo:block>Saint Germain en Laye, France</fo:block>
 					<fo:block>Telephone +33 1 34 51 70 01 Telefax +33 1 34 51 82 05</fo:block>
-					<fo:block>E-mail - iala-aism@wanadoo.fr&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
+					<fo:block>E-mail - <fo:basic-link color="blue" text-decoration="underline" external-destination="mailto:iala-aism@wanadoo.fr" fox:alt-text="iala-aism@wanadoo.fr">iala-aism@wanadoo.fr</fo:basic-link>&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link color="blue" text-decoration="underline" external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
 				</fo:block-container>
 			</fo:static-content>
-			<fo:flow flow-name="xsl-region-body" color="black">
+			<fo:flow flow-name="xsl-region-body">
 				<xsl:call-template name="insert_firstpage_id"><xsl:with-param name="num" select="$num"/></xsl:call-template>
-				<fo:block text-align="center" font-size="17pt" font-weight="bold" margin-top="8mm" text-transform="uppercase" role="H1">
+				<fo:block text-align="center" font-size="25pt" font-weight="bold" margin-top="8mm" text-transform="uppercase" role="H1">
 					<xsl:text>Information Paper</xsl:text>
 				</fo:block>
+				
 				<xsl:variable name="subtitle" select="(/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:cover-subtitle[1] | /mn:metanorma/mn:bibdata/mn:title[@type = 'subtitle'][normalize-space(@language) = '' or @language = 'en'][1])[1]"/>
 				<xsl:if test="normalize-space($subtitle) != ''">
-					<fo:block text-align="center" font-size="12pt" margin-top="6mm">
-						<xsl:text>(</xsl:text><xsl:value-of select="normalize-space($subtitle)"/><xsl:text>)</xsl:text>
-					</fo:block>
+					<fo:block-container margin-left="26mm" margin-right="26mm" text-align="center" margin-top="8mm">
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<fo:block text-align="center" font-weight="bold" font-size="20pt">
+								<xsl:text>(</xsl:text><xsl:value-of select="normalize-space($subtitle)"/><xsl:text>)</xsl:text>
+							</fo:block>
+						</fo:block-container>
+					</fo:block-container>
 				</xsl:if>
-				<fo:block text-align="center" font-size="18pt" font-weight="bold" margin-top="30mm" line-height="1.3" role="H2">
+				
+				<fo:block text-align="center" font-size="21pt" font-weight="bold" margin-top="32mm" line-height="1.3" role="H2">
 					<xsl:apply-templates select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')][1]/node()"/>
 				</fo:block>
-				<fo:block text-align="center" font-size="12pt" margin-top="14mm">
+				<fo:block text-align="center" font-size="21pt" font-weight="bold" margin-top="16mm">
 					<xsl:call-template name="convertDate">
 						<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
 					</xsl:call-template>
 				</fo:block>
+				
 			</fo:flow>
 		</fo:page-sequence>
 		</xsl:if>
