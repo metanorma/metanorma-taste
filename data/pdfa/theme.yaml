@@ -53,4 +53,3 @@ extends: ribose
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
-collapsible_examples: true
