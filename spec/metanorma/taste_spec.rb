@@ -13,7 +13,6 @@ RSpec.describe Metanorma::Taste do
                  icc: :iso,
                  jcgm: :iso,
                  mbxif: :ribose,
-                 oiml: :iso,
                  "oiml-cs": :iso,
                  pdfa: :ribose,
                  swf: :ribose,

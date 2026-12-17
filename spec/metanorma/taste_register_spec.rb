@@ -77,7 +77,7 @@ RSpec.describe Metanorma::TasteRegister do
   describe "taste inheritance (base-taste)" do
     it "inherits the parent taste's config and overrides only its own keys" do
       cfg = register.get_config(:"oiml-cs")
-      # inherited from oiml
+      # the OIML-family shared config (was inherited from the oiml taste)
       expect(cfg.base_flavor).to eq("iso")
       expect(cfg.base_override.fonts_manifest).to eq("Jost" => [300, 400, 600])
       expect(cfg.base_override.value_attributes.output_extensions)
@@ -97,14 +97,14 @@ RSpec.describe Metanorma::TasteRegister do
       expect(register.send(:aliases)[:"oiml-cs"]).to eq(:iso)
     end
 
-    it "resolves own assets from the child dir and shared assets from the parent" do
+    it "resolves the OIML-family shared assets from the oiml-cs dir" do
       inst = register.get(:"oiml-cs")
       expect(inst.send(:file_path_for, :publisher_logo))
         .to end_with(File.join("data", "oiml-cs", "oiml-logo-cs-light.svg"))
       expect(inst.send(:file_path_for, :pdfstylesheet_override))
-        .to end_with(File.join("data", "oiml", "oiml.xsl"))
+        .to end_with(File.join("data", "oiml-cs", "oiml.xsl"))
       expect(inst.send(:file_path_for, :copyright_notice))
-        .to end_with(File.join("data", "oiml", "copyright.adoc"))
+        .to end_with(File.join("data", "oiml-cs", "copyright.adoc"))
     end
 
     it "deep-merges child over parent (hashes recurse, arrays/scalars replace)" do
