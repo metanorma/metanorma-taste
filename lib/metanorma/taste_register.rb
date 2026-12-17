@@ -139,6 +139,22 @@ module Metanorma
       config.base_override&.fonts_manifest || {}
     end
 
+    # The taste's data-only site/theme profile (data/<taste>/site.yaml) as
+    # a typed model, or nil when the taste publishes none. The profile
+    # never carries code; every file reference it declares resolves
+    # relative to the taste's data directory.
+    def self.site_profile(taste)
+      instance.site_profile(taste)
+    end
+
+    def site_profile(taste)
+      dir = config_directory_for(normalize_flavor_name(taste))
+      path = File.join(dir, "site.yaml")
+      return unless File.file?(path)
+
+      Taste::SiteProfile.from_file(path)
+    end
+
     # Get detailed information about a specific taste
     #
     # @param flavor [String, Symbol] The flavor name
