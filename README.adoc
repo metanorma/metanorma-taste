@@ -186,15 +186,10 @@ currently available:
 |`ribose`
 |MBx Interoperability Forum specifications and standards with MBx-IF branding and copyright
 
-|`oiml`
-|Organisation Internationale de Métrologie Légale / International Organization of Legal Metrology
-|`iso`
-|International Organization of Legal Metrology specifications and standards with OIML branding and copyright
-
 |`oiml-cs`
 |OIML Certification System
-|`oiml` (via `base-taste`)
-|OIML Certification System publications (PD, OD, CID), inheriting the `oiml` taste and overriding only the OIML-CS logo, i18n, publisher and doctypes
+|`iso`
+|OIML Certification System publications (PD, OD, CID) with the OIML-family shared XSL, copyright, PDF portfolio, fonts and output extensions
 
 |`wmo`
 |World Meteorological Organization
@@ -409,7 +404,7 @@ Resolution rules:
 * Multi-level inheritance chains are supported; cycles and unknown parents are
   reported as configuration errors.
 
-.The `oiml-cs` taste inherits `oiml`, overriding only its own logo, i18n, publisher and doctypes
+.Illustrative `base-taste` inheritance (the pattern the `oiml-cs` taste used before the oiml flavor moved to metanorma-oiml)
 [example]
 ====
 [source,yaml]
