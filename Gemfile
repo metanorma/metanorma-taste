@@ -13,7 +13,7 @@ group :development do
   gem "canon", "~> 0.3"
   gem "debug"
   gem "metanorma-cli", github: "metanorma/metanorma-cli", branch: "main"
-  gem "metanorma-generic", github: "metanorma/metanorma-generic", branch: "main"
+  gem "metanorma-generic", "~> 3.5.7"
   gem "metanorma-ieee", github: "metanorma/metanorma-ieee", branch: "main"
   gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
   gem "metanorma-ribose", github: "metanorma/metanorma-ribose", branch: "main"
