@@ -18,7 +18,6 @@ RSpec.describe "the taste LADL label profiles" do
     "jcgm" => "JcgmTaste Label Style",
     "mbxif" => "MbxifTaste Label Style",
     "oiml-cs" => "OimlCsTaste Label Style",
-    "pdfa" => "PdfaTaste Label Style",
     "swf" => "SwfTaste Label Style",
     "wmo" => "WmoTaste Label Style",
   }.each do |taste, style_name|
