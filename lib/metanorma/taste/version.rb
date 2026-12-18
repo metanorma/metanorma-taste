@@ -2,6 +2,6 @@
 
 module Metanorma
   module Taste
-    VERSION = "1.1.43"
+    VERSION = "1.1.44"
   end
 end
