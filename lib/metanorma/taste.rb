@@ -13,6 +13,9 @@ module Metanorma
     # Taste-contributed bibdata URN generators (see Taste::UrnGenerator).
     autoload :UrnGenerator, "metanorma/taste/urn_generator"
 
+    # Data-only site/theme profiles (see Taste::SiteProfile).
+    autoload :SiteProfile, "metanorma/taste/site_profile"
+
     # Convenience method for aliases
     def self.aliases
       TasteRegister.instance.aliases

@@ -116,11 +116,11 @@ pre { /* Rouge source code blocks */
 /* TABLES - need to hard override some explicit style formatting on the HTML tags */
 /* We also use DataTables.js classes - https://datatables.net/manual/styling/classes */
 /* Line numbered Rouge also uses tables */
-table:not(.layout, .rouge-line-table) {
+table:not(.layout, .sourcecode-line-table) {
   border: var(--table_border_thick) !important;
 }
 
-table:not(.layout, .rouge-line-table) th { /* Table headers */
+table:not(.layout, .sourcecode-line-table) th { /* Table headers */
   background-color: var(--table_header_color);
   border: var(--table_border_thick) !important;
 }
@@ -132,14 +132,14 @@ table > caption {
   color: black;
 }
 
-table:not(.layout, .rouge-line-table) td {
+table:not(.layout, .sourcecode-line-table) td {
   padding: 0;
   padding-left: 1mm;
   border: var(--table_border_thin) !important;
   margin-top: 1mm; /* Close up spacing */
 }
 
-table:not(.layout, .rouge-line-table) tbody tr:nth-child(even) {
+table:not(.layout, .sourcecode-line-table) tbody tr:nth-child(even) {
   background-color: var(--table_zebra_color);
 }
 

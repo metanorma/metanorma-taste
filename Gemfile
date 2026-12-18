@@ -6,8 +6,6 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
 
-gem "metanorma-core", "~> 0.2.7"
-gem "metanorma-standoc", "~> 3.5.42"
 gem "kaleidl", "~> 0.1"
 gem "metanorma", github: "metanorma/metanorma", branch: "main"
 
@@ -15,7 +13,7 @@ group :development do
   gem "canon", "~> 0.3"
   gem "debug"
   gem "metanorma-cli", github: "metanorma/metanorma-cli", branch: "main"
-  gem "metanorma-generic", github: "metanorma/metanorma-generic", branch: "main"
+  gem "metanorma-generic", "~> 3.5.7"
   gem "metanorma-ieee", github: "metanorma/metanorma-ieee", branch: "main"
   gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
   gem "metanorma-ribose", github: "metanorma/metanorma-ribose", branch: "main"
