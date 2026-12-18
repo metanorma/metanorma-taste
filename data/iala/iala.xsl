@@ -20,6 +20,7 @@
 			<xsl:when test="$iala_rescirc_legacy">30.5</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:when test="$iala_is_letter">28.5</xsl:when>
+			<xsl:when test="$iala_is_information_paper">26</xsl:when>
 			<xsl:when test="$iala_is_standard">27.5</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
@@ -32,6 +33,7 @@
 			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">24.5</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">13.5</xsl:when>
 			<xsl:when test="$iala_is_letter">52</xsl:when>
+			<xsl:when test="$iala_is_information_paper">31</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
@@ -42,6 +44,7 @@
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">36</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">34.4</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">27.5</xsl:when>
+			<xsl:when test="$iala_is_information_paper">21</xsl:when>
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
 			<xsl:when test="$iala_is_standard">30</xsl:when>
 			<xsl:otherwise>26</xsl:otherwise>
@@ -51,6 +54,7 @@
 		<xsl:choose>
 			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">25</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
+			<xsl:when test="$iala_is_information_paper">20</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
 			<xsl:otherwise>16</xsl:otherwise>
@@ -62,6 +66,7 @@
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
+			<xsl:when test="$iala_is_information_paper">20</xsl:when>
 			<xsl:when test="$iala_is_letter">9.5</xsl:when>
 			<xsl:otherwise>13.2</xsl:otherwise>
 		</xsl:choose>
@@ -1064,6 +1069,12 @@
 		<xsl:attribute name="border-right">1pt solid black</xsl:attribute> -->
 	</xsl:attribute-set>
 
+	<xsl:template name="refine_toc-style"><?extend?>
+		<xsl:if test="$iala_is_information_paper">
+			<xsl:attribute name="color">black</xsl:attribute>
+		</xsl:if>
+	</xsl:template>
+
 	<!-- the published leaflet contents join entry and page number with
 			space, not dots -->
 	<xsl:template name="refine_toc-leader-style"><?extend?>
@@ -1125,6 +1136,9 @@
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="margin-left">7mm</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="$iala_is_information_paper">
+			<xsl:attribute name="space-after">12pt</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 	
 	<xsl:template name="refine_toc-item-style"><?extend?>
@@ -1170,8 +1184,6 @@
 		<fo:block xsl:use-attribute-sets="toc-container-style">
 			<xsl:call-template name="refine_toc-container-style"/>
 			<xsl:call-template name="addTagElementT"/>
-			
-			<xsl:copy-of select="@id"/>
 		
 			<fo:table role="SKIP" table-layout="fixed" width="100%">
 				<fo:table-column column-width="100%"/>
@@ -1195,6 +1207,7 @@
 								<fo:block-container margin-right="8mm" role="SKIP">
 									<fo:block-container margin-right="0mm" role="SKIP">
 										<fo:block role="SKIP" xsl:use-attribute-sets="toc-style">
+											<xsl:call-template name="refine_toc-style"/>
 										
 											<fo:block role="TOC">
 												<xsl:apply-templates select="$contents/mnx:doc[@num = $num]/mnx:contents/mnx:item[@display = 'true']">
@@ -1273,10 +1286,16 @@
 				caps; the published manuals and reports keep the authored
 				title case ("Scope and Objectives", "Session 1 - Opening of
 				the Workshop") -->
-		<xsl:if test="not($iala_is_report) and not($iala_is_manual)">
+		<xsl:if test="not($iala_is_report) and not($iala_is_manual) and not($iala_is_information_paper)">
 			<xsl:attribute name="text-transform">uppercase</xsl:attribute>
 		</xsl:if>
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
+		
+		<xsl:if test="$iala_is_information_paper">
+			<xsl:attribute name="color">black</xsl:attribute>
+			<xsl:attribute name="space-before">12pt</xsl:attribute>
+		</xsl:if>
+		
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 			
@@ -1306,6 +1325,14 @@
 				<xsl:attribute name="space-before">12pt</xsl:attribute>
 				<xsl:attribute name="space-after">12pt</xsl:attribute>
 			</xsl:if>
+			
+			<xsl:if test="$iala_is_information_paper">
+				<xsl:attribute name="text-transform">uppercase</xsl:attribute>
+				<xsl:attribute name="margin-top">12pt</xsl:attribute>
+				<xsl:if test="not(preceding-sibling::mn:clause)">
+					<xsl:attribute name="margin-top">18pt</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
 		</xsl:if>
 		
 		<xsl:if test="$level = 2">
@@ -1314,6 +1341,10 @@
 				<xsl:if test="ancestor::mn:annex">
 					<xsl:attribute name="font-size">14pt</xsl:attribute>
 				</xsl:if>
+			</xsl:if>
+			<xsl:if test="$iala_is_information_paper">
+				<xsl:attribute name="space-before">6pt</xsl:attribute>
+				<xsl:attribute name="space-after">6pt</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$level = 3">
@@ -1348,12 +1379,15 @@
 		<fo:block>
 			<xsl:for-each select="mn:dt">
 				<fo:block margin-bottom="1.5mm">
-					<xsl:apply-templates/>
+					<fo:inline font-weight="bold"><xsl:apply-templates/></fo:inline>
 					<xsl:text> - </xsl:text>
 					<xsl:apply-templates select="following-sibling::mn:dd[1]/node()"/>
 				</fo:block>
 			</xsl:for-each>
 		</fo:block>
+	</xsl:template>
+	<xsl:template match="mn:dd[$iala_is_information_paper]/mn:p[not(preceding-sibling::*)]" priority="3">
+		<fo:inline><xsl:apply-templates /></fo:inline>
 	</xsl:template>
 	
 	
@@ -1385,8 +1419,9 @@
 				<fo:block role="SKIP">
 					<xsl:attribute name="color">black</xsl:attribute>
 					<xsl:attribute name="text-transform">none</xsl:attribute>
-					<xsl:attribute name="font-size">13pt</xsl:attribute>
+					<xsl:attribute name="font-size">17pt</xsl:attribute>
 					<xsl:attribute name="font-weight">bold</xsl:attribute>
+					<xsl:attribute name="text-align">center</xsl:attribute>
 					<xsl:text>Table of Contents</xsl:text>
 				</fo:block>
 			</fo:block-container>
@@ -3402,6 +3437,25 @@
 					<fo:block font-size="0pt" role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block>
 				</fo:static-content>
 			</xsl:when>
+			<xsl:when test="$iala_is_information_paper">
+				<fo:static-content flow-name="header" role="artifact">
+					<fo:block-container margin-left="5mm" margin-right="4mm">
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<fo:block-container font-size="12pt" border-bottom="0.2pt solid black" margin-top="13mm">
+								<fo:block text-align="center" line-height="1.14">
+									<xsl:text>Information Paper</xsl:text>
+									<xsl:text> &#8211; </xsl:text>
+									<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')][1])"/>
+									<xsl:value-of select="$linebreak"/>
+									<xsl:call-template name="convertDate">
+										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
+									</xsl:call-template>
+								</fo:block>
+							</fo:block-container>
+						</fo:block-container>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
 			<xsl:otherwise>
 				<fo:static-content flow-name="header" role="artifact">
 					<fo:block text-align="right" margin-top="7.5mm" margin-right="-4.5mm" font-size="0pt">
@@ -3546,27 +3600,18 @@
 			</fo:static-content>
 		</xsl:when>
 		<xsl:when test="$iala_is_information_paper">
-				<!-- the published leaflet footer: "Information Paper – <title> /
-						<date>" left, "Page n" right -->
-				<fo:static-content flow-name="footer" role="artifact">
-					<fo:block-container font-size="9pt" border-top="0.2pt solid black" margin-top="4.5mm">
-						<fo:block text-align-last="justify">
-							<fo:inline font-weight="bold"><xsl:text>Information Paper</xsl:text></fo:inline>
-							<xsl:text> &#8211; </xsl:text>
-							<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')][1])"/>
-							<fo:leader leader-pattern="space"/>
-							<xsl:call-template name="convertDate">
-								<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
-							</xsl:call-template>
-						</fo:block>
-						<fo:block text-align="right">
-							<xsl:text>Page </xsl:text><fo:page-number/>
-
-						</fo:block>
-					</fo:block-container>
-				</fo:static-content>
-			</xsl:when>
-			<xsl:otherwise>
+			<!-- the published leaflet footer: "Information Paper – <title> /
+					<date>" left, "Page n" right -->
+			<fo:static-content flow-name="footer" role="artifact">
+				<fo:block text-align="center" font-size="13pt" margin-top="5mm">
+					<xsl:text>Page </xsl:text>
+					<fo:page-number/>
+					<xsl:text> of </xsl:text>
+					<fo:page-number-citation ref-id="lastBlock"/>
+				</fo:block>
+			</fo:static-content>
+		</xsl:when>
+		<xsl:otherwise>
 
 		<fo:static-content flow-name="footer" role="artifact">
 			<fo:block-container font-size="7.56pt" font-weight="bold" color="{$color_corporate_blue}" border-top="0.2pt solid black" line-height="1.43">
@@ -3841,6 +3886,9 @@
 					<!-- note: mn:reference with 'Further reading; doesn't contain @displayorder, therefore xsl:sort omitted -->
 					<xsl:apply-templates select="." mode="update_xml_step_move_pagebreak"/>
 				</xsl:for-each>
+				<xsl:element name="p" namespace="{$namespace_full}">
+					<xsl:attribute name="id">lastBlock</xsl:attribute>
+				</xsl:element>
 			</xsl:element>
 		</xsl:element>
 	</xsl:template>
