@@ -11,7 +11,7 @@
 # Processor#document_transformers contract (reader / transformer /
 # strip_default_namespace / to_xml_options), plus two keys the metanorma
 # compile driver reads to make the format selectable (suffix / presentation).
-Metanorma::TasteRegister.register_document_transformers(:oiml) do
+Metanorma::TasteRegister.register_document_transformers(:"oiml-cs") do
   require "metanorma/oiml/sts"
 
   {

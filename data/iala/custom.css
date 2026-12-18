@@ -1,0 +1,26 @@
+/* IALA cover: the long organisation name under the logo lockup, with the
+   IALA corporate blue from Style Guide G1115. */
+
+.title-section.iala-cover {
+  text-align: center;
+}
+
+.iala-cover .coverpage-logo {
+  margin-bottom: 1.5em;
+}
+
+.iala-cover .logo-img svg,
+.iala-cover .logo-img img {
+  width: clamp(200px, 36vw, 300px);
+  height: auto;
+  display: inline-block;
+}
+
+.iala-cover .coverpage-organisation {
+  margin-bottom: 1.25em;
+}
+
+.iala-cover .coverpage-organisation span {
+  font-weight: 600;
+  color: #00558C;
+}

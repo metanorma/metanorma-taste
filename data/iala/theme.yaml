@@ -1,12 +1,11 @@
 # Theme home for the IALA taste (metanorma-document#219): the theme
 # config and the cover/intro templates live in the taste data dir, the
-# marks sit next to them in assets/ (homed byte-for-byte from the
-# engine, 6dc5fed). Records per the ThemeLogo/ThemeLogoSlot schema
-# (metanorma-document 0.5.21); the retired logos_light/logos_dark/
-# header_logos hashes are rejected by the schema and are not declared.
-# Until the engine-side strip lands, the engine's data/themes/iala/
-# stays byte-identical, so this home resolving ahead of the engine
-# copy changes nothing at render time.
+# marks sit next to them in assets/. Records follow the ThemeLogo/
+# ThemeLogoSlot schema (metanorma-document 0.5.21).
+#
+# Palette: IALA Style Guide G1115 corporate blue rgb(0, 85, 140) =
+# #00558C, light blue rgb(103, 135, 196) = #6787C4, yellow
+# rgb(254, 219, 0) = #FEDB00 (mirrored from htmlstyle.scss).
 extends: iho
 publishers:
 - IALA
@@ -20,10 +19,39 @@ logo_slots:
 - slot: cover
   use: cover
   style: color-light
+- slot: header
+  use: cover
+  style: color-light
 font_body: Carlito, Calibri, Arial, sans-serif
 font_sans: Carlito, Calibri, Arial, sans-serif
 font_mono: '"Source Code Pro", monospace'
-accent: '#00558C'
+font_url: 'https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=Source+Code+Pro:ital,wght@0,400;0,600;1,400;1,600&display=swap'
+primary: '#00558C'
+primary_dark: '#00446E'
+primary_light: '#EEF3F8'
+accent: '#6787C4'
+accent_deep: '#00558C'
+accent_light: '#EEF1F9'
+warm: '#FEDB00'
+warm_light: '#FFF9D9'
+gradient: 'linear-gradient(135deg, #00558C 0%, #6787C4 100%)'
+header_background: '#00558C'
+cover_background: '#ffffff'
+cover_before_bg: 'background: none'
+cover_after_bg: 'height: 4px; background: linear-gradient(90deg, #00558C, #6787C4, #FEDB00)'
+progress_bar_color: '#00558C'
+note_border: '#FEDB00'
+note_bg: '#FEDB00'
+note_color: '#47430C'
+example_border: '#6787C4'
+example_bg: '#DADFF6'
+example_color: '#424242'
+admonition_border: '#F36F36'
+admonition_bg: '#FFCCCC'
+admonition_color: '#47430C'
+footer_border_color: '#00558C'
+cover_separator_color: 'rgba(0,85,140,0.3)'
+sidebar_bg: '#F5F7FA'
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
