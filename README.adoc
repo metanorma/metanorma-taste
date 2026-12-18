@@ -171,11 +171,6 @@ currently available:
 |`generic`
 |Cloud Security Alliance specifications and standards with CSA branding and copyright
 
-|`pdfa`
-|PDF Association
-|`ribose`
-|PDF Association specifications and standards with PDFA branding and copyright
-
 |`swf`
 |Spatial Web Foundation
 |`ribose`
@@ -202,6 +197,10 @@ currently available:
 |IALA Standards (S), Recommendations (R), Guidelines (G), Model Courses (C) and Resolutions with IALA branding (#00558C, Calibri/Carlito), copyright and doctypes
 
 |===
+
+The `pdfa` taste's configuration and assets are owned by the standalone
+`metanorma-pdfa` flavor package (`data/pdfa/`), which registers them with
+`TasteRegister` when the gem loads.
 
 
 == Community tastes

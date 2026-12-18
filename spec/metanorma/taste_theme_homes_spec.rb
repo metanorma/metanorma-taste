@@ -17,7 +17,7 @@ require "metanorma-oiml"
 # registered at gem load) — the taste's data dir keeps only the marks
 # the legacy legs consume.
 RSpec.describe "taste theme homes" do
-  %w[iala icc jcgm mbxif dsa pdfa wmo csa oiml-cs].each do |taste|
+  %w[iala icc jcgm mbxif dsa wmo csa oiml-cs].each do |taste|
     context taste do
       let(:theme) { Metanorma::Html::Theme.load(taste) }
 

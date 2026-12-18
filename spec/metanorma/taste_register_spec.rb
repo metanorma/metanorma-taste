@@ -60,17 +60,16 @@ RSpec.describe Metanorma::TasteRegister do
 
   describe "#get_config" do
     it "returns taste information" do
-      info = register.get_config(:pdfa)
+      info = register.get_config(:icc)
       expect(info).to be_a(Metanorma::Taste::TasteConfig)
-      expect(info.flavor).to eq("pdfa")
-      expect(info.directory).to eq(Pathname.new(File.join(File.dirname(__FILE__), "..", "..", "data", "pdfa")).cleanpath.to_s)
-      expect(info.owner).to eq("PDF Association Inc.")
-      expect(info.base_flavor).to eq("ribose")
-      expect(info.base_override.value_attributes.publisher).to eq("PDF Association")
+      expect(info.flavor).to eq("icc")
+      expect(info.directory).to eq(Pathname.new(File.join(File.dirname(__FILE__), "..", "..", "data", "icc")).cleanpath.to_s)
+      expect(info.owner).to eq("International Color Consortium")
+      expect(info.base_flavor).to eq("iso")
+      expect(info.base_override.value_attributes.publisher).to eq("International Color Consortium")
       expect(info.doctypes.first.taste).to eq("specification")
-      expect(info.doctypes.first.base).to eq("standard")
-      expect(info.stages.first.taste).to eq("draft")
-      expect(info.directory).to end_with(File.join("data", "pdfa"))
+      expect(info.doctypes.first.base).to eq("international-standard")
+      expect(info.directory).to end_with(File.join("data", "icc"))
     end
   end
 
@@ -452,8 +451,8 @@ RSpec.describe Metanorma::TasteRegister do
     let(:attrs) { [":doctype: specification"] }
     let(:options) { {} }
     let(:taste) { described_class.get(:icc) }
-    let(:taste2) { described_class.get(:pdfa) }
-    let(:attrs2) { [":doctype: application-note"] }
+    let(:taste2) { described_class.get(:mbxif) }
+    let(:attrs2) { [":doctype: recommended-practices"] }
 
     let(:expected_boilerplate_path) do
       # Get the actual path from the taste info
@@ -502,19 +501,8 @@ RSpec.describe Metanorma::TasteRegister do
       expect(options[":boilerplate-authority:"]).to eq(expected_boilerplate_path)
 
       result2 = taste2.process_input_adoc_overrides(attrs2.dup, options)
-      expect(result2).to include(":doctype: report")
-      expect(result2).to include(":presentation-metadata-doctype-alias: application-note")
-      expect(result2).to include(":doctype-abbrev: AN")
-      expect(result2).to include(":docstage: published")
-      expect(result2).to include(":docstage-published: true")
-
-      result2 = taste2.process_input_adoc_overrides(attrs2.dup + [":docstage: release-candidate"], options)
-      expect(result2).to include(":docstage: draft")
-      expect(result2).to include(":presentation-metadata-stage-alias: release-candidate")
-      expect(result2).to include(":docstage-abbrev: RC")
-      expect(result2).not_to include(":docstage-published: true")
-      # the taste advertises its stage repertoire to the base flavour
-      expect(result2).to include(":docstage-valid: draft,published")
+      expect(result2).to include(":doctype: standard")
+      expect(result2).to include(":presentation-metadata-doctype-alias: recommended-practices")
     end
 
     it "maps the enosema directive doctype as a pass-through" do
@@ -529,21 +517,16 @@ RSpec.describe Metanorma::TasteRegister do
       expect(result).to include(":presentation-metadata-doctype-alias: standard")
     end
 
-    it "warns and falls back to the default stage on an unrecognised stage" do
+    it "warns when a taste with its own stages gets an unrecognised stage" do
+      jcgm = described_class.get(:jcgm)
+      attrs = [":doctype: guide", ":docstage: bogus-status"]
       result = nil
       expect do
-        result = taste2
-          .process_input_adoc_overrides(attrs2.dup + [":docstage: working-draft"],
-                                        options)
-      end.to output(/working-draft is not a recognised status for taste pdfa/)
+        result = jcgm.process_input_adoc_overrides(attrs, options)
+      end.to output(/bogus-status is not a recognised status for taste jcgm/)
         .to_stderr_from_any_process
-      # the taste's stage repertoire supersedes the base flavour's:
-      # working-draft is a ribose stage but not a pdfa one
-      expect(result).to include(":docstage: published")
-      expect(result).to include(":docstage-published: true")
-      expect(result).to include(":presentation-metadata-stage-alias: published")
-      expect(result).to include(":docstage-valid: draft,published")
-      expect(result).not_to include(":docstage: working-draft")
+      expect(result).to include(":docstage: bogus-status")
+      expect(result).to include(":docstage-valid: 60")
     end
 
     it "generates output with the correct boilerplate path" do
@@ -564,9 +547,9 @@ RSpec.describe Metanorma::TasteRegister do
 
     it "processes additive attributes correctly" do
        # Test the additive font merge on elf, a taste with a stable
-       # font list. (pdfa was used here previously but its font config is
-       # tinkered with frequently, e.g. #171, which silently broke this
-       # pin; swf declared its typefaces by weight and keeps no list.)
+       # font list: another taste's font config is tinkered with
+       # frequently, which silently broke this pin before; swf declared
+       # its typefaces by weight and keeps no list.
        elf_fonts = "Source Sans 3"
        fonts = "D050000L;TeXGyreTermes;STIX Two Math;FreeSerif;FreeSans;Source Sans 3"
        attrs = [":fonts: #{fonts}"]
