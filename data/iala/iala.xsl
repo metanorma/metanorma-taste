@@ -20,6 +20,7 @@
 			<xsl:when test="$iala_rescirc_legacy">30.5</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:when test="$iala_is_letter">28.5</xsl:when>
+			<xsl:when test="$iala_is_information_paper">26</xsl:when>
 			<xsl:when test="$iala_is_standard">27.5</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
@@ -32,6 +33,7 @@
 			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">24.5</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">13.5</xsl:when>
 			<xsl:when test="$iala_is_letter">52</xsl:when>
+			<xsl:when test="$iala_is_information_paper">31</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
@@ -42,6 +44,7 @@
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">36</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">34.4</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">27.5</xsl:when>
+			<xsl:when test="$iala_is_information_paper">21</xsl:when>
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
 			<xsl:when test="$iala_is_standard">30</xsl:when>
 			<xsl:otherwise>26</xsl:otherwise>
@@ -51,6 +54,7 @@
 		<xsl:choose>
 			<xsl:when test="$iala_is_resolution and number($iala_year) &lt; 2016 and not(starts-with($iala_docidentifier, 'GA')) and not($iala_is_letter)">25</xsl:when>
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
+			<xsl:when test="$iala_is_information_paper">20</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
 			<xsl:otherwise>16</xsl:otherwise>
@@ -62,6 +66,7 @@
 			<xsl:when test="$iala_is_resolution and starts-with($iala_docidentifier, 'GA')">25</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
+			<xsl:when test="$iala_is_information_paper">20</xsl:when>
 			<xsl:when test="$iala_is_letter">9.5</xsl:when>
 			<xsl:otherwise>13.2</xsl:otherwise>
 		</xsl:choose>
@@ -81,13 +86,14 @@
 	<xsl:variable name="color_primary_model_course">rgb(0, 175, 170)</xsl:variable>
 	<xsl:variable name="color_primary_model_course_50">rgb(148, 217, 213)</xsl:variable>
 	<xsl:variable name="color_primary_model_course_20">rgb(213, 240, 237)</xsl:variable>
-	<xsl:variable name="color_primary_">rgb(0, 181, 208)</xsl:variable>
+	<xsl:variable name="color_primary">rgb(0, 181, 208)</xsl:variable>
 	<xsl:variable name="color_primary_50">rgb(171, 219, 233)</xsl:variable>
 	<xsl:variable name="color_primary_20">rgb(216, 238, 245)</xsl:variable>
 	<xsl:variable name="color_primary_guideline">rgb(64, 126, 201)</xsl:variable>
 	<xsl:variable name="color_primary_guideline_50">rgb(178, 193, 237)</xsl:variable>
 	<xsl:variable name="color_primary_guideline_20">rgb(218, 223, 246)</xsl:variable>
 	<xsl:variable name="color_primary_resolution">rgb(54, 95, 145)</xsl:variable>
+	<xsl:variable name="color_primary_report">rgb(54, 95, 145)</xsl:variable>
 	
 	<!-- SECONDARY COLOURS -->
 	<xsl:variable name="color_secondary_purple">rgb(153, 80, 159)</xsl:variable>
@@ -348,14 +354,28 @@
 				<xsl:variable name="cover-page-footer-extent">
 					<xsl:choose>
 						<xsl:when test="$iala_is_standard">40</xsl:when>
+						<xsl:when test="$iala_is_information_paper">105</xsl:when>
+						<xsl:when test="$iala_is_report">44</xsl:when>
 						<xsl:otherwise>31</xsl:otherwise>
 					</xsl:choose>
 				</xsl:variable>
-				<fo:region-body margin-top="48mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="6mm" margin-right="7mm"/>
+				<xsl:variable name="cover-page-start-extent">
+					<xsl:choose>
+						<xsl:when test="$iala_is_information_paper">25</xsl:when>
+						<xsl:otherwise>6</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
+				<xsl:variable name="cover-page-end-extent">
+					<xsl:choose>
+						<xsl:when test="$iala_is_information_paper">25</xsl:when>
+						<xsl:otherwise>6</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
+				<fo:region-body margin-top="48mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="{$cover-page-start-extent}mm" margin-right="{$cover-page-end-extent}mm"/>
 				<fo:region-before region-name="cover-page-header" extent="48mm" />
 				<fo:region-after region-name="cover-page-footer" extent="{$cover-page-footer-extent}mm"/>
-				<fo:region-start extent="6mm"/>
-				<fo:region-end extent="7mm"/>
+				<fo:region-start extent="{$cover-page-start-extent}mm"/>
+				<fo:region-end extent="{$cover-page-end-extent}mm"/>
 			</fo:simple-page-master>
 		
 			<fo:simple-page-master master-name="page" page-width="{$pageWidth}mm" page-height="{$pageHeight}mm">
@@ -453,41 +473,51 @@
 				the date, the IALA-AISM logo over the pre-2014 address block;
 				no docidentifier, no URN and no banner block. -->
 		<xsl:if test="$iala_is_information_paper">
-		<fo:page-sequence master-reference="cover-page" force-page-count="no-force" initial-page-number="1" color="{$color_corporate_blue}">
-			<fo:static-content flow-name="cover-page-header" id="__internal_layout__coverpage_image_{$num}_{generate-id()}" role="SKIP">
+		<fo:page-sequence master-reference="cover-page" force-page-count="no-force" initial-page-number="1">
+			<!--<fo:static-content flow-name="cover-page-header" id="__internal_layout__coverpage_image_{$num}_{generate-id()}" role="SKIP">
 				<fo:block text-align="center" margin-left="0.5mm" margin-top="3mm" font-size="0pt">
 					<fo:instream-foreign-object content-width="47mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
 						<xsl:copy-of select="$IALA-Logo-full"/>
 					</fo:instream-foreign-object>
 				</fo:block>
-			</fo:static-content>
+			</fo:static-content> -->
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
-				<fo:block-container font-size="9pt" margin-left="2.5mm" role="SKIP">
-					<fo:block margin-top="4mm">20ter, rue Schnapper, 78100</fo:block>
+				<fo:block-container font-size="11pt" text-align="center" role="SKIP" margin-top="3mm" margin-left="1.5mm">
+					<fo:block font-size="0pt" margin-bottom="22mm">
+						<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
+					</fo:block>
+					<fo:block>20ter, rue Schnapper, 78100</fo:block>
 					<fo:block>Saint Germain en Laye, France</fo:block>
 					<fo:block>Telephone +33 1 34 51 70 01 Telefax +33 1 34 51 82 05</fo:block>
-					<fo:block>E-mail - iala-aism@wanadoo.fr&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
+					<fo:block>E-mail - <fo:basic-link color="blue" text-decoration="underline" external-destination="mailto:iala-aism@wanadoo.fr" fox:alt-text="iala-aism@wanadoo.fr">iala-aism@wanadoo.fr</fo:basic-link>&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link color="blue" text-decoration="underline" external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
 				</fo:block-container>
 			</fo:static-content>
-			<fo:flow flow-name="xsl-region-body" color="black">
+			<fo:flow flow-name="xsl-region-body">
 				<xsl:call-template name="insert_firstpage_id"><xsl:with-param name="num" select="$num"/></xsl:call-template>
-				<fo:block text-align="center" font-size="17pt" font-weight="bold" margin-top="8mm" text-transform="uppercase" role="H1">
+				<fo:block text-align="center" font-size="25pt" font-weight="bold" margin-top="8mm" text-transform="uppercase" role="H1">
 					<xsl:text>Information Paper</xsl:text>
 				</fo:block>
+				
 				<xsl:variable name="subtitle" select="(/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:cover-subtitle[1] | /mn:metanorma/mn:bibdata/mn:title[@type = 'subtitle'][normalize-space(@language) = '' or @language = 'en'][1])[1]"/>
 				<xsl:if test="normalize-space($subtitle) != ''">
-					<fo:block text-align="center" font-size="12pt" margin-top="6mm">
-						<xsl:text>(</xsl:text><xsl:value-of select="normalize-space($subtitle)"/><xsl:text>)</xsl:text>
-					</fo:block>
+					<fo:block-container margin-left="26mm" margin-right="26mm" text-align="center" margin-top="8mm">
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<fo:block text-align="center" font-weight="bold" font-size="20pt">
+								<xsl:text>(</xsl:text><xsl:value-of select="normalize-space($subtitle)"/><xsl:text>)</xsl:text>
+							</fo:block>
+						</fo:block-container>
+					</fo:block-container>
 				</xsl:if>
-				<fo:block text-align="center" font-size="18pt" font-weight="bold" margin-top="30mm" line-height="1.3" role="H2">
+				
+				<fo:block text-align="center" font-size="21pt" font-weight="bold" margin-top="32mm" line-height="1.3" role="H2">
 					<xsl:apply-templates select="/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')][1]/node()"/>
 				</fo:block>
-				<fo:block text-align="center" font-size="12pt" margin-top="14mm">
+				<fo:block text-align="center" font-size="21pt" font-weight="bold" margin-top="16mm">
 					<xsl:call-template name="convertDate">
 						<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
 					</xsl:call-template>
 				</fo:block>
+				
 			</fo:flow>
 		</fo:page-sequence>
 		</xsl:if>
@@ -520,6 +550,16 @@
 							</fo:block-container>
 						</fo:block-container>
 					</xsl:when>
+					
+					<!-- Report -->
+					<xsl:when test="$iala_is_report">
+						<fo:block-container margin-left="2mm" margin-top="4mm" font-size="8pt" line-height="1.21" role="SKIP">
+							<fo:block-container margin-left="0mm" role="SKIP">
+								<xsl:call-template name="insertFooterText_var3"/>
+							</fo:block-container>
+						</fo:block-container>
+					</xsl:when>
+					
 					<!-- Transitional brand (2024-2025): legacy address block with the
 						new organization name and iala.int -->
 					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_transitional">
@@ -578,6 +618,8 @@
 							<xsl:when test="$iala_is_recommendation"><xsl:value-of select="$color_primary_recommendation_50"/></xsl:when>
 							<xsl:when test="$iala_is_model_course"><xsl:value-of select="$color_primary_model_course"/></xsl:when>
 							<xsl:when test="$iala_is_standard or $doctype = 'standard'"><xsl:value-of select="$color_corporate_blue"/></xsl:when>
+							<xsl:when test="$iala_is_report"><xsl:value-of select="$color_primary"/></xsl:when>
+							
 							<!-- default, for doctype 'guideline' -->
 							<xsl:otherwise><xsl:value-of select="$color_corporate_light_blue"/></xsl:otherwise>
 						</xsl:choose>
@@ -590,7 +632,12 @@
 						<xsl:if test="$iala_iala_prefix">
 							<xsl:text>IALA </xsl:text>
 						</xsl:if>
-						<xsl:call-template name="getVariable"><xsl:with-param name="variable">doctype_full</xsl:with-param></xsl:call-template>
+						<xsl:if test="not($iala_is_report)">
+							<xsl:call-template name="getVariable"><xsl:with-param name="variable">doctype_full</xsl:with-param></xsl:call-template>
+						</xsl:if>
+						<xsl:if test="$iala_is_report">
+							<xsl:value-of select="$iala_title_en"/>
+						</xsl:if>
 						
 						<!-- Published recommendations print the recital qualifier as the
 							second banner line, in the case the document prints -->
@@ -607,44 +654,86 @@
 					<xsl:if test="$iala_is_recommendation">
 						<xsl:attribute name="margin-right">17mm</xsl:attribute>
 					</xsl:if>
+					<xsl:if test="$iala_is_report">
+						<xsl:attribute name="margin-left">0mm</xsl:attribute>
+						<xsl:attribute name="margin-right">0mm</xsl:attribute>
+					</xsl:if>
 					<fo:block-container margin-left="0mm" margin-right="0mm">
 						<fo:table table-layout="fixed" width="100%" role="SKIP">
 							<fo:table-body role="SKIP">
 								<fo:table-row role="SKIP" height="100mm">
 									<fo:table-cell role="SKIP" font-size="25pt" text-transform="uppercase" line-height="1.07">
-										<fo:block>
-											<xsl:if test="$iala_is_standard">
-												<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
-											</xsl:if>
-											<!-- Example: G1199 -->
-											<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
-										</fo:block>
-										<!-- Example: VTS DIGITAL COMMUNICATIONS -->
-										<xsl:variable name="title">
-											<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
-										</xsl:variable>
-										<xsl:for-each select="xalan:nodeset($title)/item">
+										<xsl:if test="not($iala_is_report)">
 											<fo:block>
-												<xsl:copy-of select="node()"/>
+												<xsl:if test="$iala_is_standard">
+													<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
+												</xsl:if>
+												<!-- Example: G1199 -->
+												<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
 											</fo:block>
-										</xsl:for-each>
+											<!-- Example: VTS DIGITAL COMMUNICATIONS -->
+											<xsl:variable name="title">
+												<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
+											</xsl:variable>
+											<xsl:for-each select="xalan:nodeset($title)/item">
+												<fo:block>
+													<xsl:copy-of select="node()"/>
+												</fo:block>
+											</xsl:for-each>
+										</xsl:if>
+										
+										<xsl:if test="$iala_is_report">
+											<fo:block text-align="center">
+												<xsl:apply-templates select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image"/>
+												<fo:block font-size="28pt" font-weight="bold" margin-top="12mm" margin-bottom="1mm">
+													<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:fmt-title/node()"/>
+												</fo:block>
+												<fo:block font-family="Times New Roman" font-size="22pt" font-weight="bold" line-height="1.43" text-transform="none">
+													<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:p/node()"/>
+												</fo:block>
+											</fo:block>
+										</xsl:if>
 									</fo:table-cell>
 								</fo:table-row>
 								<fo:table-row role="SKIP" height="41mm" display-align="after">
 									<fo:table-cell role="SKIP" font-weight="bold" padding-left="1mm">
-										<fo:block font-size="25pt" line-height="1.08">
-											<!-- Example: Edition 1.0 -->
-											<xsl:call-template name="getVariable"><xsl:with-param name="variable">edition</xsl:with-param></xsl:call-template>
-										</fo:block>
-										<fo:block font-size="14pt">
-											<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
-										</fo:block>
-										<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
-											<xsl:if test="$iala_is_standard">
-												<xsl:attribute name="margin-bottom">10mm</xsl:attribute>
-											</xsl:if>
-											<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template>
-										</fo:block>
+										<xsl:if test="not($iala_is_report)">
+											<fo:block font-size="25pt" line-height="1.08">
+												<!-- Example: Edition 1.0 -->
+												<xsl:call-template name="getVariable"><xsl:with-param name="variable">edition</xsl:with-param></xsl:call-template>
+											</fo:block>
+											<fo:block font-size="14pt">
+												<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
+											</fo:block>
+											<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
+												<xsl:if test="$iala_is_standard">
+													<xsl:attribute name="margin-bottom">10mm</xsl:attribute>
+												</xsl:if>
+												<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template>
+											</fo:block>
+										</xsl:if>
+										
+										<xsl:if test="$iala_is_report">
+											<fo:table table-layout="fixed" width="100%" role="SKIP" font-size="11pt" line-height="1.2">
+												<fo:table-body role="SKIP">
+													<fo:table-row role="SKIP">
+														<fo:table-cell role="SKIP">
+															<fo:block>
+																<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'author']">
+																	<fo:block margin-left="1mm"><xsl:value-of select="normalize-space(mn:person//mn:completename)"/></fo:block>
+																	<fo:block margin-left="1mm" font-weight="normal"><xsl:value-of select="normalize-space(mn:role)"/></fo:block>
+																</xsl:for-each>
+															</fo:block>
+														</fo:table-cell>
+														<fo:table-cell role="SKIP" text-align="right" display-align="before">
+															<fo:block margin-right="10mm">
+																<xsl:call-template name="rescirc_date"/>
+															</fo:block>
+														</fo:table-cell>
+													</fo:table-row>
+												</fo:table-body>
+											</fo:table>
+										</xsl:if>
 									</fo:table-cell>
 								</fo:table-row>
 							</fo:table-body>
@@ -661,7 +750,11 @@
 			<fo:page-sequence master-reference="page" force-page-count="no-force">
 				<xsl:call-template name="insertHeaderFooter"/>
 				<fo:flow flow-name="xsl-region-body">
-					<fo:block/>
+					<fo:block-container height="100%" display-align="center">
+						<fo:block text-align="center">
+							<fo:external-graphic src="{translate(normalize-space($Image-Blank-Page-Watermark),' ', '')}" content-width="102mm" fox:placement="Block" fox:alt-text="Blank page watermark"/>
+						</fo:block>
+					</fo:block-container>
 				</fo:flow>
 			</fo:page-sequence>
 		</xsl:if>
@@ -1041,6 +1134,12 @@
 		<xsl:attribute name="border-right">1pt solid black</xsl:attribute> -->
 	</xsl:attribute-set>
 
+	<xsl:template name="refine_toc-style"><?extend?>
+		<xsl:if test="$iala_is_information_paper">
+			<xsl:attribute name="color">black</xsl:attribute>
+		</xsl:if>
+	</xsl:template>
+
 	<!-- the published leaflet contents join entry and page number with
 			space, not dots -->
 	<xsl:template name="refine_toc-leader-style"><?extend?>
@@ -1057,6 +1156,7 @@
 					its deeper levels in source case -->
 				<xsl:when test="$iala_is_information_paper and @level &gt; 1">none</xsl:when>
 				<xsl:when test="not($iala_is_report) and not($iala_is_manual)">uppercase</xsl:when>
+				<xsl:otherwise>none</xsl:otherwise>
 			</xsl:choose>
 		</xsl:attribute>
 		<xsl:attribute name="line-height">
@@ -1102,6 +1202,9 @@
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="margin-left">7mm</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="$iala_is_information_paper">
+			<xsl:attribute name="space-after">12pt</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 	
 	<xsl:template name="refine_toc-item-style"><?extend?>
@@ -1143,12 +1246,15 @@
 	
 	<xsl:template match="mn:preface//mn:clause[@type = 'toc']" name="toc" priority="4">
 		<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+		
+		<xsl:if test="$iala_is_report">
+			<fo:block break-before="page" font-size="1pt" role="SKIP"/>
+		</xsl:if>
+		
 		<!-- Table of Contents -->
 		<fo:block xsl:use-attribute-sets="toc-container-style">
 			<xsl:call-template name="refine_toc-container-style"/>
 			<xsl:call-template name="addTagElementT"/>
-			
-			<xsl:copy-of select="@id"/>
 		
 			<fo:table role="SKIP" table-layout="fixed" width="100%">
 				<fo:table-column column-width="100%"/>
@@ -1172,6 +1278,7 @@
 								<fo:block-container margin-right="8mm" role="SKIP">
 									<fo:block-container margin-right="0mm" role="SKIP">
 										<fo:block role="SKIP" xsl:use-attribute-sets="toc-style">
+											<xsl:call-template name="refine_toc-style"/>
 										
 											<fo:block role="TOC">
 												<xsl:apply-templates select="$contents/mnx:doc[@num = $num]/mnx:contents/mnx:item[@display = 'true']">
@@ -1250,10 +1357,16 @@
 				caps; the published manuals and reports keep the authored
 				title case ("Scope and Objectives", "Session 1 - Opening of
 				the Workshop") -->
-		<xsl:if test="not($iala_is_report) and not($iala_is_manual)">
+		<xsl:if test="not($iala_is_report) and not($iala_is_manual) and not($iala_is_information_paper)">
 			<xsl:attribute name="text-transform">uppercase</xsl:attribute>
 		</xsl:if>
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
+		
+		<xsl:if test="$iala_is_information_paper">
+			<xsl:attribute name="color">black</xsl:attribute>
+			<xsl:attribute name="space-before">12pt</xsl:attribute>
+		</xsl:if>
+		
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 			
@@ -1283,6 +1396,14 @@
 				<xsl:attribute name="space-before">12pt</xsl:attribute>
 				<xsl:attribute name="space-after">12pt</xsl:attribute>
 			</xsl:if>
+			
+			<xsl:if test="$iala_is_information_paper">
+				<xsl:attribute name="text-transform">uppercase</xsl:attribute>
+				<xsl:attribute name="margin-top">12pt</xsl:attribute>
+				<xsl:if test="not(preceding-sibling::mn:clause)">
+					<xsl:attribute name="margin-top">18pt</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
 		</xsl:if>
 		
 		<xsl:if test="$level = 2">
@@ -1291,6 +1412,10 @@
 				<xsl:if test="ancestor::mn:annex">
 					<xsl:attribute name="font-size">14pt</xsl:attribute>
 				</xsl:if>
+			</xsl:if>
+			<xsl:if test="$iala_is_information_paper">
+				<xsl:attribute name="space-before">6pt</xsl:attribute>
+				<xsl:attribute name="space-after">6pt</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$level = 3">
@@ -1316,8 +1441,49 @@
 			<xsl:attribute name="color"><xsl:value-of select="$color_primary_resolution"/></xsl:attribute>
 		</xsl:if>
 		
+		<xsl:if test="$iala_is_report">
+			<xsl:attribute name="color"><xsl:value-of select="$color_primary_resolution"/></xsl:attribute>
+			<xsl:if test="ancestor::mn:executivesummary">
+				<xsl:attribute name="font-size">16pt</xsl:attribute>
+				<xsl:attribute name="text-align">center</xsl:attribute>
+				<xsl:attribute name="space-before">12pt</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
 		
 	</xsl:template>
+
+	<!-- ============================================ -->
+	<!-- Print Report of the ... before Executive summary and Introduction-->
+	<!-- ============================================ -->
+	<xsl:template match="mn:executivesummary/mn:fmt-title[$iala_is_report]" priority="4">
+		<fo:block xsl:use-attribute-sets="title-style">
+			<xsl:call-template name="refine_title-style"/>
+			<xsl:attribute name="font-size">14pt</xsl:attribute>
+			<xsl:call-template name="insert_report_title"/>
+		</fo:block>
+		<xsl:call-template name="title"/>
+	</xsl:template>
+	<xsl:template match="mn:sections/mn:page_sequence[1]/mn:clause[1][$iala_is_report]/mn:fmt-title" priority="4">
+		<fo:block xsl:use-attribute-sets="title-style">
+			<xsl:call-template name="refine_title-style"/>
+			<xsl:attribute name="font-size">16pt</xsl:attribute>
+			<xsl:attribute name="text-align">center</xsl:attribute>
+			<xsl:call-template name="insert_report_title"/>
+		</fo:block>
+		<xsl:call-template name="title"/>
+	</xsl:template>
+	<xsl:template name="insert_report_title">
+		<xsl:variable name="title">
+			<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
+		</xsl:variable>
+		<xsl:for-each select="xalan:nodeset($title)/item">
+			<xsl:if test="position() = 1"><xsl:text>Report of the </xsl:text></xsl:if>
+			<xsl:copy-of select="node()"/>
+		</xsl:for-each>
+	</xsl:template>
+	<!-- ============================================ -->
+	<!-- ============================================ -->
+	
 
 	<!-- the information-paper leaflet prints its definition entries as
 			run-in lines: "TERM - definition", not as a two-column list -->
@@ -1325,12 +1491,15 @@
 		<fo:block>
 			<xsl:for-each select="mn:dt">
 				<fo:block margin-bottom="1.5mm">
-					<xsl:apply-templates/>
+					<fo:inline font-weight="bold"><xsl:apply-templates/></fo:inline>
 					<xsl:text> - </xsl:text>
 					<xsl:apply-templates select="following-sibling::mn:dd[1]/node()"/>
 				</fo:block>
 			</xsl:for-each>
 		</fo:block>
+	</xsl:template>
+	<xsl:template match="mn:dd[$iala_is_information_paper]/mn:p[not(preceding-sibling::*)]" priority="3">
+		<fo:inline><xsl:apply-templates /></fo:inline>
 	</xsl:template>
 	
 	
@@ -1362,8 +1531,9 @@
 				<fo:block role="SKIP">
 					<xsl:attribute name="color">black</xsl:attribute>
 					<xsl:attribute name="text-transform">none</xsl:attribute>
-					<xsl:attribute name="font-size">13pt</xsl:attribute>
+					<xsl:attribute name="font-size">17pt</xsl:attribute>
 					<xsl:attribute name="font-weight">bold</xsl:attribute>
+					<xsl:attribute name="text-align">center</xsl:attribute>
 					<xsl:text>Table of Contents</xsl:text>
 				</fo:block>
 			</fo:block-container>
@@ -2480,6 +2650,9 @@
 	<!-- Only level 1 headings (i.e. Annex title (Head 1) and Appendix title (Head 1) are included for an annex or appendix in the TOC. -->
 	<xsl:template match="mn:annex/*[$iala_guide_family]" mode="contents" priority="3"/>
 
+	<xsl:template match="mn:clause[@type = 'report-title'][$iala_is_report]" priority="3"/>
+	<xsl:template match="mn:clause[@type = 'report-title'][$iala_is_report]" mode="contents" priority="3"/>
+
 	<!-- Landscape pages for wide tables                              -->
 	<!-- ============================================================ -->
 	<!-- Published IALA documents print wide tables on landscape pages.
@@ -3379,6 +3552,26 @@
 					<fo:block font-size="0pt" role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block>
 				</fo:static-content>
 			</xsl:when>
+			<xsl:when test="$iala_is_information_paper">
+				<fo:static-content flow-name="header" role="artifact">
+					<fo:block-container margin-left="5mm" margin-right="4mm">
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<fo:block-container font-size="12pt" border-bottom="0.2pt solid black" margin-top="13mm">
+								<fo:block text-align="center" line-height="1.14">
+									<xsl:text>Information Paper</xsl:text>
+									<xsl:text> &#8211; </xsl:text>
+									<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')][1])"/>
+									<xsl:value-of select="$linebreak"/>
+									<xsl:call-template name="convertDate">
+										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
+									</xsl:call-template>
+								</fo:block>
+							</fo:block-container>
+						</fo:block-container>
+					</fo:block-container>
+				</fo:static-content>
+			</xsl:when>
+			<xsl:when test="$iala_is_report"><!-- no header --></xsl:when>
 			<xsl:otherwise>
 				<fo:static-content flow-name="header" role="artifact">
 					<fo:block text-align="right" margin-top="7.5mm" margin-right="-4.5mm" font-size="0pt">
@@ -3503,47 +3696,40 @@
 					</fo:block-container>
 				</fo:static-content>
 			</xsl:when>
+			
 			<xsl:when test="$iala_is_report">
 				<!-- Published 2021-report footer: plain title line, then the
 						centred "Page N" Word stamp -->
 				<fo:static-content flow-name="footer" role="artifact">
-					<fo:block-container font-size="7.56pt" color="{$color_corporate_blue}" line-height="1.43">
-						<fo:block margin-top="4.5mm">
-							<xsl:variable name="title">
-								<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
-							</xsl:variable>
-							<xsl:for-each select="xalan:nodeset($title)/item">
-								<xsl:copy-of select="node()"/>
-							</xsl:for-each>
+					<fo:block-container font-size="9pt" color="{$color_primary_report}" line-height="1.43">
+						<fo:block margin-left="3mm" margin-top="7mm">
+							<xsl:call-template name="insert_report_title"/>
 						</fo:block>
 						<fo:block text-align="center">
-							<xsl:text>Page </xsl:text><fo:page-number />
-					</fo:block>
-				</fo:block-container>
-			</fo:static-content>
-		</xsl:when>
-		<xsl:when test="$iala_is_information_paper">
-				<!-- the published leaflet footer: "Information Paper – <title> /
-						<date>" left, "Page n" right -->
-				<fo:static-content flow-name="footer" role="artifact">
-					<fo:block-container font-size="9pt" border-top="0.2pt solid black" margin-top="4.5mm">
-						<fo:block text-align-last="justify">
-							<fo:inline font-weight="bold"><xsl:text>Information Paper</xsl:text></fo:inline>
-							<xsl:text> &#8211; </xsl:text>
-							<xsl:value-of select="normalize-space(/mn:metanorma/mn:bibdata/mn:title[@type = 'main' and (@language = 'en' or normalize-space(@language) = '')][1])"/>
-							<fo:leader leader-pattern="space"/>
-							<xsl:call-template name="convertDate">
-								<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
-							</xsl:call-template>
-						</fo:block>
-						<fo:block text-align="right">
-							<xsl:text>Page </xsl:text><fo:page-number/>
-
+							<xsl:text>Page </xsl:text>
+							<fo:page-number />
+							<xsl:text> of </xsl:text>
+							<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+							<fo:page-number-citation ref-id="lastBlock{$num}"/>
 						</fo:block>
 					</fo:block-container>
 				</fo:static-content>
 			</xsl:when>
-			<xsl:otherwise>
+			
+			<xsl:when test="$iala_is_information_paper">
+				<!-- the published leaflet footer: "Information Paper – <title> /
+						<date>" left, "Page n" right -->
+				<fo:static-content flow-name="footer" role="artifact">
+					<fo:block text-align="center" font-size="13pt" margin-top="5mm">
+						<xsl:text>Page </xsl:text>
+						<fo:page-number/>
+						<xsl:text> of </xsl:text>
+						<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+							<fo:page-number-citation ref-id="lastBlock{$num}"/>
+					</fo:block>
+				</fo:static-content>
+			</xsl:when>
+		<xsl:otherwise>
 
 		<fo:static-content flow-name="footer" role="artifact">
 			<fo:block-container font-size="7.56pt" font-weight="bold" color="{$color_corporate_blue}" border-top="0.2pt solid black" line-height="1.43">
@@ -3650,10 +3836,10 @@
 			<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
 			<fo:block>Tél. +33 (0)1 34 51 70 01 – Fax: +33 (0)1 34 51 82 05 – <fo:basic-link external-destination="mailto:contact@iala-aism.org" fox:alt-text="contact@iala-aism.org">contact@iala-aism.org</fo:basic-link></fo:block>
 		</fo:block>
-		<fo:block font-size="8pt" font-weight="bold" color="{$color_corporate_blue}" margin-bottom="2mm">www.iala-aism.org</fo:block>
-		<fo:block font-size="7pt" color="{$color_corporate_blue}" role="SKIP">
+		<fo:block font-size="11pt" font-weight="bold" color="{$color_corporate_blue}" margin-top="1mm" margin-bottom="1mm">www.iala-aism.org</fo:block>
+		<fo:block font-family="Arial Narrow" color="{$color_corporate_blue}" role="SKIP">
 			<fo:block>International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
-			<fo:block color="{$color_corporate_blue}">Association Internationale de Signalisation Maritime</fo:block>
+			<fo:block>Association Internationale de Signalisation Maritime</fo:block>
 		</fo:block>
 	</xsl:template>
 
@@ -4754,6 +4940,371 @@
 			OotAEf37q700w6ISyKR7uYrjh5AQeznbx1kalppcLzvyfVwI/338SrBGPv/fgRdmK4L1NgZR
 			gtO2l2ZnDXiyoP/47OP/wDuLWRfqzPiPz1L+D7yzmHVWS95/fJbyf+CdxawL9GT8x2cp/wfe
 			Wcy6VZ6y//gsZd3wcb/9x2cp61o9tfg/Piv5qcX/DzBC++Wafq/xAAAAAElFTkSuQmCC
+			</xsl:text>
+	</xsl:variable>
+	
+	<xsl:variable name="Image-Blank-Page-Watermark">
+		<xsl:text>data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAABECAYAAAB04yH+AAAACXBIWXMAAB78AAAe/AERZQie
+			AAAIEWlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlk
+			PSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9i
+			ZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNi4wLWMwMDIgNzkuMTY0MzYw
+			LCAyMDIwLzAyLzEzLTAxOjA3OjIyICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0
+			dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2Ny
+			aXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczpwZGY9Imh0dHA6Ly9ucy5hZG9iZS5jb20vcGRm
+			LzEuMy8iIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIgeG1sbnM6
+			eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0RXZ0PSJo
+			dHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VFdmVudCMiIHhtbG5z
+			OnN0UmVmPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VSZWYj
+			IiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBo
+			b3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgcGRmOlByb2R1
+			Y2VyPSJNaWNyb3NvZnTCriBXb3JkIHBvdXIgTWljcm9zb2Z0wqAzNjUiIHhtcDpDcmVhdG9y
+			VG9vbD0iTWljcm9zb2Z0wq4gV29yZCBwb3VyIE1pY3Jvc29mdMKgMzY1IiB4bXA6Q3JlYXRl
+			RGF0ZT0iMjAyMS0xMS0yNFQxNTo1MzozNSswMTowMCIgeG1wOk1vZGlmeURhdGU9IjIwMjYt
+			MTItMThUMTA6MTA6MzQrMDM6MDAiIHhtcDpNZXRhZGF0YURhdGU9IjIwMjYtMTItMThUMTA6
+			MTA6MzQrMDM6MDAiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDph
+			YzViMmU1Yy1hMGU1LTgzNGQtYTVhMy03ODgwY2EzMTI3OGIiIHhtcE1NOkluc3RhbmNlSUQ9
+			InhtcC5paWQ6ZmIyMjI1NzYtODc1MC0yMTQwLWEzOTktN2IzMThkMWJmMDUyIiB4bXBNTTpP
+			cmlnaW5hbERvY3VtZW50SUQ9InV1aWQ6NjQ3QzQ0OUUtNTNFNC00RDFFLTlDNDctNzBEOUIw
+			Mzk1MzUzIiBkYzpmb3JtYXQ9ImltYWdlL3BuZyIgcGhvdG9zaG9wOkNvbG9yTW9kZT0iMyI+
+			IDx4bXBNTTpIaXN0b3J5PiA8cmRmOlNlcT4gPHJkZjpsaSBzdEV2dDphY3Rpb249InNhdmVk
+			IiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmI0ZmY3YmYwLTM1ZjAtMDk0ZS05NzhmLTc2
+			MjgyMTE5ZDU4MyIgc3RFdnQ6d2hlbj0iMjAyNi0xMi0xOFQxMDoxMDozNCswMzowMCIgc3RF
+			dnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjEgKFdpbmRvd3MpIiBzdEV2
+			dDpjaGFuZ2VkPSIvIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJkZXJpdmVkIiBzdEV2dDpw
+			YXJhbWV0ZXJzPSJjb252ZXJ0ZWQgZnJvbSBhcHBsaWNhdGlvbi92bmQuYWRvYmUucGhvdG9z
+			aG9wIHRvIGltYWdlL3BuZyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0
+			Omluc3RhbmNlSUQ9InhtcC5paWQ6ZmIyMjI1NzYtODc1MC0yMTQwLWEzOTktN2IzMThkMWJm
+			MDUyIiBzdEV2dDp3aGVuPSIyMDI2LTEyLTE4VDEwOjEwOjM0KzAzOjAwIiBzdEV2dDpzb2Z0
+			d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjEuMSAoV2luZG93cykiIHN0RXZ0OmNoYW5n
+			ZWQ9Ii8iLz4gPC9yZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDx4bXBNTTpEZXJpdmVkRnJv
+			bSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOmI0ZmY3YmYwLTM1ZjAtMDk0ZS05NzhmLTc2
+			MjgyMTE5ZDU4MyIgc3RSZWY6ZG9jdW1lbnRJRD0idXVpZDo2NDdDNDQ5RS01M0U0LTREMUUt
+			OUM0Ny03MEQ5QjAzOTUzNTMiIHN0UmVmOm9yaWdpbmFsRG9jdW1lbnRJRD0idXVpZDo2NDdD
+			NDQ5RS01M0U0LTREMUUtOUM0Ny03MEQ5QjAzOTUzNTMiLz4gPGRjOmNyZWF0b3I+IDxyZGY6
+			U2VxPiA8cmRmOmxpPldpbSB2YW4gZGVyIEhlaWpkZW48L3JkZjpsaT4gPC9yZGY6U2VxPiA8
+			L2RjOmNyZWF0b3I+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRh
+			PiA8P3hwYWNrZXQgZW5kPSJyIj8+a4h9UAAAQ45JREFUeNrtnel248iOhMFFm1097/+c02Vr
+			JTk/Whh9DCFJylos2Znn+FT1vWWJzExsASBQdF1neeWVV1555ZVXXnnllVde37lqM7OiKF7p
+			maOHzdFVXnnllVdeeeX1KF/iN/siKaexe9GzzOtJ9rTruv8CkxfZIP8pg43Sn7zyyiuvvPLK
+			K69b+hJF8MPV/mBfpMCfZfDu3fH97UHv/5vP4kfvaf0im1Qdn7U6/pQiCI2ZHY5/Ng8UCP69
+			k4gyC0NeeV0uOypHeeX1XYbZEvcz383XXCV8iHrAl3B/ooWjTYe8lt8v4LQ14o/8lPviMlGL
+			L1bI/h3w7u0d371InKWehfqFWXbH97TGn6UEJQ/Z01cITGozW5jZ6vhnLVGcb9TGzNZmtrtj
+			cEKkpQqEQZWbKra88vrtDt+Q7DQiO9mI5PXI+1nC8SwTRjk7Oa8dlNCXmIkv0ZrZ3sy28CX8
+			nP1+zI+/vzz+fhXcEf/97dE3+SmByfz43svj36tAf+/hi+3vpMfdgdazKH/JWdwzKHmKPa0n
+			IkaPWoqWuiL4Y2b/HP9eBr/XHDeqQDBwr8CkhoBGwnk4KrTN8U/LwUleefVAhkUgOy1kZwuA
+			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
+			AElFTkSuQmCC
 			</xsl:text>
 	</xsl:variable>
 	

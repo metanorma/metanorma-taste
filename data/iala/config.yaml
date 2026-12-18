@@ -45,6 +45,7 @@ base-override:
     Source Code Pro: [400, 700]
     STIX Two Math: [400]
     Century Gothic: [400, 700]
+    Arial Narrow: [400]
   bibliography-sort:
   - abbrev: IALA
     rank: 1
