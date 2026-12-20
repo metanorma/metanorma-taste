@@ -23,7 +23,7 @@ RSpec.describe "the taste LADL label profiles" do
   }.each do |taste, style_name|
     file = "#{taste.tr('-', '_')}_label_style.lml"
     it "loads data/#{taste}/#{file}" do
-      profile = Kaleidl.load_profile(File.join(DATA_DIR, taste, file))
+      profile = Kaleidl.load_profile(File.join(DATA_DIR, taste, file)).to_h
       style = profile["instances"].find { |i| i["type"] == "LabelStyle" }
       expect(style["properties"]["name"]).to eq(style_name)
       expect(style["properties"]["labellers"]).not_to be_empty
