@@ -80,7 +80,7 @@ module Metanorma
       # Additive value attributes: if the document already has a value for this
       # attribute, add the taste config values to it
       VALUE_ATTR_ADDITIVE = {
-        fonts: { delimiter: ";" },
+        fonts: { delimiter: ";" }.freeze,
       }.freeze
 
       # The authority every flavor typesets numbers under unless its

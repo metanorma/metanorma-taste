@@ -34,14 +34,90 @@ module Metanorma
     # Error raised when taste configuration is invalid
     class InvalidTasteConfigError < StandardError; end
 
-    def initialize
+    # Error raised when a non-main Ractor asks for the register before the
+    # main Ractor has published its state
+    class RactorStateNotPublishedError < StandardError; end
+
+    RACTOR_INSTANCE_SLOT =
+      :"metanorma_taste_register_ractor_instance".freeze
+    private_constant :RACTOR_INSTANCE_SLOT
+
+    class << self
+      # Publish the main Ractor's loaded register state as a shareable
+      # snapshot so non-main Ractors can build their own register without
+      # re-reading or re-parsing the taste data files. Call in the main
+      # Ractor after every taste is registered (including taste directories
+      # flavor gems register at load time).
+      def publish_ractor_state!
+        unless Ractor.current == Ractor.main
+          raise Ractor::IsolationError,
+                "TasteRegister.publish_ractor_state! must run in the main " \
+                "Ractor"
+        end
+
+        @ractor_state = instance.ractor_state_snapshot
+      end
+
+      # The register instance: the process-wide Singleton in the main Ractor;
+      # in a non-main Ractor, a per-Ractor register built from the snapshot
+      # published with {publish_ractor_state!}. The worker's mutable caches
+      # (@taste_instances, @transformer_specs, @transformer_hooks) stay
+      # local to its Ractor.
+      def instance
+        return super if Ractor.current == Ractor.main
+
+        Thread.current[RACTOR_INSTANCE_SLOT] ||= new(ractor_state: ractor_state)
+      end
+
+      private
+
+      def ractor_state
+        state = @ractor_state
+        return state if state
+
+        raise RactorStateNotPublishedError,
+              "TasteRegister.publish_ractor_state! must be called in the " \
+              "main Ractor before a non-main Ractor asks for the register"
+      end
+    end
+
+    def initialize(ractor_state: nil)
       @taste_configs = {}
       @taste_instances = {}
-      discover_and_load_tastes
+      if ractor_state
+        restore_ractor_state(ractor_state)
+      else
+        discover_and_load_tastes
+      end
       # FlavorRegistration.register! is invoked AFTER the singleton is
       # fully constructed (see the bottom of this file). Calling it here
       # deadlocks: register! calls TasteRegister.instance, which re-enters
       # the Singleton mutex while initialize still holds it.
+    end
+
+    # Shareable snapshot of the loaded register state: the taste
+    # configurations (deep-frozen) plus the directory and inheritance maps.
+    # The per-Ractor caches (@taste_instances, @transformer_specs,
+    # @transformer_hooks) are deliberately not included — a worker builds its
+    # own.
+    def ractor_state_snapshot
+      configs = @taste_configs.transform_values do |config|
+        Ractor.make_shareable(config)
+      end
+      profiles = available_tastes.each_with_object({}) do |taste, acc|
+        profile = site_profile(taste)
+        acc[taste] = Ractor.make_shareable(profile) if profile
+      end
+      Ractor.make_shareable(
+        {
+          taste_configs: configs,
+          config_directories: copy_directory_map(@config_directories),
+          config_directory_search_paths:
+            copy_search_paths(@config_directory_search_paths),
+          base_taste_chain: copy_search_paths(@base_taste_chain),
+          site_profiles: profiles,
+        },
+      )
     end
 
     # Get a taste instance by flavor name
@@ -173,7 +249,12 @@ module Metanorma
     end
 
     def site_profile(taste)
-      dir = config_directory_for(normalize_flavor_name(taste))
+      sym = normalize_flavor_name(taste)
+      # A worker returns the profile parsed in the main Ractor (see
+      # ractor_state_snapshot) instead of parsing site.yaml again.
+      return @site_profiles[sym] if @site_profiles
+
+      dir = config_directory_for(sym)
       path = File.join(dir, "site.yaml")
       return unless File.file?(path)
 
@@ -193,13 +274,7 @@ module Metanorma
     end
 
     def get_config(flavor)
-      flavor_sym = normalize_flavor_name(flavor)
-      config = @taste_configs[flavor_sym]
-      return nil unless config
-
-      # Set the directory on the config object
-      config.directory = config_directory_for(flavor_sym)
-      config
+      @taste_configs[normalize_flavor_name(flavor)]
     end
 
     # Get config attributes to be passed to IsoDoc::Convert.new
@@ -337,6 +412,35 @@ module Metanorma
     end
 
     private
+
+    # Restore a snapshot published by the main Ractor (see
+    # .publish_ractor_state!). The configs are shared read-only; the maps are
+    # copied so a worker can still register local entries.
+    def restore_ractor_state(state)
+      @taste_configs = state[:taste_configs].dup
+      @config_directories = state[:config_directories].dup
+      @config_directory_search_paths =
+        state[:config_directory_search_paths].dup
+      @base_taste_chain = state[:base_taste_chain].dup
+      @site_profiles = state[:site_profiles].dup
+    end
+
+    # Copies for the shareable snapshot: Ractor.make_shareable deep-freezes
+    # everything reachable, so the snapshot must not reference the main
+    # register's own mutable maps.
+    def copy_directory_map(map)
+      (map || {}).each_with_object({}) do |(key, dir), acc|
+        acc[key] = dir.to_s.dup
+      end
+    end
+
+    def copy_search_paths(map)
+      (map || {}).each_with_object({}) do |(key, paths), acc|
+        acc[key] = Array(paths).map do |path|
+          path.is_a?(Symbol) ? path : path.to_s.dup
+        end
+      end
+    end
 
     # Discover and load all taste configurations from the data directory
     #
@@ -508,7 +612,10 @@ module Metanorma
       # Use config flavor or fall back to directory name
       flavor = config.flavor&.to_sym || File.basename(directory).to_sym
 
-      # Store the config and remember its directory
+      # Store the config and remember its directory. The config carries its
+      # directory from here on, so a snapshot can freeze it (get_config no
+      # longer mutates the config object).
+      config.directory = directory
       @taste_configs[flavor] = config
       @config_directories ||= {}
       @config_directories[flavor] = directory
@@ -550,7 +657,17 @@ module Metanorma
     # document-model transformers.
     def load_transformer_hook(flavor)
       path = File.join(config_directory_for(flavor), "transformers.rb")
-      require path if File.exist?(path)
+      return unless File.exist?(path)
+
+      # require is process-wide: a hook file already loaded by the main
+      # Ractor does not run again in a worker, so its block would register
+      # only on the main instance. Re-evaluate the file in the worker so the
+      # hook registers on this Ractor's register.
+      if Ractor.current == Ractor.main
+        require path
+      else
+        load path
+      end
     rescue LoadError => e
       raise UnknownTasteError,
             "Taste #{flavor} declares document transformers but its artefact " \

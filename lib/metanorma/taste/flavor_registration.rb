@@ -86,7 +86,9 @@ module Metanorma
           attrs = config.base_override&.value_attributes
           return nil unless attrs
 
-          attrs.publisher_abbr&.strip
+          # Frozen so the renderer lambda (which captures it) can be made
+          # shareable for non-main Ractors.
+          attrs.publisher_abbr&.strip&.freeze
         end
 
         # First author-publisher abbreviation on bibdata (the taste
