@@ -47,6 +47,7 @@
 			<xsl:when test="$iala_is_information_paper">21</xsl:when>
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
 			<xsl:when test="$iala_is_standard">30</xsl:when>
+			<xsl:when test="$iala_is_manual">27.5</xsl:when>
 			<xsl:otherwise>26</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -203,9 +204,6 @@
 			rules; the standards and recommendations were verified without
 			them (their published form is the stdrec brand-era layout) -->
 	<xsl:variable name="iala_guide_family" select="not($iala_is_report) and not($iala_is_manual) and not($iala_is_rescirc) and not($iala_is_standard) and not($iala_is_recommendation) and not($iala_is_information_paper)"/>
-	<!-- the compact landscape rendering (7.5pt, tight paddings, equal
-			column shares) is the reports/manuals published form -->
-	<xsl:variable name="iala_compact_landscape" select="$iala_is_report or $iala_is_manual"/>
 
 	<!-- ============================================================ -->
 	<!-- BRAND ERA HELPERS (published-PDF parity)                     -->
@@ -356,6 +354,7 @@
 						<xsl:when test="$iala_is_standard">40</xsl:when>
 						<xsl:when test="$iala_is_information_paper">105</xsl:when>
 						<xsl:when test="$iala_is_report">44</xsl:when>
+						<xsl:when test="$iala_is_manual">25</xsl:when>
 						<xsl:otherwise>31</xsl:otherwise>
 					</xsl:choose>
 				</xsl:variable>
@@ -538,6 +537,10 @@
 			
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
 				<fo:block-container border-top="1pt solid {$color_corporate_blue}" font-size="0pt" margin-left="2.5mm" margin-right="-3.5mm" role="SKIP">
+					<xsl:if test="$iala_is_manual">
+						<xsl:attribute name="border-top">none</xsl:attribute>
+					</xsl:if>
+				
 					<fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block>
 				</fo:block-container>
 				<xsl:choose>
@@ -552,8 +555,11 @@
 					</xsl:when>
 					
 					<!-- Report -->
-					<xsl:when test="$iala_is_report">
+					<xsl:when test="$iala_is_report or $iala_is_manual">
 						<fo:block-container margin-left="2mm" margin-top="4mm" font-size="8pt" line-height="1.21" role="SKIP">
+							<xsl:if test="$iala_is_manual">
+								<xsl:attribute name="margin-top">1mm</xsl:attribute>
+							</xsl:if>
 							<fo:block-container margin-left="0mm" role="SKIP">
 								<xsl:call-template name="insertFooterText_var3"/>
 							</fo:block-container>
@@ -610,6 +616,9 @@
 				
 				<!-- Example: GUIDELINE -->
 				<fo:block-container height="52mm" color="white" display-align="center">
+					<xsl:if test="$iala_is_manual">
+						<xsl:attribute name="height">45mm</xsl:attribute>
+					</xsl:if>
 					<xsl:variable name="doctype"><xsl:call-template name="getVariable"><xsl:with-param name="variable">doctype</xsl:with-param></xsl:call-template></xsl:variable>
 					<xsl:attribute name="background-color">
 						<xsl:choose>
@@ -627,16 +636,35 @@
 
 
 					<fo:block font-size="25pt" font-weight="bold" margin-left="17mm" margin-right="17mm" margin-top="4pt" text-transform="uppercase" line-height="1">
+						<xsl:if test="$iala_is_manual">
+							<xsl:attribute name="margin-left">15mm</xsl:attribute>
+							<xsl:attribute name="margin-right">15mm</xsl:attribute>
+							<xsl:attribute name="text-align">center</xsl:attribute>
+							<xsl:attribute name="font-weight">normal</xsl:attribute>
+							<xsl:attribute name="text-transform">none</xsl:attribute>
+							<xsl:call-template name="recursiveSmallCaps">
+								<xsl:with-param name="text" select="$iala_title_en"/>
+								<xsl:with-param name="ratio">0.8</xsl:with-param>
+							</xsl:call-template>
+						</xsl:if>
+					
 						<!-- Publications dated before 2026 read "IALA STANDARD" /
 							"IALA GUIDELINE" / "IALA MODEL COURSE" on the banner -->
 						<xsl:if test="$iala_iala_prefix">
 							<xsl:text>IALA </xsl:text>
 						</xsl:if>
-						<xsl:if test="not($iala_is_report)">
+						<xsl:if test="not($iala_is_report or $iala_is_manual)">
 							<xsl:call-template name="getVariable"><xsl:with-param name="variable">doctype_full</xsl:with-param></xsl:call-template>
 						</xsl:if>
 						<xsl:if test="$iala_is_report">
 							<xsl:value-of select="$iala_title_en"/>
+						</xsl:if>
+						
+						<xsl:if test="$iala_is_manual">
+							<xsl:value-of select="$linebreak"/>
+							<fo:inline font-size="14pt" font-weight="bold">
+								<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
+							</fo:inline>
 						</xsl:if>
 						
 						<!-- Published recommendations print the recital qualifier as the
@@ -648,98 +676,125 @@
 					</fo:block>
 				</fo:block-container>
 				
-				<fo:block-container height="10mm" role="SKIP"><fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block></fo:block-container>
-				
-				<fo:block-container margin-left="17mm" margin-right="55mm">
-					<xsl:if test="$iala_is_recommendation">
-						<xsl:attribute name="margin-right">17mm</xsl:attribute>
+				<fo:block-container height="10mm" role="SKIP">
+					<xsl:if test="$iala_is_manual">
+						<xsl:attribute name="height">3mm</xsl:attribute>
 					</xsl:if>
-					<xsl:if test="$iala_is_report">
-						<xsl:attribute name="margin-left">0mm</xsl:attribute>
-						<xsl:attribute name="margin-right">0mm</xsl:attribute>
-					</xsl:if>
-					<fo:block-container margin-left="0mm" margin-right="0mm">
-						<fo:table table-layout="fixed" width="100%" role="SKIP">
-							<fo:table-body role="SKIP">
-								<fo:table-row role="SKIP" height="100mm">
-									<fo:table-cell role="SKIP" font-size="25pt" text-transform="uppercase" line-height="1.07">
-										<xsl:if test="not($iala_is_report)">
-											<fo:block>
-												<xsl:if test="$iala_is_standard">
-													<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
-												</xsl:if>
-												<!-- Example: G1199 -->
-												<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
-											</fo:block>
-											<!-- Example: VTS DIGITAL COMMUNICATIONS -->
-											<xsl:variable name="title">
-												<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
-											</xsl:variable>
-											<xsl:for-each select="xalan:nodeset($title)/item">
-												<fo:block>
-													<xsl:copy-of select="node()"/>
-												</fo:block>
-											</xsl:for-each>
-										</xsl:if>
-										
-										<xsl:if test="$iala_is_report">
-											<fo:block text-align="center">
-												<xsl:apply-templates select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image"/>
-												<fo:block font-size="28pt" font-weight="bold" margin-top="12mm" margin-bottom="1mm">
-													<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:fmt-title/node()"/>
-												</fo:block>
-												<fo:block font-family="Times New Roman" font-size="22pt" font-weight="bold" line-height="1.43" text-transform="none">
-													<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:p/node()"/>
-												</fo:block>
-											</fo:block>
-										</xsl:if>
-									</fo:table-cell>
-								</fo:table-row>
-								<fo:table-row role="SKIP" height="41mm" display-align="after">
-									<fo:table-cell role="SKIP" font-weight="bold" padding-left="1mm">
-										<xsl:if test="not($iala_is_report)">
-											<fo:block font-size="25pt" line-height="1.08">
-												<!-- Example: Edition 1.0 -->
-												<xsl:call-template name="getVariable"><xsl:with-param name="variable">edition</xsl:with-param></xsl:call-template>
-											</fo:block>
-											<fo:block font-size="14pt">
-												<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
-											</fo:block>
-											<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
-												<xsl:if test="$iala_is_standard">
-													<xsl:attribute name="margin-bottom">10mm</xsl:attribute>
-												</xsl:if>
-												<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template>
-											</fo:block>
-										</xsl:if>
-										
-										<xsl:if test="$iala_is_report">
-											<fo:table table-layout="fixed" width="100%" role="SKIP" font-size="11pt" line-height="1.2">
-												<fo:table-body role="SKIP">
-													<fo:table-row role="SKIP">
-														<fo:table-cell role="SKIP">
-															<fo:block>
-																<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'author']">
-																	<fo:block margin-left="1mm"><xsl:value-of select="normalize-space(mn:person//mn:completename)"/></fo:block>
-																	<fo:block margin-left="1mm" font-weight="normal"><xsl:value-of select="normalize-space(mn:role)"/></fo:block>
-																</xsl:for-each>
-															</fo:block>
-														</fo:table-cell>
-														<fo:table-cell role="SKIP" text-align="right" display-align="before">
-															<fo:block margin-right="10mm">
-																<xsl:call-template name="rescirc_date"/>
-															</fo:block>
-														</fo:table-cell>
-													</fo:table-row>
-												</fo:table-body>
-											</fo:table>
-										</xsl:if>
-									</fo:table-cell>
-								</fo:table-row>
-							</fo:table-body>
-						</fo:table>
-					</fo:block-container>
+					<fo:block role="SKIP" font-size="1pt"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block>
 				</fo:block-container>
+				
+				<xsl:if test="$iala_is_manual">
+					<fo:block font-size="0pt">
+						<xsl:variable name="image">
+							<xsl:for-each select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image[1]">
+								<xsl:copy>
+									<xsl:copy-of select="@*"/>
+									<xsl:attribute name="width">198mm</xsl:attribute>
+									<xsl:copy-of select="node()"/>
+								</xsl:copy>
+							</xsl:for-each>
+						</xsl:variable>
+						<!-- <xsl:apply-templates select="xalan:nodeset($image)/node()"/> -->
+						<xsl:for-each select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image[1]">
+							<xsl:call-template name="insertPageImage">
+								<xsl:with-param name="bitmap_width">198</xsl:with-param>
+							</xsl:call-template>
+						</xsl:for-each>
+					</fo:block>
+					
+					<fo:block-container absolute-position="fixed" left="16mm" top="125mm" height="144mm" width="180mm" color="white" role="SKIP" display-align="center">
+						<fo:block role="SKIP" font-size="12pt">
+							<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[mn:fmt-title[normalize-space() = 'Abstract']]/node()[not(self::mn:fmt-title)]"/>
+						</fo:block>
+					</fo:block-container>
+					
+				</xsl:if>
+				
+				<xsl:if test="not($iala_is_manual)">
+					<fo:block-container margin-left="17mm" margin-right="55mm">
+						<xsl:if test="$iala_is_recommendation">
+							<xsl:attribute name="margin-right">17mm</xsl:attribute>
+						</xsl:if>
+						<xsl:if test="$iala_is_report">
+							<xsl:attribute name="margin-left">0mm</xsl:attribute>
+							<xsl:attribute name="margin-right">0mm</xsl:attribute>
+						</xsl:if>
+						<fo:block-container margin-left="0mm" margin-right="0mm">
+							<fo:table table-layout="fixed" width="100%" role="SKIP">
+								<fo:table-body role="SKIP">
+									<fo:table-row role="SKIP" height="100mm">
+										<fo:table-cell role="SKIP" font-size="25pt" text-transform="uppercase" line-height="1.07">
+											<xsl:if test="not($iala_is_report)">
+												<fo:block>
+													<xsl:if test="$iala_is_standard">
+														<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
+													</xsl:if>
+													<!-- Example: G1199 -->
+													<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
+												</fo:block>
+												<!-- Example: VTS DIGITAL COMMUNICATIONS -->
+												<xsl:call-template name="insert_title"/>
+											</xsl:if>
+											
+											<xsl:if test="$iala_is_report">
+												<fo:block text-align="center">
+													<xsl:apply-templates select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image"/>
+													<fo:block font-size="28pt" font-weight="bold" margin-top="12mm" margin-bottom="1mm">
+														<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:fmt-title/node()"/>
+													</fo:block>
+													<fo:block font-family="Times New Roman" font-size="22pt" font-weight="bold" line-height="1.43" text-transform="none">
+														<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:p/node()"/>
+													</fo:block>
+												</fo:block>
+											</xsl:if>
+										</fo:table-cell>
+									</fo:table-row>
+									<fo:table-row role="SKIP" height="41mm" display-align="after">
+										<fo:table-cell role="SKIP" font-weight="bold" padding-left="1mm">
+											<xsl:if test="not($iala_is_report)">
+												<fo:block font-size="25pt" line-height="1.08">
+													<!-- Example: Edition 1.0 -->
+													<xsl:call-template name="getVariable"><xsl:with-param name="variable">edition</xsl:with-param></xsl:call-template>
+												</fo:block>
+												<fo:block font-size="14pt">
+													<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
+												</fo:block>
+												<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
+													<xsl:if test="$iala_is_standard">
+														<xsl:attribute name="margin-bottom">10mm</xsl:attribute>
+													</xsl:if>
+													<xsl:call-template name="getVariable"><xsl:with-param name="variable">urn</xsl:with-param></xsl:call-template>
+												</fo:block>
+											</xsl:if>
+											
+											<xsl:if test="$iala_is_report">
+												<fo:table table-layout="fixed" width="100%" role="SKIP" font-size="11pt" line-height="1.2">
+													<fo:table-body role="SKIP">
+														<fo:table-row role="SKIP">
+															<fo:table-cell role="SKIP">
+																<fo:block>
+																	<xsl:for-each select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'author']">
+																		<fo:block margin-left="1mm"><xsl:value-of select="normalize-space(mn:person//mn:completename)"/></fo:block>
+																		<fo:block margin-left="1mm" font-weight="normal"><xsl:value-of select="normalize-space(mn:role)"/></fo:block>
+																	</xsl:for-each>
+																</fo:block>
+															</fo:table-cell>
+															<fo:table-cell role="SKIP" text-align="right" display-align="before">
+																<fo:block margin-right="10mm">
+																	<xsl:call-template name="rescirc_date"/>
+																</fo:block>
+															</fo:table-cell>
+														</fo:table-row>
+													</fo:table-body>
+												</fo:table>
+											</xsl:if>
+										</fo:table-cell>
+									</fo:table-row>
+								</fo:table-body>
+							</fo:table>
+						</fo:block-container>
+					</fo:block-container>
+				</xsl:if>
 			</fo:flow>
 		</fo:page-sequence>
 		</xsl:if>
@@ -891,6 +946,10 @@
 		<xsl:attribute name="format">1</xsl:attribute>
 		<xsl:attribute name="force-page-count">no-force</xsl:attribute>
 	</xsl:attribute-set>
+
+	<!-- Abstract renders on Manual cover page -->
+	<xsl:template match="mn:clause[mn:fmt-title[normalize-space() = 'Abstract']][$iala_is_manual]" priority="3"/>
+	<xsl:template match="mn:clause[mn:fmt-title[normalize-space() = 'Abstract']][$iala_is_manual]" mode="contents"/>
 
 	<!-- ANNEX CONTENTS page (R1024): the published recommendation prints a
 			contents page for its annex ahead of the annex itself. The source
@@ -1174,7 +1233,7 @@
 		<xsl:attribute name="provisional-distance-between-starts">
 			<xsl:choose>
 				<xsl:when test="@root = 'preface'">0mm</xsl:when>
-				<xsl:when test="@root = 'annex'">0mm</xsl:when>
+				<xsl:when test="@root = 'annex' and @level = 1">0mm</xsl:when>
 				<xsl:when test="@level = 1">7mm</xsl:when>
 				<xsl:when test="@level = 2">12mm</xsl:when>
 				<xsl:when test="@level = 3">13mm</xsl:when>
@@ -1404,6 +1463,10 @@
 					<xsl:attribute name="margin-top">18pt</xsl:attribute>
 				</xsl:if>
 			</xsl:if>
+			<xsl:if test="$iala_is_manual">
+				<xsl:attribute name="font-size">20pt</xsl:attribute>
+				<xsl:attribute name="font-weight">normal</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		
 		<xsl:if test="$level = 2">
@@ -1417,12 +1480,18 @@
 				<xsl:attribute name="space-before">6pt</xsl:attribute>
 				<xsl:attribute name="space-after">6pt</xsl:attribute>
 			</xsl:if>
+			<xsl:if test="$iala_is_manual">
+				<xsl:attribute name="font-size">14pt</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$level = 3">
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
 		</xsl:if>
 		<xsl:if test="$level = 4">
 			<xsl:attribute name="font-size">11pt</xsl:attribute>
+			<xsl:if test="$iala_is_manual">
+				<xsl:attribute name="font-weight">normal</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="ancestor::mn:annex and $level = 2">
 			<xsl:attribute name="space-before">20pt</xsl:attribute>
@@ -1459,7 +1528,9 @@
 		<fo:block xsl:use-attribute-sets="title-style">
 			<xsl:call-template name="refine_title-style"/>
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
-			<xsl:call-template name="insert_report_title"/>
+			<xsl:call-template name="insert_title">
+				<xsl:with-param name="prefix">Report of the </xsl:with-param>
+			</xsl:call-template>
 		</fo:block>
 		<xsl:call-template name="title"/>
 	</xsl:template>
@@ -1468,21 +1539,27 @@
 			<xsl:call-template name="refine_title-style"/>
 			<xsl:attribute name="font-size">16pt</xsl:attribute>
 			<xsl:attribute name="text-align">center</xsl:attribute>
-			<xsl:call-template name="insert_report_title"/>
+			<xsl:call-template name="insert_title">
+				<xsl:with-param name="prefix">Report of the </xsl:with-param>
+			</xsl:call-template>
 		</fo:block>
 		<xsl:call-template name="title"/>
 	</xsl:template>
-	<xsl:template name="insert_report_title">
+	<!-- ============================================ -->
+	<!-- ============================================ -->
+	
+	<xsl:template name="insert_title">
+		<xsl:param name="prefix"/>
 		<xsl:variable name="title">
 			<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
 		</xsl:variable>
 		<xsl:for-each select="xalan:nodeset($title)/item">
-			<xsl:if test="position() = 1"><xsl:text>Report of the </xsl:text></xsl:if>
+			<xsl:if test="position() = 1">
+				<xsl:value-of select="$prefix"/>
+			</xsl:if>
 			<xsl:copy-of select="node()"/>
 		</xsl:for-each>
 	</xsl:template>
-	<!-- ============================================ -->
-	<!-- ============================================ -->
 	
 
 	<!-- the information-paper leaflet prints its definition entries as
@@ -2184,6 +2261,9 @@
 				<xsl:attribute name="space-after">30pt</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
+		<xsl:if test="$iala_is_manual and ancestor::mn:clause/mn:fmt-title[normalize-space() = 'Abstract']">
+			<xsl:attribute name="text-align">left</xsl:attribute>
+		</xsl:if>
 		
 		<xsl:copy-of select="@id"/>
 	</xsl:template>
@@ -2488,7 +2568,14 @@
 			
 			<xsl:when test="mn:fmt-title">
 				<xsl:variable name="fmt_title_section">
-					<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]"/>
+					<xsl:choose>
+						<xsl:when test="$iala_is_manual and ancestor-or-self::mn:annex">
+							<xsl:apply-templates select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]" mode="update_xml_step1"/>
+						</xsl:when>
+						<xsl:otherwise>
+							<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)]"/>
+						</xsl:otherwise>
+					</xsl:choose>
 				</xsl:variable>
 				<xsl:variable name="title_value">
 					<xsl:value-of select="normalize-space($fmt_title_section)"/>
@@ -2697,7 +2784,7 @@
 			<!-- rescirc documents and standards print no rotated tables -->
 			<xsl:when test="$iala_is_rescirc or $iala_is_standard"/>
 			<!-- reports and manuals: the published report/manual form -->
-			<xsl:when test="$iala_compact_landscape">
+			<xsl:when test="$iala_is_report or $iala_is_manual">
 				<xsl:if test="$cols &gt;= 10
 						or contains($name, 'Taxonomy') or contains($name, 'Competence Table')
 						or ($cols &gt;= 4 and $long_cells &gt;= 2 and (not($table/ancestor::mn:annex) or $cols &gt;= 6))">
@@ -3138,7 +3225,7 @@
 	
 	<xsl:template name="refine_table-header-cell-style"><?extend?>
 		<xsl:attribute name="padding-left">4mm</xsl:attribute>
-		<xsl:if test="ancestor::mn:table[@landscape = 'true'] and $iala_compact_landscape">
+		<xsl:if test="ancestor::mn:table[@landscape = 'true'] and ($iala_is_report or $iala_is_manual)">
 			<xsl:attribute name="padding-left">2mm</xsl:attribute>
 			<xsl:attribute name="padding-right">2mm</xsl:attribute>
 		</xsl:if>
@@ -3200,7 +3287,7 @@
 			</xsl:if>
 			<xsl:attribute name="line-height">1.12</xsl:attribute>
 		</xsl:if>
-		<xsl:if test="ancestor::mn:table[@landscape = 'true'] and $iala_compact_landscape">
+		<xsl:if test="ancestor::mn:table[@landscape = 'true'] and ($iala_is_report or $iala_is_manual)">
 			<xsl:attribute name="padding-left">2mm</xsl:attribute>
 			<xsl:attribute name="padding-right">2mm</xsl:attribute>
 			<xsl:attribute name="padding-top">1.25mm</xsl:attribute>
@@ -3339,6 +3426,9 @@
 			<xsl:attribute name="color">
 				<xsl:choose>
 					<xsl:when test="@label = '&#x25CB;'">black</xsl:when>
+					<xsl:when test="$iala_is_manual and ancestor::mn:clause/mn:fmt-title[normalize-space() = 'Abstract']">
+						<xsl:value-of select="$color_primary_recommendation"/>
+					</xsl:when>
 					<xsl:when test="parent::mn:ul/parent::mn:li/@label = '&#x2022;'">
 						<xsl:value-of select="$color_primary_guideline_50"/>
 					</xsl:when>
@@ -3377,6 +3467,10 @@
 		</xsl:if>
 		<xsl:if test="$iala_is_letter">
 			<xsl:attribute name="margin-left">6mm</xsl:attribute>
+		</xsl:if>
+		<xsl:if test="$iala_is_manual and ancestor::mn:clause/mn:fmt-title[normalize-space() = 'Abstract']">
+			<xsl:attribute name="margin-left">12mm</xsl:attribute>
+			<xsl:attribute name="space-after">6pt</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
 
@@ -3580,6 +3674,9 @@
 						</xsl:if>
 						<xsl:if test="xalan:nodeset($IALA-Logo)/*">
 							<fo:instream-foreign-object content-width="7.25mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+								<xsl:if test="$iala_is_manual">
+									<xsl:attribute name="content-width">10mm</xsl:attribute>
+								</xsl:if>
 								<xsl:copy-of select="$IALA-Logo"/>
 							</fo:instream-foreign-object>
 						</xsl:if>
@@ -3677,20 +3774,16 @@
 						"____ P N" page stamp right, as printed in the 2017
 						MRCP -->
 				<fo:static-content flow-name="footer" role="artifact">
-					<fo:block-container font-size="7.56pt" font-weight="bold" color="{$color_corporate_blue}" border-top="0.75pt solid {$color_corporate_yellow}" line-height="1.43">
-						<fo:block margin-top="4.5mm">
+					<fo:block-container font-size="9pt" font-weight="normal" margin-top="3mm" color="{$color_corporate_blue}" border-top="0.75pt solid {$color_corporate_yellow}" line-height="1.43">
+						<fo:block margin-top="2mm">
 							<xsl:text>IALA </xsl:text>
-							<xsl:variable name="title">
-								<xsl:call-template name="getVariableCopyOf"><xsl:with-param name="variable">title</xsl:with-param></xsl:call-template>
-							</xsl:variable>
-							<xsl:for-each select="xalan:nodeset($title)/item">
-								<xsl:copy-of select="node()"/>
-							</xsl:for-each>
+							<xsl:call-template name="insert_title"/>
 						</fo:block>
-						<fo:block text-align-last="justify">
+						<fo:block>
 							<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
-							<fo:leader leader-pattern="space"/>
-							<fo:inline color="{$color_corporate_yellow}">____</fo:inline>
+						</fo:block>
+						<fo:block text-align="right">
+							<fo:inline color="{$color_corporate_yellow}">_____</fo:inline>
 							<xsl:text> P&#xa0;</xsl:text><fo:page-number />
 						</fo:block>
 					</fo:block-container>
@@ -3703,7 +3796,9 @@
 				<fo:static-content flow-name="footer" role="artifact">
 					<fo:block-container font-size="9pt" color="{$color_primary_report}" line-height="1.43">
 						<fo:block margin-left="3mm" margin-top="7mm">
-							<xsl:call-template name="insert_report_title"/>
+							<xsl:call-template name="insert_title">
+								<xsl:with-param name="prefix">Report of the </xsl:with-param>
+							</xsl:call-template>
 						</fo:block>
 						<fo:block text-align="center">
 							<xsl:text>Page </xsl:text>
@@ -3849,13 +3944,15 @@
 			delimiter are dropped so the captions print verbatim. The manual's
 			annex subsection headings do the same (the printed "E3 AIS Today"
 			carries its number in the title; the body clauses keep theirs). -->
-	<xsl:template match="mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-label'][$iala_compact_landscape] |
-			mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-delim'][$iala_compact_landscape] |
-			mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-label'][$iala_compact_landscape] |
-			mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-delim'][$iala_compact_landscape] |
-			mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-caption-label'][$iala_is_manual] |
-			mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-caption-delim'][$iala_is_manual] |
-			mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-autonum-delim'][$iala_is_manual]" mode="update_xml_step1" priority="3"/>
+	<xsl:template match="
+			mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-delim'][$iala_is_report or $iala_is_manual] |
+			mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-delim'][$iala_is_report or $iala_is_manual] |
+			mn:annex//mn:clause/mn:fmt-title//mn:span[@class = 'fmt-autonum-delim'][1][$iala_is_manual]" mode="update_xml_step1" priority="3"/>
+
+	<!-- mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-label'][$iala_compact_landscape] | -->
+	<!-- mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-label'][$iala_compact_landscape] | -->
+	<!-- mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-caption-delim'][$iala_is_manual] | -->
+	<!-- mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-caption-label'][$iala_is_manual] | -->
 
 	<!-- Manuals print annex headings on one line, "ANNEX A – System
 			Description" (the caption-delim break becomes an en dash and
@@ -3867,9 +3964,9 @@
 	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label']//mn:span[@class = 'fmt-element-name'][normalize-space() = 'Annex'][$iala_is_manual]" mode="update_xml_step1" priority="4">
 		<span class="fmt-element-name">ANNEX</span>
 	</xsl:template>
-	<xsl:template match="mn:annex[$iala_is_manual]" mode="contents" priority="3">
+	<!-- <xsl:template match="mn:annex[$iala_is_manual]" mode="contents" priority="3">
 		<xsl:apply-templates mode="contents"/>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- omit line break for Annex title -->
 	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-delim']/mn:br[$iala_guide_family or $iala_is_recommendation]" mode="update_xml_step1" priority="4">
@@ -3902,6 +3999,10 @@
 			<xsl:attribute name="text-align">center</xsl:attribute>
 			<xsl:attribute name="line-height">2</xsl:attribute>
 		</xsl:if>
+		<xsl:if test="$iala_is_manual">
+			<xsl:attribute name="font-size">20pt</xsl:attribute>
+			<xsl:attribute name="font-weight">normal</xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 	
 	<xsl:template name="refine_appendix-title-style"><?extend?>
@@ -3927,13 +4028,13 @@
 			entries themselves, but keeps the annex subsection entries
 			(E.1, E.6.1, ...): the level-1 items are skipped and their
 			children render in their place -->
-	<xsl:template match="mnx:item[$iala_is_manual][@level = '1' or @type = 'annex']" priority="3">
+	<!-- <xsl:template match="mnx:item[$iala_is_manual][@level = '1' or @type = 'annex']" priority="3">
 		<xsl:if test="mnx:item[@display = 'true']">
 			<fo:block role="TOC">
 				<xsl:apply-templates select="mnx:item[@display = 'true']"/>
 			</fo:block>
 		</xsl:if>
-	</xsl:template>
+	</xsl:template> -->
 
 	<!-- List-of sequences per published form:
 			- the 2017 manual closes the Contents with a single combined
@@ -3943,8 +4044,8 @@
 			- every other family keeps the base order (tables, figures). -->
 	<xsl:template name="insertListsOf">
 		<xsl:param name="num"/>
-		<xsl:variable name="tables" select="$contents/mnx:doc[@num = $num]/mnx:contents//mnx:tables/mnx:table"/>
-		<xsl:variable name="figures" select="$contents/mnx:doc[@num = $num]/mnx:contents//mnx:figures/mnx:figure"/>
+		<xsl:variable name="tables" select="$contents/mnx:doc[@num = $num]/mnx:contents//mnx:tables/mnx:table[normalize-space(mn:fmt-name) != '']"/>
+		<xsl:variable name="figures" select="$contents/mnx:doc[@num = $num]/mnx:contents//mnx:figures/mnx:figure[normalize-space(mn:fmt-name) != '']"/>
 		<xsl:choose>
 			<xsl:when test="$iala_is_manual">
 				<xsl:if test="$tables or $figures">
@@ -3955,6 +4056,9 @@
 					<fo:block role="TOC">
 						<xsl:for-each select="$tables">
 							<xsl:call-template name="insertListOf_Item"/>
+							<xsl:if test="position() = last()">
+								<fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block>
+							</xsl:if>
 						</xsl:for-each>
 						<xsl:for-each select="$figures">
 							<xsl:call-template name="insertListOf_Item"/>
