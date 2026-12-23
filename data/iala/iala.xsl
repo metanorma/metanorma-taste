@@ -22,6 +22,7 @@
 			<xsl:when test="$iala_is_letter">28.5</xsl:when>
 			<xsl:when test="$iala_is_information_paper">26</xsl:when>
 			<xsl:when test="$iala_is_standard">27.5</xsl:when>
+			<xsl:when test="$iala_is_annex">29.5</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -35,6 +36,7 @@
 			<xsl:when test="$iala_is_letter">52</xsl:when>
 			<xsl:when test="$iala_is_information_paper">31</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">11.9</xsl:when>
+			<xsl:when test="$iala_is_annex">29.5</xsl:when>
 			<xsl:otherwise>19</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -48,6 +50,7 @@
 			<xsl:when test="$iala_is_letter">31.75</xsl:when>
 			<xsl:when test="$iala_is_standard">30</xsl:when>
 			<xsl:when test="$iala_is_manual">27.5</xsl:when>
+			<xsl:when test="$iala_is_annex">25</xsl:when>
 			<xsl:otherwise>26</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -58,6 +61,7 @@
 			<xsl:when test="$iala_is_information_paper">20</xsl:when>
 			<xsl:when test="$iala_rescirc_legacy">25</xsl:when>
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
+			<xsl:when test="$iala_is_annex">24.5</xsl:when>
 			<xsl:otherwise>16</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -69,6 +73,7 @@
 			<xsl:when test="$iala_rescirc_a1x">14.6</xsl:when>
 			<xsl:when test="$iala_is_information_paper">20</xsl:when>
 			<xsl:when test="$iala_is_letter">9.5</xsl:when>
+			<xsl:when test="$iala_is_annex">24.5</xsl:when>
 			<xsl:otherwise>13.2</xsl:otherwise>
 		</xsl:choose>
 	</xsl:variable>
@@ -120,6 +125,7 @@
 	<!-- Document kind switches                                       -->
 	<!-- ============================================================ -->
 	<xsl:variable name="iala_doctype_alias" select="normalize-space(/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:doctype-alias)"/>
+	<xsl:variable name="iala_is_annex" select="$iala_doctype_alias = 'annex'"/>
 	<xsl:variable name="iala_is_report" select="$iala_doctype_alias = 'report'"/>
 	<xsl:variable name="iala_is_manual" select="$iala_doctype_alias = 'manual'"/>
 	<!-- The information-paper leaflet family (the 2008 "Definitions
@@ -349,6 +355,12 @@
 				
 			<!-- Cover page -->
 			<fo:simple-page-master master-name="cover-page" page-width="{$pageWidth}mm" page-height="{$pageHeight}mm">
+				<xsl:variable name="cover-page-header-extent">
+					<xsl:choose>
+						<xsl:when test="$iala_is_annex">60</xsl:when>
+						<xsl:otherwise>48</xsl:otherwise>
+					</xsl:choose>
+				</xsl:variable>
 				<xsl:variable name="cover-page-footer-extent">
 					<xsl:choose>
 						<xsl:when test="$iala_is_standard">40</xsl:when>
@@ -360,17 +372,17 @@
 				</xsl:variable>
 				<xsl:variable name="cover-page-start-extent">
 					<xsl:choose>
-						<xsl:when test="$iala_is_information_paper">25</xsl:when>
+						<xsl:when test="$iala_is_annex or $iala_is_information_paper">25</xsl:when>
 						<xsl:otherwise>6</xsl:otherwise>
 					</xsl:choose>
 				</xsl:variable>
 				<xsl:variable name="cover-page-end-extent">
 					<xsl:choose>
-						<xsl:when test="$iala_is_information_paper">25</xsl:when>
+						<xsl:when test="$iala_is_annex or $iala_is_information_paper">25</xsl:when>
 						<xsl:otherwise>6</xsl:otherwise>
 					</xsl:choose>
 				</xsl:variable>
-				<fo:region-body margin-top="48mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="{$cover-page-start-extent}mm" margin-right="{$cover-page-end-extent}mm"/>
+				<fo:region-body margin-top="{$cover-page-header-extent}mm" margin-bottom="{$cover-page-footer-extent}mm" margin-left="{$cover-page-start-extent}mm" margin-right="{$cover-page-end-extent}mm"/>
 				<fo:region-before region-name="cover-page-header" extent="48mm" />
 				<fo:region-after region-name="cover-page-footer" extent="{$cover-page-footer-extent}mm"/>
 				<fo:region-start extent="{$cover-page-start-extent}mm"/>
@@ -529,12 +541,20 @@
 			<!-- Logo -->
 			<fo:static-content flow-name="cover-page-header" id="__internal_layout__coverpage_image_{$num}_{generate-id()}" role="SKIP">
 				<fo:block text-align="center" margin-left="0.5mm" margin-top="3mm" font-size="0pt">
+					<xsl:if test="$iala_is_annex">
+						<xsl:attribute name="margin-left">-5mm</xsl:attribute>
+						<xsl:attribute name="margin-top">11mm</xsl:attribute>
+					</xsl:if>
 					<fo:instream-foreign-object content-width="47mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+						<xsl:if test="$iala_is_annex">
+							<xsl:attribute name="content-width">23.5mm</xsl:attribute>
+						</xsl:if>
 						<xsl:copy-of select="$IALA-Logo-full"/>
 					</fo:instream-foreign-object>
 				</fo:block>
 			</fo:static-content>
 			
+			<xsl:if test="not($iala_is_annex)">
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
 				<fo:block-container border-top="1pt solid {$color_corporate_blue}" font-size="0pt" margin-left="2.5mm" margin-right="-3.5mm" role="SKIP">
 					<xsl:if test="$iala_is_manual">
@@ -601,10 +621,27 @@
 					</xsl:otherwise>
 				</xsl:choose>
 			</fo:static-content>
+			</xsl:if>
 			
 			<fo:flow flow-name="xsl-region-body">
 				<xsl:call-template name="insert_firstpage_id"><xsl:with-param name="num" select="$num"/></xsl:call-template>
 				
+				<xsl:if test="$iala_is_annex">
+					<fo:block font-size="26pt" role="SKIP">
+						<fo:block margin-bottom="14pt">
+							<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
+						</fo:block>
+						<fo:block margin-bottom="48pt">
+							<xsl:value-of select="normalize-space(/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:service)"/>
+							<xsl:if test="$iala_title_en != ''">:</xsl:if>
+						</fo:block>
+						<fo:block border-bottom="0.5pt solid rgb(172, 218, 240)">
+							<xsl:value-of select="$iala_title_en"/>
+						</fo:block>
+					</fo:block>
+				</xsl:if>
+				
+				<xsl:if test="not($iala_is_annex)">
 				<!-- yellow arc -->
 				<fo:block font-size="0pt" margin-bottom="-0.8mm">
 					<fo:instream-foreign-object content-width="197mm" content-height="2.75mm" scaling="non-uniform" fox:alt-text="Image Arc" fox:placement="Block">
@@ -682,6 +719,7 @@
 					</xsl:if>
 					<fo:block role="SKIP" font-size="1pt"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block>
 				</fo:block-container>
+				</xsl:if>
 				
 				<xsl:if test="$iala_is_manual">
 					<fo:block font-size="0pt">
@@ -715,7 +753,7 @@
 						<xsl:if test="$iala_is_recommendation">
 							<xsl:attribute name="margin-right">17mm</xsl:attribute>
 						</xsl:if>
-						<xsl:if test="$iala_is_report">
+						<xsl:if test="$iala_is_report or $iala_is_annex">
 							<xsl:attribute name="margin-left">0mm</xsl:attribute>
 							<xsl:attribute name="margin-right">0mm</xsl:attribute>
 						</xsl:if>
@@ -723,30 +761,35 @@
 							<fo:table table-layout="fixed" width="100%" role="SKIP">
 								<fo:table-body role="SKIP">
 									<fo:table-row role="SKIP" height="100mm">
+										<xsl:if test="$iala_is_annex">
+											<xsl:attribute name="height">93mm</xsl:attribute>
+										</xsl:if>
 										<fo:table-cell role="SKIP" font-size="25pt" text-transform="uppercase" line-height="1.07">
-											<xsl:if test="not($iala_is_report)">
-												<fo:block>
-													<xsl:if test="$iala_is_standard">
-														<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
-													</xsl:if>
-													<!-- Example: G1199 -->
-													<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
-												</fo:block>
-												<!-- Example: VTS DIGITAL COMMUNICATIONS -->
-												<xsl:call-template name="insert_title"/>
-											</xsl:if>
-											
-											<xsl:if test="$iala_is_report">
-												<fo:block text-align="center">
-													<xsl:apply-templates select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image"/>
-													<fo:block font-size="28pt" font-weight="bold" margin-top="12mm" margin-bottom="1mm">
-														<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:fmt-title/node()"/>
+											<fo:block role="SKIP">
+												<xsl:if test="not($iala_is_report or $iala_is_annex)">
+													<fo:block>
+														<xsl:if test="$iala_is_standard">
+															<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
+														</xsl:if>
+														<!-- Example: G1199 -->
+														<xsl:call-template name="getVariable"><xsl:with-param name="variable">docidentifier</xsl:with-param></xsl:call-template>
 													</fo:block>
-													<fo:block font-family="Times New Roman" font-size="22pt" font-weight="bold" line-height="1.43" text-transform="none">
-														<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:p/node()"/>
+													<!-- Example: VTS DIGITAL COMMUNICATIONS -->
+													<xsl:call-template name="insert_title"/>
+												</xsl:if>
+												
+												<xsl:if test="$iala_is_report">
+													<fo:block text-align="center">
+														<xsl:apply-templates select="/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:coverpage-image/mn:image"/>
+														<fo:block font-size="28pt" font-weight="bold" margin-top="12mm" margin-bottom="1mm">
+															<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:fmt-title/node()"/>
+														</fo:block>
+														<fo:block font-family="Times New Roman" font-size="22pt" font-weight="bold" line-height="1.43" text-transform="none">
+															<xsl:apply-templates select="/mn:metanorma/mn:preface/mn:clause[@type = 'report-title']/mn:p/node()"/>
+														</fo:block>
 													</fo:block>
-												</fo:block>
-											</xsl:if>
+												</xsl:if>
+											</fo:block>
 										</fo:table-cell>
 									</fo:table-row>
 									<fo:table-row role="SKIP" height="41mm" display-align="after">
@@ -757,9 +800,16 @@
 													<xsl:call-template name="getVariable"><xsl:with-param name="variable">edition</xsl:with-param></xsl:call-template>
 												</fo:block>
 												<fo:block font-size="14pt">
+													<xsl:if test="$iala_is_annex">
+														<xsl:attribute name="margin-top">6pt</xsl:attribute>
+													</xsl:if>
 													<xsl:call-template name="getVariable"><xsl:with-param name="variable">date</xsl:with-param></xsl:call-template>
 												</fo:block>
 												<fo:block font-size="14pt" margin-top="12pt" text-transform="lowercase">
+													<xsl:if test="$iala_is_annex">
+														<xsl:attribute name="margin-top">16pt</xsl:attribute>
+														<xsl:attribute name="font-size">11pt</xsl:attribute>
+													</xsl:if>
 													<xsl:if test="$iala_is_standard">
 														<xsl:attribute name="margin-bottom">10mm</xsl:attribute>
 													</xsl:if>
@@ -1421,6 +1471,10 @@
 		</xsl:if>
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
 		
+		<xsl:if test="$iala_is_annex">
+			<xsl:attribute name="color"><xsl:value-of select="$color_toc_title"/></xsl:attribute>
+		</xsl:if>
+		
 		<xsl:if test="$iala_is_information_paper">
 			<xsl:attribute name="color">black</xsl:attribute>
 			<xsl:attribute name="space-before">12pt</xsl:attribute>
@@ -1428,6 +1482,10 @@
 		
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
+			
+			<xsl:if test="$iala_is_annex">
+				<xsl:attribute name="space-after">6pt</xsl:attribute>
+			</xsl:if>
 			
 			<xsl:if test="$iala_is_recommendation">
 				<xsl:if test="not(ancestor::mn:annex)">
@@ -1471,6 +1529,12 @@
 		
 		<xsl:if test="$level = 2">
 			<xsl:attribute name="font-size">12pt</xsl:attribute>
+			
+			<xsl:if test="$iala_is_annex">
+				<xsl:attribute name="space-before">12pt</xsl:attribute>
+				<xsl:attribute name="space-after">6pt</xsl:attribute>
+			</xsl:if>
+			
 			<xsl:if test="$iala_is_recommendation">
 				<xsl:if test="ancestor::mn:annex">
 					<xsl:attribute name="font-size">14pt</xsl:attribute>
@@ -1640,7 +1704,7 @@
 
 
 	<!-- Add rule after Section title, for Standard -->
-	<xsl:template match="mn:fmt-title[@depth = '1'][ancestor::mn:sections][$iala_is_standard]" mode="update_xml_step1" priority="3">
+	<xsl:template match="mn:fmt-title[@depth = '1' or (@depth = '2' and $iala_is_annex)][ancestor::mn:sections][$iala_is_standard or $iala_is_annex]" mode="update_xml_step1" priority="3">
 		<xsl:copy>
 			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
 			<xsl:apply-templates mode="update_xml_step1"/>
@@ -1664,6 +1728,9 @@
 				<xsl:attribute name="space-before">5mm</xsl:attribute>
 			</xsl:if>
 			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt">
+				<xsl:if test="$iala_is_annex">
+					<xsl:attribute name="leader-length">5mm</xsl:attribute>
+				</xsl:if>
 				<xsl:if test="$iala_is_recommendation and preceding-sibling::*[1][self::mn:fmt-title][@depth = '3']">
 					<xsl:attribute name="color">black</xsl:attribute>
 					<xsl:attribute name="rule-thickness">0.75</xsl:attribute>
@@ -1859,7 +1926,7 @@
 				</xsl:variable>
 				<xsl:apply-templates select="xalan:nodeset($synth_revision)/mn:clause" mode="update_xml_step1"/>
 			</xsl:when>
-			<xsl:when test="not($iala_is_rescirc) and not($iala_is_recommendation) and not($iala_is_standard) and not($iala_is_information_paper)">
+			<xsl:when test="not($iala_is_annex) and not($iala_is_rescirc) and not($iala_is_recommendation) and not($iala_is_standard) and not($iala_is_information_paper)">
 				<!-- The guide family (guidelines, model courses) prints a
 						DOCUMENT REVISION page before the contents; synthesise
 						it when the source carries no revision clause (the
@@ -3579,6 +3646,15 @@
 
 	<xsl:template name="insertHeader">
 		<xsl:choose>
+			<xsl:when test="$iala_is_annex">
+				<fo:static-content flow-name="header" role="artifact">
+					<fo:block text-align="right" margin-top="11mm" margin-right="17mm" font-size="0pt">
+						<fo:instream-foreign-object content-width="13mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
+							<xsl:copy-of select="$IALA-Logo-full"/>
+						</fo:instream-foreign-object>
+					</fo:block>
+				</fo:static-content>
+			</xsl:when>
 			<xsl:when test="$iala_is_letter">
 				<!-- Circular letters: page 1 rides the printed letterhead logo
 				     (big, centred, high on the sheet) in the header-first
@@ -3688,6 +3764,18 @@
 
 	<xsl:template name="insertFooter">
 		<xsl:choose>
+			<xsl:when test="$iala_is_annex">
+				<fo:static-content flow-name="footer" role="artifact">
+					<fo:block text-align="center" font-size="10pt" color="rgb(8, 55, 75)" margin-top="5mm">
+						<xsl:text>Page </xsl:text>
+						<fo:inline font-weight="bold"><fo:page-number /></fo:inline>
+						<xsl:text> of </xsl:text>
+						<xsl:variable name="num" select="number(java:org.metanorma.fop.global.Variables.getVariable('num'))"/>
+						<fo:inline font-weight="bold"><fo:page-number-citation ref-id="lastBlock{$num}"/></fo:inline>
+					</fo:block>
+				</fo:static-content>
+			</xsl:when>
+			
 			<xsl:when test="$iala_is_letter">
 				<fo:static-content flow-name="footer" role="artifact">
 					<fo:block-container margin-top="7mm" margin-left="3mm">
