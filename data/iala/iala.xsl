@@ -363,7 +363,7 @@
 				</xsl:variable>
 				<xsl:variable name="cover-page-footer-extent">
 					<xsl:choose>
-						<xsl:when test="$iala_is_standard">40</xsl:when>
+						<xsl:when test="$iala_is_standard or $iala_is_model_course">40</xsl:when>
 						<xsl:when test="$iala_is_information_paper">105</xsl:when>
 						<xsl:when test="$iala_is_report">44</xsl:when>
 						<xsl:when test="$iala_is_manual">25</xsl:when>
@@ -566,8 +566,11 @@
 				<xsl:choose>
 					<!-- Legacy brand (<= 2023): Saint Germain address block and the
 						bilingual organization name of the former association -->
-					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_legacy">
+					<xsl:when test="$iala_is_model_course or (($iala_is_standard or $iala_is_recommendation) and $iala_era_legacy)">
 						<fo:block-container margin-left="17mm" margin-top="6mm" font-size="8pt" line-height="1.21" role="SKIP">
+							<xsl:if test="$iala_is_model_course">
+								<xsl:attribute name="margin-top">11mm</xsl:attribute>
+							</xsl:if>
 							<fo:block-container margin-left="0mm" role="SKIP">
 								<xsl:call-template name="insertFooterText_var2"/>
 							</fo:block-container>
@@ -1264,6 +1267,7 @@
 					report ToCs keep the authored title case; the leaflet prints
 					its deeper levels in source case -->
 				<xsl:when test="$iala_is_information_paper and @level &gt; 1">none</xsl:when>
+				<xsl:when test="$iala_is_model_course and @level &gt; 2">none</xsl:when>
 				<xsl:when test="not($iala_is_report) and not($iala_is_manual)">uppercase</xsl:when>
 				<xsl:otherwise>none</xsl:otherwise>
 			</xsl:choose>
@@ -1284,6 +1288,7 @@
 			<xsl:choose>
 				<xsl:when test="@root = 'preface'">0mm</xsl:when>
 				<xsl:when test="@root = 'annex' and @level = 1">0mm</xsl:when>
+				<xsl:when test="@section = ''">0mm</xsl:when>
 				<xsl:when test="@level = 1">7mm</xsl:when>
 				<xsl:when test="@level = 2">12mm</xsl:when>
 				<xsl:when test="@level = 3">13mm</xsl:when>
@@ -1291,16 +1296,33 @@
 			</xsl:choose>
 		</xsl:attribute>
 		
+		<!-- <xsl:if test="@level = 2">-->
+			<xsl:attribute name="margin-top">2pt</xsl:attribute>
+		<!-- </xsl:if> -->
+		
 		<xsl:if test="@level = 1">
 			<xsl:attribute name="font-weight">bold</xsl:attribute>
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="font-size">9pt</xsl:attribute>
+				<xsl:if test="starts-with(mnx:title, 'Part ')">
+					<xsl:attribute name="font-size">16pt</xsl:attribute>
+					<xsl:attribute name="color"><xsl:value-of select="$color_toc_title"/></xsl:attribute>
+					<xsl:attribute name="margin-top">12pt</xsl:attribute>
+					<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
+					<xsl:attribute name="keep-with-next">always</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
+		</xsl:if>
+		<xsl:if test="@level = 2">
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="font-size">9pt</xsl:attribute>
+				<xsl:attribute name="font-weight">bold</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="font-size">9pt</xsl:attribute>
 		</xsl:if>
 		
-		<!-- <xsl:if test="@level = 2">-->
-			<xsl:attribute name="margin-top">2pt</xsl:attribute>
-		<!-- </xsl:if> -->
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="margin-top">1.5pt</xsl:attribute>
 		</xsl:if>
@@ -1310,6 +1332,13 @@
 		
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="margin-left">7mm</xsl:attribute>
+			
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="margin-left">0mm</xsl:attribute>
+				<xsl:if test="@level &gt;= 4">
+					<xsl:attribute name="margin-left">7mm</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$iala_is_information_paper">
 			<xsl:attribute name="space-after">12pt</xsl:attribute>
@@ -1480,6 +1509,14 @@
 			<xsl:attribute name="space-before">12pt</xsl:attribute>
 		</xsl:if>
 		
+		<xsl:if test="$iala_is_model_course">
+			<xsl:attribute name="color"><xsl:value-of select="$color_primary_model_course"/></xsl:attribute>
+			<xsl:attribute name="space-after">4pt</xsl:attribute>
+			<xsl:if test="$level &gt;= 3">
+				<xsl:attribute name="text-transform">none</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+		
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 			
@@ -1525,6 +1562,14 @@
 				<xsl:attribute name="font-size">20pt</xsl:attribute>
 				<xsl:attribute name="font-weight">normal</xsl:attribute>
 			</xsl:if>
+			
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="color"><xsl:value-of select="$color_primary_recommendation"/></xsl:attribute>
+				<xsl:attribute name="font-size">16pt</xsl:attribute>
+				<xsl:if test="starts-with(normalize-space(), 'Part ')">
+					<xsl:attribute name="break-before">page</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
 		</xsl:if>
 		
 		<xsl:if test="$level = 2">
@@ -1546,6 +1591,14 @@
 			</xsl:if>
 			<xsl:if test="$iala_is_manual">
 				<xsl:attribute name="font-size">14pt</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="font-size">14pt</xsl:attribute>
+				<xsl:if test="contains(normalize-space(), 'Module')">
+					<xsl:attribute name="font-size">16pt</xsl:attribute>
+					<xsl:attribute name="text-transform">uppercase</xsl:attribute>
+					<xsl:attribute name="color"><xsl:value-of select="$color_primary_recommendation"/></xsl:attribute>
+				</xsl:if>
 			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$level = 3">
@@ -1727,9 +1780,15 @@
 			<xsl:if test="$iala_is_recommendation">
 				<xsl:attribute name="space-before">5mm</xsl:attribute>
 			</xsl:if>
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="space-after">2mm</xsl:attribute>
+			</xsl:if>
 			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt">
 				<xsl:if test="$iala_is_annex">
 					<xsl:attribute name="leader-length">5mm</xsl:attribute>
+				</xsl:if>
+				<xsl:if test="$iala_is_model_course">
+					<xsl:attribute name="leader-length">26mm</xsl:attribute>
 				</xsl:if>
 				<xsl:if test="$iala_is_recommendation and preceding-sibling::*[1][self::mn:fmt-title][@depth = '3']">
 					<xsl:attribute name="color">black</xsl:attribute>
@@ -2371,7 +2430,7 @@
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
 			<xsl:copy-of select="ancestor::mn:clause[@type = 'revision']/@type"/>
-			<xsl:if test="not(mn:colgroup) and count(mn:tbody/mn:tr/*) = 3">
+			<xsl:if test="not(mn:colgroup) and count(mn:tbody/mn:tr[1]/*) = 3">
 				<mn:colgroup>
 					<mn:col width="18%"/>
 					<mn:col width="58%"/>
@@ -2573,6 +2632,7 @@
 			</xsl:choose>
 		</xsl:variable>
 		<xsl:choose>
+			<xsl:when test="$iala_is_model_course"><xsl:value-of select="$lvl"/></xsl:when>
 			<xsl:when test="number($lvl) &gt; 3">3</xsl:when>
 			<xsl:otherwise><xsl:value-of select="$lvl"/></xsl:otherwise>
 		</xsl:choose>
@@ -2600,16 +2660,19 @@
 				the published guidelines number the Introduction as clause 1
 				<xsl:text>1</xsl:text>
 			</xsl:when> -->
-			<xsl:when test="$iala_is_model_course and self::mn:clause[starts-with(normalize-space(mn:title), 'Part')]">
+			<xsl:when test="$iala_is_model_course and self::mn:clause[starts-with(normalize-space(mn:title), 'Part') or starts-with(normalize-space(mn:title), 'Module ')]">
 				<!-- the published model courses print their part dividers unnumbered -->
 			</xsl:when>
-			<xsl:when test="$iala_is_model_course and self::mn:clause[ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]]">
+			<xsl:when test="$iala_is_model_course and self::*[self::mn:clause or self::mn:definitions][ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]]">
 				<!-- descendants of a part divider drop the part segment of
 						their number: "2.1" under PART 2 prints as "1" -->
 				<xsl:variable name="label">
 					<xsl:value-of select="normalize-space(mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)])"/>
 				</xsl:variable>
 				<xsl:value-of select="substring-after($label, '.')"/>
+				<xsl:if test="mn:fmt-title[@depth &gt;= 2]">
+					<xsl:text>.</xsl:text>
+				</xsl:if>
 			</xsl:when>
 			<!-- <xsl:when test="$iala_guide_family and self::mn:clause[mn:fmt-title/@depth = 1][//mn:preface/mn:introduction]">
 				the preface Introduction carries clause 1: shift the body
@@ -2745,7 +2808,32 @@
 				<xsl:apply-templates mode="update_xml_step1"/>
 			</xsl:copy>
 		</xsl:if>
+		<xsl:if test="@depth = '2' or @depth = '3'">
+			<mn:title-rule/>
+		</xsl:if>
 	</xsl:template>
+
+	<!-- omit number before Module ... -->
+	<xsl:template match="mn:fmt-title[@depth = 2 and mn:span[@class = 'fmt-caption-label'] and starts-with(normalize-space(mn:semx[@element = 'title']), 'Module ')][$iala_is_model_course]" mode="update_xml_step1" priority="4">
+		<xsl:copy>
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates select="mn:span[@class = 'fmt-caption-delim'][1]/following-sibling::node()" mode="update_xml_step1"/>
+		</xsl:copy>
+	</xsl:template>
+
+	<xsl:template match="mn:fmt-title[@depth and starts-with(normalize-space(), 'Module ')]/text()[$iala_is_model_course]" priority="4">
+		<xsl:choose>
+			<xsl:when test="contains(normalize-space(), ':')">
+				<fo:inline text-decoration="underline"><xsl:value-of select="substring-before(., ':')"/></fo:inline>
+				<fo:inline padding-right="7.2mm">&#xa0;</fo:inline>
+				<fo:inline text-decoration="underline"><xsl:value-of select="substring-after(., ':')"/></fo:inline>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="."/>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
 
 	<!-- descendants of a part divider: drop the first number segment;
 			the number is rewritten from the label text (the autonum semx
@@ -2753,12 +2841,19 @@
 			predicates with nested steps do not resolve in this pipeline) -->
 	<xsl:template match="mn:span[@class = 'fmt-caption-label'][$iala_is_model_course]" mode="update_xml_step1" priority="5">
 		<xsl:variable name="under_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = 1"/>
-		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause)"/>
+		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause) + count(ancestor::mn:definitions)"/>
 		<xsl:choose>
+			<xsl:when test="ancestor::mn:fmt-title[@depth = 2] and $under_part and not($own_clause_is_part) and contains(normalize-space(.), '.') and starts-with(normalize-space(following-sibling::mn:semx[@element = 'title']), 'Module ')">
+				<!-- skip number before Module ... -->
+			</xsl:when>
 			<xsl:when test="$under_part and not($own_clause_is_part) and contains(normalize-space(.), '.')">
 				<xsl:copy>
 					<xsl:copy-of select="@*"/>
 					<xsl:value-of select="substring-after(normalize-space(.), '.')"/>
+					<xsl:if test="ancestor::mn:fmt-title[1]/@depth[. &gt;= 2]">
+						 <!-- Add trailing dot for clause numbers -->
+						<xsl:text>.</xsl:text>
+					</xsl:if>
 				</xsl:copy>
 			</xsl:when>
 			<xsl:otherwise>
@@ -2773,7 +2868,7 @@
 	<!-- same for the cross-reference labels of part descendants -->
 	<xsl:template match="mn:fmt-xref-label[$iala_is_model_course]" mode="update_xml_step1" priority="4">
 		<xsl:variable name="under_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = 1"/>
-		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause)"/>
+		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause) + count(ancestor::mn:definitions)"/>
 		<xsl:choose>
 			<xsl:when test="$under_part and not($own_clause_is_part) and contains(normalize-space(.), '.')">
 				<xsl:copy>
