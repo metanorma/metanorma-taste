@@ -348,13 +348,13 @@ module Metanorma
       # Require the taste's optional data/<taste>/urn_generator.rb shim
       # once; it registers the generator named by the config. Only the
       # generator's artefact gem is required, and only for builds that
-      # use the generator.
+      # use the generator. A worker Ractor cannot require a file (Ruby <
+      # 3.4 forbids it), so the boot phase loads the shim on the main
+      # Ractor and publishes the registry; a worker runs the published
+      # generator.
       def load_urn_generator_shim(_generator_name)
-        path = File.join(@directory, "urn_generator.rb")
-        return unless File.exist?(path)
-
-        require path
-      rescue LoadError => e
+        Taste::UrnGenerator.load_shim(@directory)
+      rescue Taste::UrnGenerator::GeneratorLoadError => e
         raise Taste::UrnGenerator::GeneratorLoadError,
               "Taste #{@flavor} declares urn-generator " \
               "'#{@config.base_override.urn_generator}' but its shim " \
