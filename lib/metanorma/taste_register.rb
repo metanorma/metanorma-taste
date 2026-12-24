@@ -56,6 +56,7 @@ module Metanorma
         end
 
         @ractor_state = instance.ractor_state_snapshot
+        Taste::UrnGenerator.publish_ractor_state!
       end
 
       # The register instance: the process-wide Singleton in the main Ractor;
