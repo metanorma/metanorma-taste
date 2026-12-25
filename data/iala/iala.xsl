@@ -494,13 +494,7 @@
 			</fo:static-content> -->
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
 				<fo:block-container font-size="11pt" text-align="center" role="SKIP" margin-top="3mm" margin-left="1.5mm">
-					<fo:block font-size="0pt" margin-bottom="22mm">
-						<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
-					</fo:block>
-					<fo:block>20ter, rue Schnapper, 78100</fo:block>
-					<fo:block>Saint Germain en Laye, France</fo:block>
-					<fo:block>Telephone +33 1 34 51 70 01 Telefax +33 1 34 51 82 05</fo:block>
-					<fo:block>E-mail - <fo:basic-link color="blue" text-decoration="underline" external-destination="mailto:iala-aism@wanadoo.fr" fox:alt-text="iala-aism@wanadoo.fr">iala-aism@wanadoo.fr</fo:basic-link>&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link color="blue" text-decoration="underline" external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
+					<xsl:call-template name="insertFooterText_var5"/>
 				</fo:block-container>
 			</fo:static-content>
 			<fo:flow flow-name="xsl-region-body">
@@ -592,14 +586,14 @@
 					<!-- Transitional brand (2024-2025): legacy address block with the
 						new organization name and iala.int -->
 					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_transitional">
-						<fo:block text-align="left" font-size="6pt" role="SKIP">
-							<fo:block margin-top="4mm">10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-							<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:block>
-							<fo:block font-weight="bold" color="{$color_corporate_blue}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
-							<fo:block color="{$color_corporate_blue}" margin-top="1.5mm">
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
-							</fo:block>
-						</fo:block>
+						<fo:block-container margin-left="17mm" margin-top="6mm" line-height="1.21" role="SKIP">
+							<fo:block-container margin-left="0mm" role="SKIP" color="black">
+								<xsl:call-template name="insertFooterText_var1">
+									<xsl:with-param name="font-size">8</xsl:with-param>
+									<xsl:with-param name="link_text-decoration">underline</xsl:with-param>
+								</xsl:call-template>
+							</fo:block-container>
+						</fo:block-container>
 					</xsl:when>
 					<xsl:otherwise>
 						<!-- <fo:block text-align="center" font-size="10pt" role="SKIP">
@@ -3923,10 +3917,7 @@
 					     centred address lines, no rule above -->
 					<fo:block-container font-family="Century Gothic" font-size="10pt" margin-top="6mm" line-height="1.25" text-align="right" color="{$color_primary_resolution}" margin-right="-10mm">
 						<fo:block-container margin-right="0mm">
-							<fo:block>IALA-AISM</fo:block>
-							<fo:block>10, rue des Gaudines &#8211; 78100 Saint-Germain-en-Laye &#8211; France</fo:block>
-							<fo:block>Tel.: +33 1 34 51 70 01 &#8211; Fax: +33 1 34 51 82 05</fo:block>
-							<fo:block>e-mail: contact@iala-aism.org &#8211; web: www.iala-aism.org</fo:block>
+							<xsl:call-template name="insertFooterText_var4"/>
 						</fo:block-container>
 					</fo:block-container>
 				</fo:static-content>
@@ -4121,10 +4112,11 @@
 
 	<xsl:template name="insertFooterText_var1">
 		<xsl:param name="font-size">9</xsl:param>
+		<xsl:param name="link_text-decoration">none</xsl:param>
 		<fo:block font-family="Times New Roman" text-align="left" font-size="{$font-size}pt" role="SKIP">
 			<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-			<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
-			<fo:block color="{$color_1_footer}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
+			<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}" text-decoration="{$link_text-decoration}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
+			<fo:block color="{$color_1_footer}" text-decoration="{$link_text-decoration}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
 			<fo:block font-size="{$font-size + 0.5}pt" color="{$color_2_footer}" margin-top="2mm">
 				<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
 			</fo:block>
@@ -4153,6 +4145,23 @@
 			<fo:block>International Association of Marine Aids to Navigation and Lighthouse Authorities</fo:block>
 			<fo:block>Association Internationale de Signalisation Maritime</fo:block>
 		</fo:block>
+	</xsl:template>
+	
+	<xsl:template name="insertFooterText_var4">
+		<fo:block>IALA-AISM</fo:block>
+		<fo:block>10, rue des Gaudines &#8211; 78100 Saint-Germain-en-Laye &#8211; France</fo:block>
+		<fo:block>Tel.: +33 1 34 51 70 01 &#8211; Fax: +33 1 34 51 82 05</fo:block>
+		<fo:block>e-mail: contact@iala-aism.org &#8211; web: www.iala-aism.org</fo:block>
+	</xsl:template>
+	
+	<xsl:template name="insertFooterText_var5">
+		<fo:block font-size="0pt" margin-bottom="22mm">
+			<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
+		</fo:block>
+		<fo:block>20ter, rue Schnapper, 78100</fo:block>
+		<fo:block>Saint Germain en Laye, France</fo:block>
+		<fo:block>Telephone +33 1 34 51 70 01 Telefax +33 1 34 51 82 05</fo:block>
+		<fo:block>E-mail - <fo:basic-link color="blue" text-decoration="underline" external-destination="mailto:iala-aism@wanadoo.fr" fox:alt-text="iala-aism@wanadoo.fr">iala-aism@wanadoo.fr</fo:basic-link>&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link color="blue" text-decoration="underline" external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
 	</xsl:template>
 	
 	<!-- Reports and manuals carry the printed caption numbers inside the
