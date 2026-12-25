@@ -24,7 +24,11 @@ RSpec.describe "Metanorma Taste Compilation" do
   def compile_taste(taste, input_file)
     require "metanorma"
     compile = Metanorma::Compile.new
-    compile.compile(input_file, type: taste.to_s, agree_to_terms: true)
+    # The blank fixture exercises output generation, not document
+    # validity; base flavors with strict validators (ICC over ISO)
+    # otherwise abort the example.
+    compile.compile(input_file, type: taste.to_s, agree_to_terms: true,
+                              novalid: true)
     compile
   end
 
