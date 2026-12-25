@@ -55,6 +55,11 @@ module Metanorma
                 "Ractor"
         end
 
+        # The per-taste classes and the tastes' output engines mutate
+        # classes the main Ractor owns, so they must be in place before any
+        # worker reads the snapshot (see {#prepare_ractor_share!}).
+        instance.prepare_ractor_share!
+
         @ractor_state = instance.ractor_state_snapshot
         Taste::UrnGenerator.publish_ractor_state!
       end
@@ -94,6 +99,20 @@ module Metanorma
       # fully constructed (see the bottom of this file). Calling it here
       # deadlocks: register! calls TasteRegister.instance, which re-enters
       # the Singleton mutex while initialize still holds it.
+    end
+
+    # Put every process-wide class mutation in place before the register is
+    # shared with workers: define each registered taste's class under +Taste+
+    # and install the tastes' declared output engines. Ruby 4.1 forbids a
+    # non-main Ractor from setting a constant of, or prepending into, a class
+    # another Ractor created (Ractor::IsolationError), so both have to exist
+    # by the time a worker builds its own register from the snapshot; a
+    # worker then only reads them.
+    def prepare_ractor_share!
+      @taste_configs.each do |flavor, config|
+        taste_class(flavor)
+        Taste::DocEngine.install(config) if config.base_override&.doc_engine
+      end
     end
 
     # Shareable snapshot of the loaded register state: the taste
@@ -632,21 +651,37 @@ module Metanorma
       search_path = (@config_directory_search_paths ||= {})[flavor] ||
         [directory]
 
-      # Create dynamic class if it doesn't exist
-      class_name = flavor.to_s.split(/[-_]/).map(&:capitalize).join
-      unless Taste.const_defined?(class_name)
-        Taste.const_set(class_name, Class.new(Taste::Base))
-      end
-
-      # Create instance of the dynamic class
-      dynamic_class = Taste.const_get(class_name)
       # Install the taste's output-engine overrides into the base flavor's
       # Processor (DocEngine#install prepends there). Runs at first use, so
       # the base flavor's gem is already loaded and its Processor
-      # registered; skipped without error when no processor exists.
+      # registered; skipped without error when no processor exists, and a
+      # no-op outside the main Ractor, which published the installed class.
       Taste::DocEngine.install(config) if config.base_override&.doc_engine
-      dynamic_class.new(flavor, config, directory: directory,
-                                        directory_search_path: search_path)
+      taste_class(flavor).new(flavor, config, directory: directory,
+                                              directory_search_path: search_path)
+    end
+
+    # The named per-taste class under +Taste+ (e.g. +Taste::Icc+), defined on
+    # first use.
+    #
+    # Setting a constant of a module another Ractor created raises
+    # Ractor::IsolationError on Ruby 4.1, so only the main Ractor defines the
+    # class: it does so when the register publishes its state
+    # ({#prepare_ractor_share!}), and a worker reads that class. A taste only
+    # the worker itself registered (no published class) gets a class local to
+    # that Ractor instead — an anonymous subclass, since it cannot be named
+    # from here.
+    #
+    # @param flavor [Symbol] The flavor name
+    # @return [Class] The taste's class
+    def taste_class(flavor)
+      class_name = flavor.to_s.split(/[-_]/).map(&:capitalize).join
+      return Taste.const_get(class_name) if Taste.const_defined?(class_name)
+      unless Ractor.current == Ractor.main
+        return (@taste_classes ||= {})[flavor] ||= Class.new(Taste::Base)
+      end
+
+      Taste.const_set(class_name, Class.new(Taste::Base))
     end
 
     # Get the directory path for a registered flavor
