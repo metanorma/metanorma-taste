@@ -756,6 +756,9 @@
 						<xsl:if test="$iala_is_recommendation">
 							<xsl:attribute name="margin-right">17mm</xsl:attribute>
 						</xsl:if>
+						<xsl:if test="$iala_is_model_course">
+							<xsl:attribute name="margin-right">10mm</xsl:attribute>
+						</xsl:if>
 						<xsl:if test="$iala_is_report or $iala_is_annex">
 							<xsl:attribute name="margin-left">0mm</xsl:attribute>
 							<xsl:attribute name="margin-right">0mm</xsl:attribute>
@@ -771,7 +774,7 @@
 											<fo:block role="SKIP">
 												<xsl:if test="not($iala_is_report or $iala_is_annex)">
 													<fo:block>
-														<xsl:if test="$iala_is_standard">
+														<xsl:if test="$iala_is_standard or $iala_is_model_course">
 															<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
 														</xsl:if>
 														<!-- Example: G1199 -->
@@ -779,6 +782,15 @@
 													</fo:block>
 													<!-- Example: VTS DIGITAL COMMUNICATIONS -->
 													<xsl:call-template name="insert_title"/>
+												</xsl:if>
+												
+												<xsl:if test="$iala_is_model_course">
+													<xsl:variable name="subtitle" select="normalize-space((/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:cover-subtitle[1] | /mn:metanorma/mn:bibdata/mn:title[@type = 'subtitle'][normalize-space(@language) = '' or @language = 'en'][1])[1])"/>
+													<xsl:if test="$subtitle != ''">
+														<fo:block margin-top="3mm">
+															<xsl:value-of select="$subtitle"/>
+														</fo:block>
+													</xsl:if>
 												</xsl:if>
 												
 												<xsl:if test="$iala_is_report">
@@ -1568,6 +1580,10 @@
 				<xsl:attribute name="font-size">16pt</xsl:attribute>
 				<xsl:if test="starts-with(normalize-space(), 'Part ')">
 					<xsl:attribute name="break-before">page</xsl:attribute>
+				</xsl:if>
+				<xsl:if test="ancestor::mn:foreword">
+					<xsl:attribute name="text-align">center</xsl:attribute>
+					<xsl:attribute name="space-after">18pt</xsl:attribute>
 				</xsl:if>
 			</xsl:if>
 		</xsl:if>
@@ -3383,6 +3399,9 @@
 	<xsl:template name="refine_table-header-row-style"><?extend?>
 		<xsl:attribute name="background-color">transparent</xsl:attribute>
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
+		<xsl:if test="$iala_is_model_course">
+			<xsl:attribute name="color"><xsl:value-of select="$color_primary_model_course"/></xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 	
 	<xsl:template name="refine_table-header-cell-style"><?extend?>
@@ -3528,6 +3547,15 @@
 			<xsl:attribute name="border">none</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
+	
+	<xsl:template name="refine_table-cell-style"><?extend?>
+		<xsl:if test="$iala_is_model_course">
+			<xsl:if test="ancestor::mn:table[1]/@plain = 'true'">
+				<xsl:attribute name="font-size">11pt</xsl:attribute>
+				<xsl:attribute name="padding-left">0mm</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+	</xsl:template>
 
 	<!-- Column widths: the base derives proportional widths from the
 			longest word in each column, which starves the leading text
@@ -3603,6 +3631,11 @@
 			     bullet keeps its size but stops inflating the line pitch -->
 			<xsl:if test="$iala_is_letter">
 				<xsl:attribute name="line-height">100%</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+		<xsl:if test="parent::mn:ol">
+			<xsl:if test="$iala_is_model_course and not(ancestor::mn:clause[@type = 'revision']) and not(ancestor::mn:table)">
+				<xsl:attribute name="line-height">1.5</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
 	</xsl:template>
@@ -4120,7 +4153,7 @@
 			<fo:block>Association Internationale de Signalisation Maritime</fo:block>
 		</fo:block>
 	</xsl:template>
-
+	
 	<!-- Reports and manuals carry the printed caption numbers inside the
 			titles themselves ("Table 3 – Gap Analysis...", "Table 6 – System
 			Description Table"); the generated autonum label and its dash
@@ -4195,6 +4228,7 @@
 	</xsl:template>
 
 	<xsl:template name="refine_link-style"><?extend?>
+		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
 		<xsl:if test="$iala_is_letter">
 			<xsl:attribute name="color">black</xsl:attribute>
 			<xsl:attribute name="font-weight">bold</xsl:attribute>
