@@ -1280,7 +1280,8 @@
 					its deeper levels in source case -->
 				<xsl:when test="$iala_is_information_paper and @level &gt; 1">none</xsl:when>
 				<xsl:when test="$iala_is_model_course and @level &gt; 2">none</xsl:when>
-				<xsl:when test="not($iala_is_report) and not($iala_is_manual)">uppercase</xsl:when>
+				<xsl:when test="$iala_is_report or $iala_is_manual">none</xsl:when>
+				<xsl:when test="@level &lt;= 2">uppercase</xsl:when>
 				<xsl:otherwise>none</xsl:otherwise>
 			</xsl:choose>
 		</xsl:attribute>
