@@ -65,8 +65,12 @@ RSpec.describe "taste customization and the flavor registry" do
       2.times do
         compile = Metanorma::Compile.new
         expect do
+          # The blank fixture is intentionally invalid; this example is
+          # about registry re-registration, so the validation gate must
+          # not abort the compile.
           compile.compile(File.join(base_dir, "#{base_name}.adoc"),
-                          type: taste.to_s, agree_to_terms: true)
+                          type: taste.to_s, agree_to_terms: true,
+                          novalid: true)
         end.not_to raise_error
       end
 
