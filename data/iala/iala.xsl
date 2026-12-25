@@ -363,7 +363,7 @@
 				</xsl:variable>
 				<xsl:variable name="cover-page-footer-extent">
 					<xsl:choose>
-						<xsl:when test="$iala_is_standard">40</xsl:when>
+						<xsl:when test="$iala_is_standard or $iala_is_model_course">40</xsl:when>
 						<xsl:when test="$iala_is_information_paper">105</xsl:when>
 						<xsl:when test="$iala_is_report">44</xsl:when>
 						<xsl:when test="$iala_is_manual">25</xsl:when>
@@ -494,13 +494,7 @@
 			</fo:static-content> -->
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
 				<fo:block-container font-size="11pt" text-align="center" role="SKIP" margin-top="3mm" margin-left="1.5mm">
-					<fo:block font-size="0pt" margin-bottom="22mm">
-						<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
-					</fo:block>
-					<fo:block>20ter, rue Schnapper, 78100</fo:block>
-					<fo:block>Saint Germain en Laye, France</fo:block>
-					<fo:block>Telephone +33 1 34 51 70 01 Telefax +33 1 34 51 82 05</fo:block>
-					<fo:block>E-mail - <fo:basic-link color="blue" text-decoration="underline" external-destination="mailto:iala-aism@wanadoo.fr" fox:alt-text="iala-aism@wanadoo.fr">iala-aism@wanadoo.fr</fo:basic-link>&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link color="blue" text-decoration="underline" external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
+					<xsl:call-template name="insertFooterText_var5"/>
 				</fo:block-container>
 			</fo:static-content>
 			<fo:flow flow-name="xsl-region-body">
@@ -566,8 +560,11 @@
 				<xsl:choose>
 					<!-- Legacy brand (<= 2023): Saint Germain address block and the
 						bilingual organization name of the former association -->
-					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_legacy">
+					<xsl:when test="$iala_is_model_course or (($iala_is_standard or $iala_is_recommendation) and $iala_era_legacy)">
 						<fo:block-container margin-left="17mm" margin-top="6mm" font-size="8pt" line-height="1.21" role="SKIP">
+							<xsl:if test="$iala_is_model_course">
+								<xsl:attribute name="margin-top">11mm</xsl:attribute>
+							</xsl:if>
 							<fo:block-container margin-left="0mm" role="SKIP">
 								<xsl:call-template name="insertFooterText_var2"/>
 							</fo:block-container>
@@ -589,14 +586,14 @@
 					<!-- Transitional brand (2024-2025): legacy address block with the
 						new organization name and iala.int -->
 					<xsl:when test="($iala_is_standard or $iala_is_recommendation) and $iala_era_transitional">
-						<fo:block text-align="left" font-size="6pt" role="SKIP">
-							<fo:block margin-top="4mm">10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-							<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:block>
-							<fo:block font-weight="bold" color="{$color_corporate_blue}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
-							<fo:block color="{$color_corporate_blue}" margin-top="1.5mm">
-								<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
-							</fo:block>
-						</fo:block>
+						<fo:block-container margin-left="17mm" margin-top="6mm" line-height="1.21" role="SKIP">
+							<fo:block-container margin-left="0mm" role="SKIP" color="black">
+								<xsl:call-template name="insertFooterText_var1">
+									<xsl:with-param name="font-size">8</xsl:with-param>
+									<xsl:with-param name="link_text-decoration">underline</xsl:with-param>
+								</xsl:call-template>
+							</fo:block-container>
+						</fo:block-container>
 					</xsl:when>
 					<xsl:otherwise>
 						<!-- <fo:block text-align="center" font-size="10pt" role="SKIP">
@@ -753,6 +750,9 @@
 						<xsl:if test="$iala_is_recommendation">
 							<xsl:attribute name="margin-right">17mm</xsl:attribute>
 						</xsl:if>
+						<xsl:if test="$iala_is_model_course">
+							<xsl:attribute name="margin-right">10mm</xsl:attribute>
+						</xsl:if>
 						<xsl:if test="$iala_is_report or $iala_is_annex">
 							<xsl:attribute name="margin-left">0mm</xsl:attribute>
 							<xsl:attribute name="margin-right">0mm</xsl:attribute>
@@ -768,7 +768,7 @@
 											<fo:block role="SKIP">
 												<xsl:if test="not($iala_is_report or $iala_is_annex)">
 													<fo:block>
-														<xsl:if test="$iala_is_standard">
+														<xsl:if test="$iala_is_standard or $iala_is_model_course">
 															<xsl:attribute name="margin-bottom">3mm</xsl:attribute>
 														</xsl:if>
 														<!-- Example: G1199 -->
@@ -776,6 +776,15 @@
 													</fo:block>
 													<!-- Example: VTS DIGITAL COMMUNICATIONS -->
 													<xsl:call-template name="insert_title"/>
+												</xsl:if>
+												
+												<xsl:if test="$iala_is_model_course">
+													<xsl:variable name="subtitle" select="normalize-space((/mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:cover-subtitle[1] | /mn:metanorma/mn:bibdata/mn:title[@type = 'subtitle'][normalize-space(@language) = '' or @language = 'en'][1])[1])"/>
+													<xsl:if test="$subtitle != ''">
+														<fo:block margin-top="3mm">
+															<xsl:value-of select="$subtitle"/>
+														</fo:block>
+													</xsl:if>
 												</xsl:if>
 												
 												<xsl:if test="$iala_is_report">
@@ -1264,7 +1273,9 @@
 					report ToCs keep the authored title case; the leaflet prints
 					its deeper levels in source case -->
 				<xsl:when test="$iala_is_information_paper and @level &gt; 1">none</xsl:when>
-				<xsl:when test="not($iala_is_report) and not($iala_is_manual)">uppercase</xsl:when>
+				<xsl:when test="$iala_is_model_course and @level &gt; 2">none</xsl:when>
+				<xsl:when test="$iala_is_report or $iala_is_manual">none</xsl:when>
+				<xsl:when test="@level &lt;= 2">uppercase</xsl:when>
 				<xsl:otherwise>none</xsl:otherwise>
 			</xsl:choose>
 		</xsl:attribute>
@@ -1284,6 +1295,7 @@
 			<xsl:choose>
 				<xsl:when test="@root = 'preface'">0mm</xsl:when>
 				<xsl:when test="@root = 'annex' and @level = 1">0mm</xsl:when>
+				<xsl:when test="@section = ''">0mm</xsl:when>
 				<xsl:when test="@level = 1">7mm</xsl:when>
 				<xsl:when test="@level = 2">12mm</xsl:when>
 				<xsl:when test="@level = 3">13mm</xsl:when>
@@ -1291,16 +1303,33 @@
 			</xsl:choose>
 		</xsl:attribute>
 		
+		<!-- <xsl:if test="@level = 2">-->
+			<xsl:attribute name="margin-top">2pt</xsl:attribute>
+		<!-- </xsl:if> -->
+		
 		<xsl:if test="@level = 1">
 			<xsl:attribute name="font-weight">bold</xsl:attribute>
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="font-size">9pt</xsl:attribute>
+				<xsl:if test="starts-with(mnx:title, 'Part ')">
+					<xsl:attribute name="font-size">16pt</xsl:attribute>
+					<xsl:attribute name="color"><xsl:value-of select="$color_toc_title"/></xsl:attribute>
+					<xsl:attribute name="margin-top">12pt</xsl:attribute>
+					<xsl:attribute name="margin-bottom">12pt</xsl:attribute>
+					<xsl:attribute name="keep-with-next">always</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
+		</xsl:if>
+		<xsl:if test="@level = 2">
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="font-size">9pt</xsl:attribute>
+				<xsl:attribute name="font-weight">bold</xsl:attribute>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="font-size">9pt</xsl:attribute>
 		</xsl:if>
 		
-		<!-- <xsl:if test="@level = 2">-->
-			<xsl:attribute name="margin-top">2pt</xsl:attribute>
-		<!-- </xsl:if> -->
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="margin-top">1.5pt</xsl:attribute>
 		</xsl:if>
@@ -1310,6 +1339,13 @@
 		
 		<xsl:if test="@level &gt;= 3">
 			<xsl:attribute name="margin-left">7mm</xsl:attribute>
+			
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="margin-left">0mm</xsl:attribute>
+				<xsl:if test="@level &gt;= 4">
+					<xsl:attribute name="margin-left">7mm</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$iala_is_information_paper">
 			<xsl:attribute name="space-after">12pt</xsl:attribute>
@@ -1480,6 +1516,14 @@
 			<xsl:attribute name="space-before">12pt</xsl:attribute>
 		</xsl:if>
 		
+		<xsl:if test="$iala_is_model_course">
+			<xsl:attribute name="color"><xsl:value-of select="$color_primary_model_course"/></xsl:attribute>
+			<xsl:attribute name="space-after">4pt</xsl:attribute>
+			<xsl:if test="$level &gt;= 3">
+				<xsl:attribute name="text-transform">none</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+		
 		<xsl:if test="$level = 1">
 			<xsl:attribute name="font-size">14pt</xsl:attribute>
 			
@@ -1525,6 +1569,18 @@
 				<xsl:attribute name="font-size">20pt</xsl:attribute>
 				<xsl:attribute name="font-weight">normal</xsl:attribute>
 			</xsl:if>
+			
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="color"><xsl:value-of select="$color_primary_recommendation"/></xsl:attribute>
+				<xsl:attribute name="font-size">16pt</xsl:attribute>
+				<xsl:if test="starts-with(normalize-space(), 'Part ')">
+					<xsl:attribute name="break-before">page</xsl:attribute>
+				</xsl:if>
+				<xsl:if test="ancestor::mn:foreword">
+					<xsl:attribute name="text-align">center</xsl:attribute>
+					<xsl:attribute name="space-after">18pt</xsl:attribute>
+				</xsl:if>
+			</xsl:if>
 		</xsl:if>
 		
 		<xsl:if test="$level = 2">
@@ -1546,6 +1602,14 @@
 			</xsl:if>
 			<xsl:if test="$iala_is_manual">
 				<xsl:attribute name="font-size">14pt</xsl:attribute>
+			</xsl:if>
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="font-size">14pt</xsl:attribute>
+				<xsl:if test="contains(normalize-space(), 'Module')">
+					<xsl:attribute name="font-size">16pt</xsl:attribute>
+					<xsl:attribute name="text-transform">uppercase</xsl:attribute>
+					<xsl:attribute name="color"><xsl:value-of select="$color_primary_recommendation"/></xsl:attribute>
+				</xsl:if>
 			</xsl:if>
 		</xsl:if>
 		<xsl:if test="$level = 3">
@@ -1727,9 +1791,15 @@
 			<xsl:if test="$iala_is_recommendation">
 				<xsl:attribute name="space-before">5mm</xsl:attribute>
 			</xsl:if>
+			<xsl:if test="$iala_is_model_course">
+				<xsl:attribute name="space-after">2mm</xsl:attribute>
+			</xsl:if>
 			<fo:leader leader-pattern="rule" leader-length="26mm" color="{$color_corporate_blue}" rule-thickness="1pt">
 				<xsl:if test="$iala_is_annex">
 					<xsl:attribute name="leader-length">5mm</xsl:attribute>
+				</xsl:if>
+				<xsl:if test="$iala_is_model_course">
+					<xsl:attribute name="leader-length">26mm</xsl:attribute>
 				</xsl:if>
 				<xsl:if test="$iala_is_recommendation and preceding-sibling::*[1][self::mn:fmt-title][@depth = '3']">
 					<xsl:attribute name="color">black</xsl:attribute>
@@ -2371,7 +2441,7 @@
 		<xsl:copy>
 			<xsl:copy-of select="@*"/>
 			<xsl:copy-of select="ancestor::mn:clause[@type = 'revision']/@type"/>
-			<xsl:if test="not(mn:colgroup) and count(mn:tbody/mn:tr/*) = 3">
+			<xsl:if test="not(mn:colgroup) and count(mn:tbody/mn:tr[1]/*) = 3">
 				<mn:colgroup>
 					<mn:col width="18%"/>
 					<mn:col width="58%"/>
@@ -2573,6 +2643,7 @@
 			</xsl:choose>
 		</xsl:variable>
 		<xsl:choose>
+			<xsl:when test="$iala_is_model_course"><xsl:value-of select="$lvl"/></xsl:when>
 			<xsl:when test="number($lvl) &gt; 3">3</xsl:when>
 			<xsl:otherwise><xsl:value-of select="$lvl"/></xsl:otherwise>
 		</xsl:choose>
@@ -2600,16 +2671,19 @@
 				the published guidelines number the Introduction as clause 1
 				<xsl:text>1</xsl:text>
 			</xsl:when> -->
-			<xsl:when test="$iala_is_model_course and self::mn:clause[starts-with(normalize-space(mn:title), 'Part')]">
+			<xsl:when test="$iala_is_model_course and self::mn:clause[starts-with(normalize-space(mn:title), 'Part') or starts-with(normalize-space(mn:title), 'Module ')]">
 				<!-- the published model courses print their part dividers unnumbered -->
 			</xsl:when>
-			<xsl:when test="$iala_is_model_course and self::mn:clause[ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]]">
+			<xsl:when test="$iala_is_model_course and self::*[self::mn:clause or self::mn:definitions][ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]]">
 				<!-- descendants of a part divider drop the part segment of
 						their number: "2.1" under PART 2 prints as "1" -->
 				<xsl:variable name="label">
 					<xsl:value-of select="normalize-space(mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)])"/>
 				</xsl:variable>
 				<xsl:value-of select="substring-after($label, '.')"/>
+				<xsl:if test="mn:fmt-title[@depth &gt;= 2]">
+					<xsl:text>.</xsl:text>
+				</xsl:if>
 			</xsl:when>
 			<!-- <xsl:when test="$iala_guide_family and self::mn:clause[mn:fmt-title/@depth = 1][//mn:preface/mn:introduction]">
 				the preface Introduction carries clause 1: shift the body
@@ -2745,7 +2819,32 @@
 				<xsl:apply-templates mode="update_xml_step1"/>
 			</xsl:copy>
 		</xsl:if>
+		<xsl:if test="@depth = '2' or @depth = '3'">
+			<mn:title-rule/>
+		</xsl:if>
 	</xsl:template>
+
+	<!-- omit number before Module ... -->
+	<xsl:template match="mn:fmt-title[@depth = 2 and mn:span[@class = 'fmt-caption-label'] and starts-with(normalize-space(mn:semx[@element = 'title']), 'Module ')][$iala_is_model_course]" mode="update_xml_step1" priority="4">
+		<xsl:copy>
+			<xsl:copy-of select="@*"/>
+			<xsl:apply-templates select="mn:span[@class = 'fmt-caption-delim'][1]/following-sibling::node()" mode="update_xml_step1"/>
+		</xsl:copy>
+	</xsl:template>
+
+	<xsl:template match="mn:fmt-title[@depth and starts-with(normalize-space(), 'Module ')]/text()[$iala_is_model_course]" priority="4">
+		<xsl:choose>
+			<xsl:when test="contains(normalize-space(), ':')">
+				<fo:inline text-decoration="underline"><xsl:value-of select="substring-before(., ':')"/></fo:inline>
+				<fo:inline padding-right="7.2mm">&#xa0;</fo:inline>
+				<fo:inline text-decoration="underline"><xsl:value-of select="substring-after(., ':')"/></fo:inline>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:value-of select="."/>
+			</xsl:otherwise>
+		</xsl:choose>
+	</xsl:template>
+
 
 	<!-- descendants of a part divider: drop the first number segment;
 			the number is rewritten from the label text (the autonum semx
@@ -2753,12 +2852,19 @@
 			predicates with nested steps do not resolve in this pipeline) -->
 	<xsl:template match="mn:span[@class = 'fmt-caption-label'][$iala_is_model_course]" mode="update_xml_step1" priority="5">
 		<xsl:variable name="under_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = 1"/>
-		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause)"/>
+		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause) + count(ancestor::mn:definitions)"/>
 		<xsl:choose>
+			<xsl:when test="ancestor::mn:fmt-title[@depth = 2] and $under_part and not($own_clause_is_part) and contains(normalize-space(.), '.') and starts-with(normalize-space(following-sibling::mn:semx[@element = 'title']), 'Module ')">
+				<!-- skip number before Module ... -->
+			</xsl:when>
 			<xsl:when test="$under_part and not($own_clause_is_part) and contains(normalize-space(.), '.')">
 				<xsl:copy>
 					<xsl:copy-of select="@*"/>
 					<xsl:value-of select="substring-after(normalize-space(.), '.')"/>
+					<xsl:if test="ancestor::mn:fmt-title[1]/@depth[. &gt;= 2]">
+						 <!-- Add trailing dot for clause numbers -->
+						<xsl:text>.</xsl:text>
+					</xsl:if>
 				</xsl:copy>
 			</xsl:when>
 			<xsl:otherwise>
@@ -2773,7 +2879,7 @@
 	<!-- same for the cross-reference labels of part descendants -->
 	<xsl:template match="mn:fmt-xref-label[$iala_is_model_course]" mode="update_xml_step1" priority="4">
 		<xsl:variable name="under_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = 1"/>
-		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause)"/>
+		<xsl:variable name="own_clause_is_part" select="count(ancestor::mn:clause[starts-with(normalize-space(mn:title), 'Part')]) = count(ancestor::mn:clause) + count(ancestor::mn:definitions)"/>
 		<xsl:choose>
 			<xsl:when test="$under_part and not($own_clause_is_part) and contains(normalize-space(.), '.')">
 				<xsl:copy>
@@ -3288,6 +3394,9 @@
 	<xsl:template name="refine_table-header-row-style"><?extend?>
 		<xsl:attribute name="background-color">transparent</xsl:attribute>
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
+		<xsl:if test="$iala_is_model_course">
+			<xsl:attribute name="color"><xsl:value-of select="$color_primary_model_course"/></xsl:attribute>
+		</xsl:if>
 	</xsl:template>
 	
 	<xsl:template name="refine_table-header-cell-style"><?extend?>
@@ -3433,6 +3542,15 @@
 			<xsl:attribute name="border">none</xsl:attribute>
 		</xsl:if>
 	</xsl:template>
+	
+	<xsl:template name="refine_table-cell-style"><?extend?>
+		<xsl:if test="$iala_is_model_course">
+			<xsl:if test="ancestor::mn:table[1]/@plain = 'true'">
+				<xsl:attribute name="font-size">11pt</xsl:attribute>
+				<xsl:attribute name="padding-left">0mm</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+	</xsl:template>
 
 	<!-- Column widths: the base derives proportional widths from the
 			longest word in each column, which starves the leading text
@@ -3508,6 +3626,11 @@
 			     bullet keeps its size but stops inflating the line pitch -->
 			<xsl:if test="$iala_is_letter">
 				<xsl:attribute name="line-height">100%</xsl:attribute>
+			</xsl:if>
+		</xsl:if>
+		<xsl:if test="parent::mn:ol">
+			<xsl:if test="$iala_is_model_course and not(ancestor::mn:clause[@type = 'revision']) and not(ancestor::mn:table)">
+				<xsl:attribute name="line-height">1.5</xsl:attribute>
 			</xsl:if>
 		</xsl:if>
 	</xsl:template>
@@ -3794,10 +3917,7 @@
 					     centred address lines, no rule above -->
 					<fo:block-container font-family="Century Gothic" font-size="10pt" margin-top="6mm" line-height="1.25" text-align="right" color="{$color_primary_resolution}" margin-right="-10mm">
 						<fo:block-container margin-right="0mm">
-							<fo:block>IALA-AISM</fo:block>
-							<fo:block>10, rue des Gaudines &#8211; 78100 Saint-Germain-en-Laye &#8211; France</fo:block>
-							<fo:block>Tel.: +33 1 34 51 70 01 &#8211; Fax: +33 1 34 51 82 05</fo:block>
-							<fo:block>e-mail: contact@iala-aism.org &#8211; web: www.iala-aism.org</fo:block>
+							<xsl:call-template name="insertFooterText_var4"/>
 						</fo:block-container>
 					</fo:block-container>
 				</fo:static-content>
@@ -3992,10 +4112,11 @@
 
 	<xsl:template name="insertFooterText_var1">
 		<xsl:param name="font-size">9</xsl:param>
+		<xsl:param name="link_text-decoration">none</xsl:param>
 		<fo:block font-family="Times New Roman" text-align="left" font-size="{$font-size}pt" role="SKIP">
 			<fo:block>10, rue des Gaudines – 78100 Saint Germain en Laye, France</fo:block>
-			<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
-			<fo:block color="{$color_1_footer}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
+			<fo:block>Tél. +33 (0)1 34 51 70 01 – <fo:inline color="{$color_1_footer}" text-decoration="{$link_text-decoration}"><fo:basic-link external-destination="mailto:contact@iala.int" fox:alt-text="contact@iala.int">contact@iala.int</fo:basic-link></fo:inline></fo:block>
+			<fo:block color="{$color_1_footer}" text-decoration="{$link_text-decoration}"><fo:basic-link external-destination="http://www.iala.int" fox:alt-text="www.iala.int">www.iala.int</fo:basic-link></fo:block>
 			<fo:block font-size="{$font-size + 0.5}pt" color="{$color_2_footer}" margin-top="2mm">
 				<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
 			</fo:block>
@@ -4025,7 +4146,24 @@
 			<fo:block>Association Internationale de Signalisation Maritime</fo:block>
 		</fo:block>
 	</xsl:template>
-
+	
+	<xsl:template name="insertFooterText_var4">
+		<fo:block>IALA-AISM</fo:block>
+		<fo:block>10, rue des Gaudines &#8211; 78100 Saint-Germain-en-Laye &#8211; France</fo:block>
+		<fo:block>Tel.: +33 1 34 51 70 01 &#8211; Fax: +33 1 34 51 82 05</fo:block>
+		<fo:block>e-mail: contact@iala-aism.org &#8211; web: www.iala-aism.org</fo:block>
+	</xsl:template>
+	
+	<xsl:template name="insertFooterText_var5">
+		<fo:block font-size="0pt" margin-bottom="22mm">
+			<fo:external-graphic src="{translate(normalize-space($IALA-AISM-Logo),' ', '')}" content-width="25mm" fox:placement="Block" fox:alt-text="IALA AISM Logo"/>
+		</fo:block>
+		<fo:block>20ter, rue Schnapper, 78100</fo:block>
+		<fo:block>Saint Germain en Laye, France</fo:block>
+		<fo:block>Telephone +33 1 34 51 70 01 Telefax +33 1 34 51 82 05</fo:block>
+		<fo:block>E-mail - <fo:basic-link color="blue" text-decoration="underline" external-destination="mailto:iala-aism@wanadoo.fr" fox:alt-text="iala-aism@wanadoo.fr">iala-aism@wanadoo.fr</fo:basic-link>&#160;&#160;&#160;&#160;&#160;Internet -&#160;&#160;<fo:basic-link color="blue" text-decoration="underline" external-destination="http://iala-aism.org" fox:alt-text="http://iala-aism.org">http://iala-aism.org</fo:basic-link></fo:block>
+	</xsl:template>
+	
 	<!-- Reports and manuals carry the printed caption numbers inside the
 			titles themselves ("Table 3 – Gap Analysis...", "Table 6 – System
 			Description Table"); the generated autonum label and its dash
@@ -4100,6 +4238,7 @@
 	</xsl:template>
 
 	<xsl:template name="refine_link-style"><?extend?>
+		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
 		<xsl:if test="$iala_is_letter">
 			<xsl:attribute name="color">black</xsl:attribute>
 			<xsl:attribute name="font-weight">bold</xsl:attribute>
