@@ -41,9 +41,17 @@ module Metanorma
       # the base flavor has no registered processor (metanorma-taste
       # consumed without the compile stack), and idempotent.
       #
+      # Prepending mutates a class the main Ractor created, which Ruby 4.1
+      # forbids from a non-main Ractor (Ractor::IsolationError). The register
+      # installs the engines in the main Ractor when it publishes its Ractor
+      # state (TasteRegister#prepare_ractor_share!) before any worker starts;
+      # a worker sees the already-prepended class and does nothing here.
+      #
       # @param config [TasteConfig] the taste's configuration
       # @return [void]
       def self.install(config)
+        return unless Ractor.current == Ractor.main
+
         klass = processor_class(config.base_flavor) or return
         return if klass < Output
 
