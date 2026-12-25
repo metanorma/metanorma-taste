@@ -8,6 +8,10 @@ gemspec
 
 gem "kaleidl", "~> 0.1"
 gem "metanorma", github: "metanorma/metanorma", branch: "main"
+# Font lookup must use the fontisan mapping-snapshot fix (fontist/fontist#649);
+# older fontisan releases abort taste compiles on CI.
+gem "fontisan", ">= 0.4.62"
+gem "fontist", ">= 3.0.58"
 
 group :development do
   gem "canon", "~> 0.3"
