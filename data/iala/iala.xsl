@@ -869,7 +869,7 @@
 			the fallback renders the house boilerplate with only the APPROVES
 			line document specific (docnumber + title from bibdata). The page
 			carries no header or footer in the published PDF. -->
-		<xsl:if test="$iala_is_standard and $iala_era_old">
+		<xsl:if test="$iala_is_standard"> <!--  and $iala_era_old -->
 			<fo:page-sequence master-reference="page" format="1" force-page-count="no-force">
 				<fo:flow flow-name="xsl-region-body">
 					<fo:block-container margin-left="7mm" margin-right="9.5mm">
