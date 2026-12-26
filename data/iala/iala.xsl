@@ -1118,81 +1118,10 @@
 	<xsl:template match="mn:clause[@type = 'revision']" mode="contents"/>
 	<xsl:template match="mn:clause[@type = 'revision']" priority="3">
 		<fo:block role="Sect" break-after="page">
-			<xsl:choose>
-				<xsl:when test="$iala_is_recommendation">
-					<!-- Published recommendations print the revision page with
-						the house table: the first encoded row sits under the
-						header, the remaining rows pad to the house height. -->
-					<xsl:apply-templates select="mn:fmt-title"/>
-					<fo:block font-size="11pt" line-height="1.4" margin-bottom="5mm">
-						<xsl:apply-templates select="mn:p[1]" mode="iala_revision_intro"/>
-					</fo:block>
-					<xsl:call-template name="iala_recommendation_revision_table"/>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:apply-templates/>
-				</xsl:otherwise>
-			</xsl:choose>
+			<xsl:apply-templates/>
 		</fo:block>
 	</xsl:template>
-	<xsl:template match="mn:clause[@type = 'revision']/mn:p" mode="iala_revision_intro">
-		<xsl:value-of select="."/>
-	</xsl:template>
 
-	<!-- The house revision table (18% / 58% / 24% columns, ruled cells,
-			blue bold header): the source clause supplies the header labels
-			and the first data row, exactly as printed; empty rows pad the
-			table to the house height. -->
-	<xsl:template name="iala_recommendation_revision_table">
-		<fo:table table-layout="fixed" width="100%">
-			<fo:table-column column-width="18%"/>
-			<fo:table-column column-width="58%"/>
-			<fo:table-column column-width="24%"/>
-			<fo:table-header>
-				<fo:table-row>
-					<xsl:for-each select="mn:table/mn:thead/mn:tr[1]/*">
-						<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-							<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}"><xsl:value-of select="normalize-space(.)"/></fo:block>
-						</fo:table-cell>
-					</xsl:for-each>
-				</fo:table-row>
-			</fo:table-header>
-			<fo:table-body>
-				<fo:table-row min-height="12mm">
-					<xsl:for-each select="mn:table/mn:tbody/mn:tr[1]/*">
-						<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" display-align="center">
-							<fo:block font-size="10pt"><xsl:value-of select="normalize-space(.)"/></fo:block>
-						</fo:table-cell>
-					</xsl:for-each>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-			</fo:table-body>
-		</fo:table>
-	</xsl:template>
 	<xsl:template match="mn:clause[@type = 'revision']/mn:fmt-title" priority="3">
 		<fo:block xsl:use-attribute-sets="toc-title-style"  margin-top="13mm" margin-bottom="5mm">
 			<xsl:call-template name="refine_toc-title-style"/>
