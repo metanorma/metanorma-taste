@@ -180,12 +180,6 @@
 		<xsl:call-template name="number-to-ordinal">
 			<xsl:with-param name="number" select="$iala_ga_ordinal"/>
 		</xsl:call-template>
-		<!-- <xsl:choose>
-			<xsl:when test="$iala_ga_ordinal = 1">st</xsl:when>
-			<xsl:when test="$iala_ga_ordinal = 2">nd</xsl:when>
-			<xsl:when test="$iala_ga_ordinal = 3">rd</xsl:when>
-			<xsl:otherwise>th</xsl:otherwise>
-		</xsl:choose> -->
 	</xsl:variable>
 	<xsl:variable name="iala_adopted_date" select="normalize-space(/mn:metanorma/mn:bibdata/mn:date[@type = 'adopted']/mn:on)"/>
 	<xsl:variable name="iala_docdate_">
@@ -485,13 +479,6 @@
 				no docidentifier, no URN and no banner block. -->
 		<xsl:if test="$iala_is_information_paper">
 		<fo:page-sequence master-reference="cover-page" force-page-count="no-force" initial-page-number="1">
-			<!--<fo:static-content flow-name="cover-page-header" id="__internal_layout__coverpage_image_{$num}_{generate-id()}" role="SKIP">
-				<fo:block text-align="center" margin-left="0.5mm" margin-top="3mm" font-size="0pt">
-					<fo:instream-foreign-object content-width="47mm" fox:alt-text="Image Logo IALA" fox:placement="Block">
-						<xsl:copy-of select="$IALA-Logo-full"/>
-					</fo:instream-foreign-object>
-				</fo:block>
-			</fo:static-content> -->
 			<fo:static-content flow-name="cover-page-footer" role="SKIP">
 				<fo:block-container font-size="11pt" text-align="center" role="SKIP" margin-top="3mm" margin-left="1.5mm">
 					<xsl:call-template name="insertFooterText_var5"/>
@@ -882,7 +869,7 @@
 			the fallback renders the house boilerplate with only the APPROVES
 			line document specific (docnumber + title from bibdata). The page
 			carries no header or footer in the published PDF. -->
-		<xsl:if test="$iala_is_standard and $iala_era_old">
+		<xsl:if test="$iala_is_standard"> <!--  and $iala_era_old -->
 			<fo:page-sequence master-reference="page" format="1" force-page-count="no-force">
 				<fo:flow flow-name="xsl-region-body">
 					<fo:block-container margin-left="7mm" margin-right="9.5mm">
@@ -925,74 +912,15 @@
 			<fo:page-sequence master-reference="page" format="1" force-page-count="no-force">
 				<xsl:call-template name="insertHeaderFooter"/>
 				<fo:flow flow-name="xsl-region-body">
-					<fo:block xsl:use-attribute-sets="toc-title-style" margin-top="13mm" margin-bottom="4.5mm">
-						<xsl:call-template name="refine_toc-title-style"/>
-						<xsl:call-template name="insertTitleWithLine">
-							<xsl:with-param name="text">DOCUMENT REVISION</xsl:with-param>
+					<xsl:variable name="synth_revision_table_">
+						<xsl:call-template name="make_document_revision_clause">
+							<xsl:with-param name="populate_row">false</xsl:with-param>
 						</xsl:call-template>
-					</fo:block>
-					<fo:block font-size="10pt" margin-bottom="5mm">
-						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document.</xsl:text>
-						<xsl:if test="not($iala_era_old)">
-							<xsl:text> The latest edition of the Recommendation is the only version in force unless the Recommendation is explicitly revoked by the Council.</xsl:text>
-						</xsl:if>
-					</fo:block>
-					<fo:table table-layout="fixed" width="100%">
-						<fo:table-column column-width="18%"/>
-						<fo:table-column column-width="58%"/>
-						<fo:table-column column-width="24%"/>
-						<fo:table-header>
-							<fo:table-row>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-									<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}">Date</fo:block>
-								</fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-									<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}">
-										<xsl:choose>
-											<xsl:when test="$iala_era_old">Details</xsl:when>
-											<xsl:otherwise>Revision details</xsl:otherwise>
-										</xsl:choose>
-									</fo:block>
-								</fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-									<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}">Approval</fo:block>
-								</fo:table-cell>
-							</fo:table-row>
-						</fo:table-header>
-						<fo:table-body>
-							<!-- six empty rows at the house revision-table height -->
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-						</fo:table-body>
-					</fo:table>
+					</xsl:variable>
+					<xsl:variable name="synth_revision_table">
+						<xsl:apply-templates select="xalan:nodeset($synth_revision_table_)/mn:clause" mode="update_xml_step1"/>
+					</xsl:variable>
+					<xsl:apply-templates select="xalan:nodeset($synth_revision_table)/mn:clause"/>
 				</fo:flow>
 			</fo:page-sequence>
 		</xsl:if>
@@ -1084,8 +1012,6 @@
 		</xsl:if>
 		<xsl:apply-templates select="mn:clause" mode="iala_annex_contents"/>
 	</xsl:template>
-	<!-- deeper annex nesting prints no contents entries -->
-	<!-- <xsl:template match="mn:annex/mn:clause/mn:clause/mn:clause" mode="iala_annex_contents"/> -->
 	
 	
 	<!-- render 'Annex' in black, normal for General Assembly -->
@@ -1118,81 +1044,10 @@
 	<xsl:template match="mn:clause[@type = 'revision']" mode="contents"/>
 	<xsl:template match="mn:clause[@type = 'revision']" priority="3">
 		<fo:block role="Sect" break-after="page">
-			<xsl:choose>
-				<xsl:when test="$iala_is_recommendation">
-					<!-- Published recommendations print the revision page with
-						the house table: the first encoded row sits under the
-						header, the remaining rows pad to the house height. -->
-					<xsl:apply-templates select="mn:fmt-title"/>
-					<fo:block font-size="11pt" line-height="1.4" margin-bottom="5mm">
-						<xsl:apply-templates select="mn:p[1]" mode="iala_revision_intro"/>
-					</fo:block>
-					<xsl:call-template name="iala_recommendation_revision_table"/>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:apply-templates/>
-				</xsl:otherwise>
-			</xsl:choose>
+			<xsl:apply-templates/>
 		</fo:block>
 	</xsl:template>
-	<xsl:template match="mn:clause[@type = 'revision']/mn:p" mode="iala_revision_intro">
-		<xsl:value-of select="."/>
-	</xsl:template>
 
-	<!-- The house revision table (18% / 58% / 24% columns, ruled cells,
-			blue bold header): the source clause supplies the header labels
-			and the first data row, exactly as printed; empty rows pad the
-			table to the house height. -->
-	<xsl:template name="iala_recommendation_revision_table">
-		<fo:table table-layout="fixed" width="100%">
-			<fo:table-column column-width="18%"/>
-			<fo:table-column column-width="58%"/>
-			<fo:table-column column-width="24%"/>
-			<fo:table-header>
-				<fo:table-row>
-					<xsl:for-each select="mn:table/mn:thead/mn:tr[1]/*">
-						<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-							<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}"><xsl:value-of select="normalize-space(.)"/></fo:block>
-						</fo:table-cell>
-					</xsl:for-each>
-				</fo:table-row>
-			</fo:table-header>
-			<fo:table-body>
-				<fo:table-row min-height="12mm">
-					<xsl:for-each select="mn:table/mn:tbody/mn:tr[1]/*">
-						<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" display-align="center">
-							<fo:block font-size="10pt"><xsl:value-of select="normalize-space(.)"/></fo:block>
-						</fo:table-cell>
-					</xsl:for-each>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-				<fo:table-row min-height="12mm">
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-					<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-				</fo:table-row>
-			</fo:table-body>
-		</fo:table>
-	</xsl:template>
 	<xsl:template match="mn:clause[@type = 'revision']/mn:fmt-title" priority="3">
 		<fo:block xsl:use-attribute-sets="toc-title-style"  margin-top="13mm" margin-bottom="5mm">
 			<xsl:call-template name="refine_toc-title-style"/>
@@ -1234,9 +1089,7 @@
 			and suppressed from every other flow, the contents included. -->
 	<xsl:template match="mn:clause[@type = 'recitals']" mode="contents"/>
 	<xsl:template match="mn:clause[@type = 'recitals']" priority="3"/>
-	<!-- <xsl:template match="mn:clause[@type = 'recitals']/mn:fmt-title" mode="iala_recitals_title">
-		<xsl:value-of select="."/>
-	</xsl:template> -->
+	
 
 	<xsl:attribute-set name="toc-title-style"><?extend?>
 		<xsl:attribute name="font-size">28pt</xsl:attribute>
@@ -1248,8 +1101,6 @@
 	<xsl:attribute-set name="toc-style"><?extend?>
 		<xsl:attribute name="color"><xsl:value-of select="$color_corporate_blue"/></xsl:attribute>
 		<xsl:attribute name="margin-top">6mm</xsl:attribute>
-		<!-- 
-		<xsl:attribute name="border-right">1pt solid black</xsl:attribute> -->
 	</xsl:attribute-set>
 
 	<xsl:template name="refine_toc-style"><?extend?>
@@ -1290,7 +1141,7 @@
 		<xsl:if test="$iala_is_model_course">
 			<xsl:attribute name="margin-top">12pt</xsl:attribute>
 		</xsl:if>
-		<!-- <xsl:attribute name="margin-right">8mm</xsl:attribute> -->
+		
 		<xsl:attribute name="provisional-distance-between-starts">
 			<xsl:choose>
 				<xsl:when test="@root = 'preface'">0mm</xsl:when>
@@ -1384,7 +1235,6 @@
 		<xsl:attribute name="margin-left">0mm</xsl:attribute>
 		<xsl:attribute name="text-indent">0mm</xsl:attribute>
 		<xsl:attribute name="line-height">1.4</xsl:attribute>
-		<!-- <xsl:attribute name="margin-right">8mm</xsl:attribute> -->
 		<xsl:attribute name="font-style">italic</xsl:attribute>
 	</xsl:template>
 	
@@ -1892,13 +1742,6 @@
 		</fo:block>
 	</xsl:template>
 
-	<!-- Council recital paragraphs and list items run at 12pt with the
-			published line pitch (the base p style is tighter) -->
-	<!-- <xsl:template match="mn:p[ancestor::mn:clause[mn:fmt-title[normalize-space(.) = 'The Council']][$iala_is_recommendation]]" priority="4">
-		<fo:block line-height="1.275" text-align="justify" margin-bottom="5.5pt" role="P">
-			<xsl:apply-templates/>
-		</fo:block>
-	</xsl:template> -->
 
 	<!-- move References and Further Reading before Annexes -->
 	<xsl:template name="processMainSectionsDefault_Contents">
@@ -1931,26 +1774,7 @@
 		</xsl:for-each>
 	</xsl:template><!-- END: processMainSectionsDefault_Contents -->
 
-	<!-- ============================================================ -->
-	<!-- Published standards carry no table captions (and therefore no -->
-	<!-- List of Tables in the contents); recommendations keep them.   -->
-	<!-- ============================================================ -->
-	<!-- List of Tables/Figures in the contents: suppressed for standards -->
-	<xsl:template name="processTablesFigures_Contents">
-		<xsl:param name="always"/>
-		<xsl:if test="not($iala_is_standard)">
-			<xsl:if test="(//mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:toc[@type='table']/mn:title) or normalize-space($always) = 'true'">
-				<xsl:call-template name="processTables_Contents"/>
-			</xsl:if>
-			<xsl:if test="(//mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:toc[@type='figure']/mn:title) or normalize-space($always) = 'true'">
-				<xsl:call-template name="processFigures_Contents"/>
-			</xsl:if>
-			<xsl:if test="(//mn:metanorma/mn:metanorma-extension/mn:presentation-metadata/mn:toc[@type='example']/mn:title)">
-				<xsl:call-template name="processExamples_Contents"/>
-			</xsl:if>
-		</xsl:if>
-	</xsl:template>
-
+	
 	<xsl:attribute-set name="figure-name-style"><?extend?>
 		<xsl:attribute name="font-weight">normal</xsl:attribute>
 		<xsl:attribute name="font-style">italic</xsl:attribute>
@@ -2069,16 +1893,25 @@
 	<!-- Synthesised DOCUMENT REVISION clause: Date / Revision details / Approval
 			with the current edition as the only populated row. -->
 	<xsl:template name="make_document_revision_clause">
+		<xsl:param name="populate_row">true</xsl:param>
 		<mn:clause type="revision" id="__iala_synth_document_revision" displayorder="-1">
 			<mn:title>Document revision</mn:title>
 			<mn:fmt-title>Document revision</mn:fmt-title>
 			<mn:p>
 				<xsl:choose>
-					<xsl:when test="$iala_is_model_course">
+					<xsl:when test="$iala_is_model_course and $iala_era_old">
 						<xsl:text>Revisions to this IALA document are to be noted in the table prior to the issue of a revised document.</xsl:text>
 					</xsl:when>
 					<xsl:otherwise>
-						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document. The latest edition of the Guideline is the only version in force unless the Guideline is explicitly revoked by the Council.</xsl:text>
+						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document.</xsl:text>
+						<xsl:if test="not($iala_era_old)">
+							<!-- Example:  The latest edition of the Recommendation is the only version in force unless the Recommendation is explicitly revoked by the Council. -->
+							<xsl:text> The latest edition of the </xsl:text>
+							<xsl:value-of select="$iala_doctype_full"/>
+							<xsl:text> is the only version in force unless the </xsl:text>
+							<xsl:value-of select="$iala_doctype_full"/>
+							<xsl:text> is explicitly revoked by the Council.</xsl:text>
+						</xsl:if>
 					</xsl:otherwise>
 				</xsl:choose>
 			</mn:p>
@@ -2092,16 +1925,25 @@
 				</mn:thead>
 				<mn:tbody>
 					<mn:tr>
-						<mn:td>
-							<xsl:call-template name="convertDate">
-								<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
-							</xsl:call-template>
-						</mn:td>
-						<mn:td>
-							<xsl:text>Edition </xsl:text>
-							<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:edition[normalize-space(@language) != '' or not(@language)][1]"/>
-						</mn:td>
-						<mn:td>Council</mn:td>
+						<xsl:choose>
+							<xsl:when test="$populate_row = 'true'">
+								<mn:td>
+									<xsl:call-template name="convertDate">
+										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
+									</xsl:call-template>
+								</mn:td>
+								<mn:td>
+									<xsl:text>Edition </xsl:text>
+									<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:edition[normalize-space(@language) != '' or not(@language)][1]"/>
+								</mn:td>
+								<mn:td>Council</mn:td>
+							</xsl:when>
+							<xsl:otherwise>
+								<mn:td>&#xa0;</mn:td>
+								<mn:td>&#xa0;</mn:td>
+								<mn:td>&#xa0;</mn:td>
+							</xsl:otherwise>
+						</xsl:choose>
 					</mn:tr>
 				</mn:tbody>
 			</mn:table>
@@ -2504,59 +2346,7 @@
 		</xsl:copy>
 	</xsl:template>
 
-	<!-- ============================================================ -->
-	<!-- Published numbering model                                    -->
-	<!-- ============================================================ -->
-	<!-- The published IALA documents number the Introduction as clause 1
-			and print the bibliography collected at the end as "References"
-			(and "Further reading"), numbered after the last body clause.
-			The reports, manuals and rescirc doctypes were tuned without
-			this model; it applies to the standards family only. -->
-
-	<!-- Introduction: receives number 1 -->
-	<!-- <xsl:template match="mn:introduction/mn:fmt-title[not(mn:span[@class = 'fmt-caption-label'])][$iala_guide_family]" mode="update_xml_step1" priority="3">
-		<xsl:copy>
-			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
-			<mn:span class="fmt-caption-label"><mn:semx element="autonum">1</mn:semx></mn:span>
-			<mn:span class="fmt-caption-delim"><mn:tab/></mn:span>
-			<xsl:apply-templates select="node()" mode="update_xml_step1"/>
-		</xsl:copy>
-	</xsl:template> -->
-
-	<!-- Normative references: move to the end of the document, retitle
-			"References", number after the last body clause -->
-	<!-- <xsl:template match="mn:sections/mn:references[@normative = 'true'][$iala_guide_family]" mode="update_xml_step1" priority="3">
-		<xsl:variable name="num" select="count(../*[not(self::mn:references)]) + 2"/>
-		wrap as a clause so the heading renders through the normal
-				clause path exactly once
-		<mn:clause id="{@id}">
-			<xsl:attribute name="displayorder">998</xsl:attribute>
-			<mn:title>References</mn:title>
-			<mn:fmt-title depth="1">
-				<mn:span class="fmt-caption-label"><mn:semx element="autonum"><xsl:value-of select="$num"/></mn:semx></mn:span>
-				<mn:span class="fmt-caption-delim"><mn:tab/></mn:span>
-				<mn:semx element="title">References</mn:semx>
-			</mn:fmt-title>
-			<mn:fmt-xref-label><mn:span class="fmt-element-name">Clause</mn:span><xsl:text> </xsl:text><mn:semx element="autonum"><xsl:value-of select="$num"/></mn:semx></mn:fmt-xref-label>
-			<xsl:apply-templates select="node()[not(self::mn:title or self::mn:fmt-title or self::mn:fmt-xref-label)]" mode="update_xml_step1"/>
-		</mn:clause>
-	</xsl:template> -->
-
-	<!-- Further reading: follows References, numbered after it -->
-	<!-- <xsl:template match="mn:sections/mn:references[not(@normative = 'true')][$iala_guide_family]" mode="update_xml_step1" priority="3">
-		<xsl:variable name="num" select="count(../*[not(self::mn:references)]) + 3"/>
-		<mn:clause id="{@id}">
-			<xsl:attribute name="displayorder">999</xsl:attribute>
-			<mn:title>Further reading</mn:title>
-			<mn:fmt-title depth="1">
-				<mn:span class="fmt-caption-label"><mn:semx element="autonum"><xsl:value-of select="$num"/></mn:semx></mn:span>
-				<mn:span class="fmt-caption-delim"><mn:tab/></mn:span>
-				<mn:semx element="title">Further reading</mn:semx>
-			</mn:fmt-title>
-			<mn:fmt-xref-label><mn:span class="fmt-element-name">Clause</mn:span><xsl:text> </xsl:text><mn:semx element="autonum"><xsl:value-of select="$num"/></mn:semx></mn:fmt-xref-label>
-			<xsl:apply-templates select="node()[not(self::mn:title or self::mn:fmt-title or self::mn:fmt-xref-label)]" mode="update_xml_step1"/>
-		</mn:clause>
-	</xsl:template> -->
+	
 
 	<!-- replace bibitem number in Further Reading section to dash -->
 	<xsl:template match="mn:references[contains(normalize-space(mn:fmt-title), 'Further reading')]/mn:bibitem/mn:biblio-tag/text()" mode="update_xml_step1" priority="3">
@@ -2590,45 +2380,51 @@
 	</xsl:template>
 
 	<xsl:template name="processTables_Contents">
-		<mnx:tables>
-			<xsl:for-each select="//mn:table[not(ancestor::mn:metanorma-extension)][@id and mn:fmt-name and normalize-space(@id) != ''][not($iala_guide_family) or mn:fmt-name/mn:semx[@element = 'name' or @element = 'title']]">
-				<xsl:variable name="root">
-					<xsl:if test="ancestor-or-self::mn:preface">preface</xsl:if>
-					<xsl:if test="ancestor-or-self::mn:annex">annex</xsl:if>
-				</xsl:variable>
-				<xsl:variable name="fmt_name">
-					<xsl:apply-templates select="mn:fmt-name" mode="update_xml_step1"/>
-				</xsl:variable>
-				<xsl:variable name="alt_text_">
-					<xsl:apply-templates select="xalan:nodeset($fmt_name)/node()" mode="bookmarks"/>
-				</xsl:variable>
-				<xsl:variable name="alt_text" select="normalize-space(translate(normalize-space($alt_text_), concat($nbsp,$zero_width_space,$hair_space), ' '))"/>
-				<mnx:table id="{@id}" alt-text="{$alt_text}" root="{$root}">
-					<xsl:copy-of select="$fmt_name"/>
-				</mnx:table>
-			</xsl:for-each>
-		</mnx:tables>
+		<!-- List of Tables in the contents: suppressed for standards -->
+		<xsl:if test="not($iala_is_standard)">
+			<mnx:tables>
+				<xsl:for-each select="//mn:table[not(ancestor::mn:metanorma-extension)][@id and mn:fmt-name and normalize-space(@id) != ''][not($iala_guide_family) or mn:fmt-name/mn:semx[@element = 'name' or @element = 'title']]">
+					<xsl:variable name="root">
+						<xsl:if test="ancestor-or-self::mn:preface">preface</xsl:if>
+						<xsl:if test="ancestor-or-self::mn:annex">annex</xsl:if>
+					</xsl:variable>
+					<xsl:variable name="fmt_name">
+						<xsl:apply-templates select="mn:fmt-name" mode="update_xml_step1"/>
+					</xsl:variable>
+					<xsl:variable name="alt_text_">
+						<xsl:apply-templates select="xalan:nodeset($fmt_name)/node()" mode="bookmarks"/>
+					</xsl:variable>
+					<xsl:variable name="alt_text" select="normalize-space(translate(normalize-space($alt_text_), concat($nbsp,$zero_width_space,$hair_space), ' '))"/>
+					<mnx:table id="{@id}" alt-text="{$alt_text}" root="{$root}">
+						<xsl:copy-of select="$fmt_name"/>
+					</mnx:table>
+				</xsl:for-each>
+			</mnx:tables>
+		</xsl:if>
 	</xsl:template>
 
 	<xsl:template name="processFigures_Contents">
-		<mnx:figures>
-			<xsl:for-each select="(//mn:figure[@id and mn:fmt-name and not(@unnumbered = 'true') and normalize-space(@id) != ''] | //*[@id and starts-with(mn:name, 'Figure ') and normalize-space(@id) != ''])[not($iala_guide_family) or mn:fmt-name/mn:semx[@element = 'name' or @element = 'title']]">
-				<xsl:variable name="root">
-					<xsl:if test="ancestor-or-self::mn:preface">preface</xsl:if>
-					<xsl:if test="ancestor-or-self::mn:annex">annex</xsl:if>
-				</xsl:variable>
-				<xsl:variable name="fmt_name">
-					<xsl:apply-templates select="mn:fmt-name" mode="update_xml_step1"/>
-				</xsl:variable>
-				<xsl:variable name="alt_text_">
-					<xsl:apply-templates select="xalan:nodeset($fmt_name)/node()" mode="bookmarks"/>
-				</xsl:variable>
-				<xsl:variable name="alt_text" select="normalize-space(translate(normalize-space($alt_text_), concat($nbsp,$zero_width_space,$hair_space), ' '))"/>
-				<mnx:figure id="{@id}" alt-text="{$alt_text}" root="{$root}">
-					<xsl:copy-of select="$fmt_name"/>
-				</mnx:figure>
-			</xsl:for-each>
-		</mnx:figures>
+		<!-- List of Figures in the contents: suppressed for standards -->
+		<xsl:if test="not($iala_is_standard)">
+			<mnx:figures>
+				<xsl:for-each select="(//mn:figure[@id and mn:fmt-name and not(@unnumbered = 'true') and normalize-space(@id) != ''] | //*[@id and starts-with(mn:name, 'Figure ') and normalize-space(@id) != ''])[not($iala_guide_family) or mn:fmt-name/mn:semx[@element = 'name' or @element = 'title']]">
+					<xsl:variable name="root">
+						<xsl:if test="ancestor-or-self::mn:preface">preface</xsl:if>
+						<xsl:if test="ancestor-or-self::mn:annex">annex</xsl:if>
+					</xsl:variable>
+					<xsl:variable name="fmt_name">
+						<xsl:apply-templates select="mn:fmt-name" mode="update_xml_step1"/>
+					</xsl:variable>
+					<xsl:variable name="alt_text_">
+						<xsl:apply-templates select="xalan:nodeset($fmt_name)/node()" mode="bookmarks"/>
+					</xsl:variable>
+					<xsl:variable name="alt_text" select="normalize-space(translate(normalize-space($alt_text_), concat($nbsp,$zero_width_space,$hair_space), ' '))"/>
+					<mnx:figure id="{@id}" alt-text="{$alt_text}" root="{$root}">
+						<xsl:copy-of select="$fmt_name"/>
+					</mnx:figure>
+				</xsl:for-each>
+			</mnx:figures>
+		</xsl:if>
 	</xsl:template>
 
 	<!-- The published contents never list deeper than three levels. -->
@@ -2661,16 +2457,6 @@
 				<xsl:call-template name="getReferencesNumber"/>
 				<xsl:text>.</xsl:text>
 			</xsl:when>
-			<!-- <xsl:when test="$iala_guide_family and self::mn:references[@normative = 'true']">
-				<xsl:value-of select="count(parent::mn:sections/*[not(self::mn:references)]) + 2"/>
-			</xsl:when>
-			<xsl:when test="$iala_guide_family and self::mn:references[not(@normative = 'true')]">
-				<xsl:value-of select="count(parent::mn:sections/*[not(self::mn:references)]) + 3"/>
-			</xsl:when>
-			<xsl:when test="$iala_guide_family and self::mn:introduction">
-				the published guidelines number the Introduction as clause 1
-				<xsl:text>1</xsl:text>
-			</xsl:when> -->
 			<xsl:when test="$iala_is_model_course and self::mn:clause[starts-with(normalize-space(mn:title), 'Part') or starts-with(normalize-space(mn:title), 'Module ')]">
 				<!-- the published model courses print their part dividers unnumbered -->
 			</xsl:when>
@@ -2685,19 +2471,6 @@
 					<xsl:text>.</xsl:text>
 				</xsl:if>
 			</xsl:when>
-			<!-- <xsl:when test="$iala_guide_family and self::mn:clause[mn:fmt-title/@depth = 1][//mn:preface/mn:introduction]">
-				the preface Introduction carries clause 1: shift the body
-						clauses by one to the published numbering
-				<xsl:variable name="label">
-					<xsl:value-of select="normalize-space(mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/preceding-sibling::node()[not(self::mn:annotation)])"/>
-				</xsl:variable>
-				<xsl:choose>
-					<xsl:when test="string(number($label)) != 'NaN' and number($label) &gt; 0">
-						<xsl:value-of select="number($label) + 1"/>
-					</xsl:when>
-					<xsl:otherwise><xsl:value-of select="$label"/></xsl:otherwise>
-				</xsl:choose>
-			</xsl:when> -->
 			<xsl:when test="$iala_is_recommendation and self::mn:clause[mn:fmt-title[normalize-space(mn:semx[@element = 'title']) = 'The Council']]">
 				<!-- omit number 1 for The Council section -->
 			</xsl:when>
@@ -2740,27 +2513,6 @@
 						count(preceding-sibling::mn:references[@normative = 'false']) + 1"/>
 	</xsl:template>
 
-<!-- 	<xsl:template name="getName">
-		<xsl:choose>
-			<xsl:when test="$iala_guide_family and self::mn:references[@normative = 'true']">References</xsl:when>
-			<xsl:when test="$iala_guide_family and self::mn:references[not(@normative = 'true')]">Further reading</xsl:when>
-			<xsl:when test="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab]">
-				<xsl:copy-of select="mn:fmt-title//mn:span[@class = 'fmt-caption-delim'][mn:tab][1]/following-sibling::node()"/>
-			</xsl:when>
-			<xsl:when test="mn:fmt-title/mn:tab">
-				<xsl:copy-of select="mn:fmt-title/mn:tab[1]/following-sibling::node()"/>
-			</xsl:when>
-			<xsl:when test="mn:fmt-title">
-				<xsl:copy-of select="mn:fmt-title/node()"/>
-			</xsl:when>
-			<xsl:when test="mn:title/mn:tab">
-				<xsl:copy-of select="mn:title/mn:tab[1]/following-sibling::node()"/>
-			</xsl:when>
-			<xsl:otherwise>
-				<xsl:copy-of select="mn:title/node()"/>
-			</xsl:otherwise>
-		</xsl:choose>
-	</xsl:template> -->
 
 	<!-- Published documents print reference entries as
 			"[n] <document identifier> <title>"; the formattedref built by the
@@ -2768,7 +2520,6 @@
 	<xsl:template match="mn:bibitem/mn:formattedref[parent::mn:bibitem/mn:docidentifier[not(@scope)]][$iala_guide_family]" mode="update_xml_step1" priority="2">
 		<mn:formattedref>
 			<xsl:apply-templates select="@*" mode="update_xml_step1"/>
-			<!-- <xsl:value-of select="../mn:docidentifier[not(@scope)][1]"/> -->
 			<xsl:variable name="docidentifier_bibliotag" select="../mn:docidentifier[@scope = 'biblio-tag']"/>
 			<xsl:if test="not(starts-with(normalize-space(), $docidentifier_bibliotag)) and
 			not(ancestor::mn:references[contains(normalize-space(mn:fmt-title), 'Further reading')])">
@@ -2904,9 +2655,7 @@
 
 	<!-- the published model-course contents carry no Foreword entry -->
 	<xsl:template match="mn:foreword[$iala_is_model_course]" mode="contents" priority="3"/>
-	<!-- the published guide-family contents list no annex entries -->
-	<!--<xsl:template match="mn:annex[$iala_guide_family]" mode="contents" priority="3"/> -->
-	
+		
 	<!-- Only level 1 headings (i.e. Annex title (Head 1) and Appendix title (Head 1) are included for an annex or appendix in the TOC. -->
 	<xsl:template match="mn:annex/*[$iala_guide_family]" mode="contents" priority="3"/>
 
@@ -3080,9 +2829,6 @@
 	<!-- ============================================================ -->
 	<!-- ============================================================ -->
 
-	<!-- <xsl:template match="mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-delim']" priority="4">
-		<fo:inline padding-right="5mm" role="SKIP"><xsl:value-of select="$zero_width_space"/></fo:inline>
-	</xsl:template> -->
 	<xsl:template name="refine_table-container-style"><?extend?>
 		<xsl:variable name="in_annex" select="boolean(ancestor::mn:annex)"/>
 		<xsl:variable name="n_cols_">
@@ -3302,7 +3048,6 @@
 						<xsl:text>Resolution </xsl:text>
 						<xsl:value-of select="$iala_docidentifier"/>
 					</fo:block>
-					<!-- <fo:block role="SKIP"><fo:wrapper role="artifact">&#xa0;</fo:wrapper></fo:block> -->
 					<fo:block>
 						<xsl:text>Adopted on </xsl:text>
 						<xsl:call-template name="rescirc_adopted_date"/>
@@ -4175,10 +3920,6 @@
 			mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-delim'][$iala_is_report or $iala_is_manual] |
 			mn:annex//mn:clause/mn:fmt-title//mn:span[@class = 'fmt-autonum-delim'][1][$iala_is_manual]" mode="update_xml_step1" priority="3"/>
 
-	<!-- mn:table/mn:fmt-name/mn:span[@class = 'fmt-caption-label'][$iala_compact_landscape] | -->
-	<!-- mn:figure/mn:fmt-name/mn:span[@class = 'fmt-caption-label'][$iala_compact_landscape] | -->
-	<!-- mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-caption-delim'][$iala_is_manual] | -->
-	<!-- mn:annex//mn:clause/mn:fmt-title/mn:span[@class = 'fmt-caption-label'][$iala_is_manual] | -->
 
 	<!-- Manuals print annex headings on one line, "ANNEX A – System
 			Description" (the caption-delim break becomes an en dash and
@@ -4190,9 +3931,6 @@
 	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label']//mn:span[@class = 'fmt-element-name'][normalize-space() = 'Annex'][$iala_is_manual]" mode="update_xml_step1" priority="4">
 		<span class="fmt-element-name">ANNEX</span>
 	</xsl:template>
-	<!-- <xsl:template match="mn:annex[$iala_is_manual]" mode="contents" priority="3">
-		<xsl:apply-templates mode="contents"/>
-	</xsl:template> -->
 
 	<!-- omit line break for Annex title -->
 	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-delim']/mn:br[$iala_guide_family or $iala_is_recommendation]" mode="update_xml_step1" priority="4">
@@ -4212,11 +3950,6 @@
 	<xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label'][$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="5">
 		<xsl:value-of select=".//mn:span[@class = 'fmt-element-name']"/>
 	</xsl:template>
-	
-	<!-- omit strong for Annex -->
-	<!-- <xsl:template match="mn:annex/mn:fmt-title/mn:span[@class = 'fmt-caption-label']/mn:strong[$iala_is_resolution and starts-with($iala_docidentifier, 'GA')]" mode="update_xml_step1" priority="4">
-		<xsl:apply-templates mode="update_xml_step1"/>
-	</xsl:template> -->
 	
 	
 	<xsl:template name="refine_annex-title-style"><?extend?>
@@ -4249,19 +3982,7 @@
 		<xsl:attribute name="font-size">64%</xsl:attribute>
 		<xsl:attribute name="vertical-align">top</xsl:attribute>
 	</xsl:template>
-	
-	<!-- the printed MRCP Contents carries no level-1 entries (the Word ToC
-			was built from the level 2-4 headings only) and no ANNEX A-E
-			entries themselves, but keeps the annex subsection entries
-			(E.1, E.6.1, ...): the level-1 items are skipped and their
-			children render in their place -->
-	<!-- <xsl:template match="mnx:item[$iala_is_manual][@level = '1' or @type = 'annex']" priority="3">
-		<xsl:if test="mnx:item[@display = 'true']">
-			<fo:block role="TOC">
-				<xsl:apply-templates select="mnx:item[@display = 'true']"/>
-			</fo:block>
-		</xsl:if>
-	</xsl:template> -->
+
 
 	<!-- List-of sequences per published form:
 			- the 2017 manual closes the Contents with a single combined
