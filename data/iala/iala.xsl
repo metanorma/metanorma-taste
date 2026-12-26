@@ -925,74 +925,15 @@
 			<fo:page-sequence master-reference="page" format="1" force-page-count="no-force">
 				<xsl:call-template name="insertHeaderFooter"/>
 				<fo:flow flow-name="xsl-region-body">
-					<fo:block xsl:use-attribute-sets="toc-title-style" margin-top="13mm" margin-bottom="4.5mm">
-						<xsl:call-template name="refine_toc-title-style"/>
-						<xsl:call-template name="insertTitleWithLine">
-							<xsl:with-param name="text">DOCUMENT REVISION</xsl:with-param>
+					<xsl:variable name="synth_revision_table_">
+						<xsl:call-template name="make_document_revision_clause">
+							<xsl:with-param name="populate_row">false</xsl:with-param>
 						</xsl:call-template>
-					</fo:block>
-					<fo:block font-size="10pt" margin-bottom="5mm">
-						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document.</xsl:text>
-						<xsl:if test="not($iala_era_old)">
-							<xsl:text> The latest edition of the Recommendation is the only version in force unless the Recommendation is explicitly revoked by the Council.</xsl:text>
-						</xsl:if>
-					</fo:block>
-					<fo:table table-layout="fixed" width="100%">
-						<fo:table-column column-width="18%"/>
-						<fo:table-column column-width="58%"/>
-						<fo:table-column column-width="24%"/>
-						<fo:table-header>
-							<fo:table-row>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-									<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}">Date</fo:block>
-								</fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-									<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}">
-										<xsl:choose>
-											<xsl:when test="$iala_era_old">Details</xsl:when>
-											<xsl:otherwise>Revision details</xsl:otherwise>
-										</xsl:choose>
-									</fo:block>
-								</fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" padding-top="1.5mm" padding-bottom="1.5mm" display-align="center">
-									<fo:block font-size="10pt" font-weight="bold" color="{$color_corporate_blue}">Approval</fo:block>
-								</fo:table-cell>
-							</fo:table-row>
-						</fo:table-header>
-						<fo:table-body>
-							<!-- six empty rows at the house revision-table height -->
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-							<fo:table-row min-height="12mm">
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-								<fo:table-cell border="0.5pt solid black" padding-left="2mm" display-align="center"><fo:block font-size="10pt">&#xa0;</fo:block></fo:table-cell>
-							</fo:table-row>
-						</fo:table-body>
-					</fo:table>
+					</xsl:variable>
+					<xsl:variable name="synth_revision_table">
+						<xsl:apply-templates select="xalan:nodeset($synth_revision_table_)/mn:clause" mode="update_xml_step1"/>
+					</xsl:variable>
+					<xsl:apply-templates select="xalan:nodeset($synth_revision_table)/mn:clause"/>
 				</fo:flow>
 			</fo:page-sequence>
 		</xsl:if>
@@ -1998,16 +1939,25 @@
 	<!-- Synthesised DOCUMENT REVISION clause: Date / Revision details / Approval
 			with the current edition as the only populated row. -->
 	<xsl:template name="make_document_revision_clause">
+		<xsl:param name="populate_row">true</xsl:param>
 		<mn:clause type="revision" id="__iala_synth_document_revision" displayorder="-1">
 			<mn:title>Document revision</mn:title>
 			<mn:fmt-title>Document revision</mn:fmt-title>
 			<mn:p>
 				<xsl:choose>
-					<xsl:when test="$iala_is_model_course">
+					<xsl:when test="$iala_is_model_course and $iala_era_old">
 						<xsl:text>Revisions to this IALA document are to be noted in the table prior to the issue of a revised document.</xsl:text>
 					</xsl:when>
 					<xsl:otherwise>
-						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document. The latest edition of the Guideline is the only version in force unless the Guideline is explicitly revoked by the Council.</xsl:text>
+						<xsl:text>Revisions to this document are to be noted in the table prior to the issue of a revised document.</xsl:text>
+						<xsl:if test="not($iala_era_old)">
+							<!-- Example:  The latest edition of the Recommendation is the only version in force unless the Recommendation is explicitly revoked by the Council. -->
+							<xsl:text> The latest edition of the </xsl:text>
+							<xsl:value-of select="$iala_doctype_full"/>
+							<xsl:text> is the only version in force unless the </xsl:text>
+							<xsl:value-of select="$iala_doctype_full"/>
+							<xsl:text> is explicitly revoked by the Council.</xsl:text>
+						</xsl:if>
 					</xsl:otherwise>
 				</xsl:choose>
 			</mn:p>
@@ -2021,16 +1971,25 @@
 				</mn:thead>
 				<mn:tbody>
 					<mn:tr>
-						<mn:td>
-							<xsl:call-template name="convertDate">
-								<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
-							</xsl:call-template>
-						</mn:td>
-						<mn:td>
-							<xsl:text>Edition </xsl:text>
-							<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:edition[normalize-space(@language) != '' or not(@language)][1]"/>
-						</mn:td>
-						<mn:td>Council</mn:td>
+						<xsl:choose>
+							<xsl:when test="$populate_row = 'true'">
+								<mn:td>
+									<xsl:call-template name="convertDate">
+										<xsl:with-param name="date" select="/mn:metanorma/mn:bibdata/mn:date[@type = 'published']/mn:on"/>
+									</xsl:call-template>
+								</mn:td>
+								<mn:td>
+									<xsl:text>Edition </xsl:text>
+									<xsl:value-of select="/mn:metanorma/mn:bibdata/mn:edition[normalize-space(@language) != '' or not(@language)][1]"/>
+								</mn:td>
+								<mn:td>Council</mn:td>
+							</xsl:when>
+							<xsl:otherwise>
+								<mn:td>&#xa0;</mn:td>
+								<mn:td>&#xa0;</mn:td>
+								<mn:td>&#xa0;</mn:td>
+							</xsl:otherwise>
+						</xsl:choose>
 					</mn:tr>
 				</mn:tbody>
 			</mn:table>
