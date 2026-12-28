@@ -81,12 +81,12 @@ RSpec.describe Metanorma::Taste::DocEngine do
 
   describe ".engine_for" do
     it "returns the declared engine for doc under the declaring taste" do
-      expect(described_class.engine_for(:doc, supplied_type: :iala))
+      expect(described_class.engine_for(:doc, supplied_type: :wmo))
         .to eq(:uniword)
     end
 
     it "returns nil for formats the engine does not claim" do
-      expect(described_class.engine_for(:html, supplied_type: :iala))
+      expect(described_class.engine_for(:html, supplied_type: :wmo))
         .to be_nil
     end
 
@@ -132,7 +132,7 @@ RSpec.describe Metanorma::Taste::DocEngine do
     before { described_class.install(dummy_config) }
 
     it "renders the declared format through uniword" do
-      run_engine_output(:doc, :iala)
+      run_engine_output(:doc, :wmo)
       Zip::File.open(outname) { |zip| expect_uniword_package(zip) }
     end
 
@@ -142,11 +142,11 @@ RSpec.describe Metanorma::Taste::DocEngine do
     end
 
     it "keeps the base flavor's own pipeline for other formats" do
-      run_engine_output(:html, :iala)
+      run_engine_output(:html, :wmo)
       expect(File.read(outname)).to eq("legacy output")
     end
 
-    # engine_for reads the real taste configs; :iala is the taste that
+    # engine_for reads the real taste configs; :wmo is the taste that
     # declares doc-engine: uniword
     def run_engine_output(format, supplied_type)
       processor.output(nil, presentation_xml_path, outname, format,

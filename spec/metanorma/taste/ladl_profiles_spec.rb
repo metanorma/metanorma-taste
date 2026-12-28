@@ -6,14 +6,13 @@ DATA_DIR = File.expand_path("../../../data", __dir__)
 
 RSpec.describe "the taste LADL label profiles" do
   # The placement ruling (metanorma-document#215, item 5): each taste's
-  # label style profile lives at data/<taste>/<taste>_label_style.lml,
-  # following the IALA exemplar (metanorma-taste#318).
+  # label style profile lives at data/<taste>/<taste>_label_style.lml
+  # (metanorma-taste#318).
   {
     "csa" => "CsaTaste Label Style",
     "dsa" => "DsaTaste Label Style",
     "elf" => "ElfTaste Label Style",
     "enosema" => "EnosemaTaste Label Style",
-    "iala" => "IALA Label Style",
     "icc" => "IccTaste Label Style",
     "jcgm" => "JcgmTaste Label Style",
     "mbxif" => "MbxifTaste Label Style",

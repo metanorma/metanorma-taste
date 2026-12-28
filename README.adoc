@@ -191,16 +191,15 @@ currently available:
 |`iho`
 |World Meteorological Organization specifications (e.g. S-411) with WMO branding and copyright, built on the IHO document structure
 
-|`iala`
-|International Organization for Marine Aids to Navigation
-|`generic`
-|IALA Standards (S), Recommendations (R), Guidelines (G), Model Courses (C) and Resolutions with IALA branding (#00558C, Calibri/Carlito), copyright and doctypes
-
 |===
 
 The `pdfa` taste's configuration and assets are owned by the standalone
-`metanorma-pdfa` flavor package (`data/pdfa/`), which registers them with
-`TasteRegister` when the gem loads.
+`metanorma-pdfa` flavor gem (`data/pdfa/`), a direct flavor that does not
+register a taste with `TasteRegister`.
+
+The `iala` taste's configuration and assets are owned by the standalone
+`metanorma-iala` flavor gem (`data/iala/`), a direct flavor that does not
+register a taste with `TasteRegister`.
 
 
 == Community tastes

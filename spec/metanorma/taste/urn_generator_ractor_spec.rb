@@ -47,31 +47,6 @@ RSpec.describe "Metanorma::Taste::UrnGenerator from a non-main Ractor" do
     expect(out).to include("RACTOR_OK")
   end
 
-  it "runs the iala taste's pubid-iala generator in a worker" do
-    out, status = run_script(<<~'RUBY')
-      config = Metanorma::TasteRegister.get_config("iala")
-      Metanorma::Taste::UrnGenerator.load_shim(config.directory)
-      Metanorma::Taste::UrnGenerator.publish_ractor_state!
-
-      ractor = Ractor.new do
-        begin
-          attrs = { "series" => "G", "docnumber" => "1199", "edition" => "1.0" }
-          [:ok, Metanorma::Taste::UrnGenerator.generate("pubid-iala", attrs)]
-        rescue Exception => e
-          [:err, e.class.name, e.message]
-        end
-      end
-      got = Timeout.timeout(60) do
-        defined?(Ractor::Port) ? ractor.value : ractor.take
-      end
-      raise got.inspect unless got[0] == :ok
-      raise "urn #{got.inspect}" unless got[1] == "urn:mrn:iala:pub:g1199:ed1.0"
-      puts "RACTOR_OK"
-    RUBY
-    expect(status.success?).to be(true), out
-    expect(out).to include("RACTOR_OK")
-  end
-
   it "does not leak a main-Ractor block registration into a worker" do
     out, status = run_script(<<~'RUBY')
       Metanorma::Taste::UrnGenerator.register("spec-block") { |_attrs| "urn:x:block" }

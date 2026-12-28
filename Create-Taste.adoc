@@ -201,7 +201,7 @@ doctypes:
 
 ===== 5.2 Stage
 
-A limited number of tastes (for example, PDFA) also provide a list of stage values. Like the doctype, each stage is a struct: a `taste` value,
+A limited number of tastes (for example, JCGM) also provide a list of stage values. Like the doctype, each stage is a struct: a `taste` value,
 for the taste's label of the stage, and a `base` value, for the corresponding stage in the base flavor to be used in processing. A stage may
 optionally give an `abbrev` (its abbreviation), and the boolean values `default` (whether it is the default stage applied to documents, legal
 for only one stage) and `published` (whether it constitutes a published stage, which may apply to more than one stage). So a taste might
