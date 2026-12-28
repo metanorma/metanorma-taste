@@ -6,8 +6,18 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 
 gemspec
 
+# The mxg stack: the metanorma gems this branch works with are carried as
+# one PR per repository, cross-linked — the set is listed in
+# metanorma/mxg (MXG-STACK.md). Nothing is released for it.
+gem "metanorma", github: "metanorma/metanorma", branch: "feat/mxg-stack"
+gem "metanorma-iso", github: "metanorma/metanorma-iso",
+    branch: "feat/ceradoc-metadata-front-end"
+gem "metanorma-iho", github: "metanorma/metanorma-iho",
+    branch: "feat/mxg-stack"
+gem "metanorma-oiml", github: "metanorma/metanorma-oiml",
+    branch: "feat/mxg-stack"
+
 gem "kaleidl", "~> 0.1"
-gem "metanorma", github: "metanorma/metanorma", branch: "main"
 # Font lookup must use the fontisan mapping-snapshot fix (fontist/fontist#649);
 # older fontisan releases abort taste compiles on CI. fontist 3.0.59 is the
 # first release whose scan-row reader matches fontisan's accessor API.
@@ -18,8 +28,6 @@ group :development do
   gem "canon", "~> 0.3"
   gem "debug"
   gem "metanorma-cli", github: "metanorma/metanorma-cli", branch: "main"
-  gem "metanorma-ieee", github: "metanorma/metanorma-ieee", branch: "main"
-  gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
   gem "metanorma-ribose", github: "metanorma/metanorma-ribose", branch: "main"
   gem "mnconvert"
   gem "pry"
@@ -40,18 +48,19 @@ rescue StandardError
   nil
 end
 
-gem "metanorma-oiml", github: "metanorma/metanorma-oiml", branch: "main"
 gem "relaton-iev", "2.0.2"
 gem "suma", github: "metanorma/suma", branch: "main"
 gem "metanorma-plugin-lutaml", github: "metanorma/metanorma-plugin-lutaml", branch: "main"
-gem "metanorma-iho", github: "metanorma/metanorma-iho", branch: "main"
 
-gem "metanorma-bipm", github: "metanorma/metanorma-bipm", branch: "main"
-gem "metanorma-cc", github: "metanorma/metanorma-cc", branch: "main"
-gem "metanorma-iec", github: "metanorma/metanorma-iec", branch: "main"
-gem "metanorma-ietf", github: "metanorma/metanorma-ietf", branch: "main"
-gem "metanorma-gb", github: "metanorma/metanorma-gb", branch: "main"
-gem "metanorma-itu", github: "metanorma/metanorma-itu", branch: "main"
-gem "metanorma-jis", github: "metanorma/metanorma-jis", branch: "main"
-gem "metanorma-ogc", github: "metanorma/metanorma-ogc", branch: "main"
-gem "metanorma-plateau", github: "metanorma/metanorma-plateau", branch: "main"
+gem "metanorma-bipm", github: "metanorma/metanorma-bipm",
+    branch: "feat/mxg-stack"
+gem "metanorma-iec", github: "metanorma/metanorma-iec",
+    branch: "feat/mxg-stack"
+gem "metanorma-ietf", github: "metanorma/metanorma-ietf",
+    branch: "feat/mxg-stack"
+gem "metanorma-itu", github: "metanorma/metanorma-itu",
+    branch: "feat/mxg-stack"
+gem "metanorma-jis", github: "metanorma/metanorma-jis",
+    branch: "feat/mxg-stack"
+gem "metanorma-ogc", github: "metanorma/metanorma-ogc",
+    branch: "feat/mxg-stack"
