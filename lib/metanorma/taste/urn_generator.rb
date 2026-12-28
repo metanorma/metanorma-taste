@@ -5,7 +5,7 @@ module Metanorma
     # Registry of bibdata-URN generators contributed by tastes.
     #
     # A taste declares a generator by name in its config
-    # (+base-override.urn-generator+, e.g. +urn-generator: pubid-iala+)
+    # (+base-override.urn-generator+, e.g. +urn-generator: <name>+)
     # and provides the implementation in an optional
     # +data/<taste>/urn_generator.rb+ shim, which calls {.register} on
     # load. The shim is required lazily on the generator's first use, so
@@ -76,7 +76,7 @@ module Metanorma
             raise UnshareableGeneratorError,
                   "urn-generator #{name} is a plain block and cannot run " \
                   "in a worker Ractor; implement it as a module answering " \
-                  ".call (see data/iala/urn_generator.rb)"
+                  ".call (see the taste's data/<taste>/urn_generator.rb shim)"
           end
 
           generator.call(attrs)
@@ -126,7 +126,7 @@ module Metanorma
           @published_state = ::Ractor.make_shareable(shareable)
         end
 
-        # Config names are hyphenated ("pubid-iala"); Ruby identifiers in
+        # Config names are hyphenated ("my-generator"); Ruby identifiers in
         # shims are underscored. Both spellings resolve to one key.
         def normalized_name(name)
           name.to_s.tr("-", "_").to_sym
