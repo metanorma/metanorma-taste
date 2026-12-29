@@ -15,9 +15,10 @@ require "metanorma-oiml"
 # them. oiml is the exception: it is a proper flavor, so its theme home
 # is the metanorma-oiml gem (lib/metanorma/oiml/themes/oiml/,
 # registered at gem load) — the taste's data dir keeps only the marks
-# the legacy legs consume.
+# the legacy legs consume. jcgm is the same: its theme home is the
+# metanorma-jcgm gem's data/jcgm.
 RSpec.describe "taste theme homes" do
-  %w[icc jcgm mbxif dsa wmo csa oiml-cs].each do |taste|
+  %w[icc mbxif dsa wmo csa oiml-cs].each do |taste|
     context taste do
       let(:theme) { Metanorma::Html::Theme.load(taste) }
 

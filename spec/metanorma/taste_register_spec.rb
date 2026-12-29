@@ -9,40 +9,8 @@ RSpec.describe Metanorma::TasteRegister do
       expect(register.available_tastes).to include(:icc)
     end
 
-    it "has no iala or pdfa taste in metanorma-taste" do
-      expect(register.available_tastes & %i[iala pdfa]).to be_empty
-    end
-  end
-
-  describe "#get_config jcgm" do
-    it "returns the JCGM taste configuration" do
-      info = register.get_config(:jcgm)
-      expect(info).to be_a(Metanorma::Taste::TasteConfig)
-      expect(info.flavor).to eq("jcgm")
-      expect(info.base_flavor).to eq("iso")
-      expect(info.owner).to eq("Joint Committee for Guides in Metrology")
-      expect(info.base_override.value_attributes.publisher).to eq("Joint Committee for Guides in Metrology")
-      expect(info.base_override.value_attributes.publisher_abbr).to eq("JCGM")
-      expect(info.base_override.value_attributes.output_extensions).to eq("xml,html,pdf,rxl,presentation")
-      expect(info.base_override.filename_attributes.copyright_notice).to eq("copyright.adoc")
-      expect(info.base_override.filename_attributes.publisher_logo).to eq("logo-jcgm.svg")
-      expect(info.doctypes.map(&:taste)).to eq(%w[guide])
-      expect(info.doctypes.map(&:base)).to eq(%w[guide])
-      expect(info.stages.map(&:taste)).to eq(%w[in-force])
-      expect(info.stages.map(&:base)).to eq(%w[60])
-      expect(info.stages.map(&:published)).to eq(["true"])
-    end
-
-    it "aliases jcgm to its iso base flavor" do
-      expect(register.aliases[:jcgm]).to eq(:iso)
-    end
-
-    it "resolves the JCGM assets from its own directory" do
-      inst = register.get(:jcgm)
-      expect(inst.send(:file_path_for, :copyright_notice))
-        .to end_with(File.join("data", "jcgm", "copyright.adoc"))
-      expect(inst.send(:file_path_for, :publisher_logo))
-        .to end_with(File.join("data", "jcgm", "logo-jcgm.svg"))
+    it "has no iala, pdfa or jcgm taste in metanorma-taste" do
+      expect(register.available_tastes & %i[iala pdfa jcgm]).to be_empty
     end
   end
 
@@ -506,12 +474,20 @@ RSpec.describe Metanorma::TasteRegister do
     end
 
     it "warns when a taste with its own stages gets an unrecognised stage" do
-      jcgm = described_class.get(:jcgm)
+      config = Metanorma::Taste::TasteConfig.from_yaml(<<~YAML)
+        flavor: test
+        base-flavor: iso
+        stages:
+        - taste: in-force
+          base: "60"
+          published: true
+      YAML
+      staged = Metanorma::Taste::Base.new(:test, config)
       attrs = [":doctype: guide", ":docstage: bogus-status"]
       result = nil
       expect do
-        result = jcgm.process_input_adoc_overrides(attrs, options)
-      end.to output(/bogus-status is not a recognised status for taste jcgm/)
+        result = staged.process_input_adoc_overrides(attrs, options)
+      end.to output(/bogus-status is not a recognised status for taste test/)
         .to_stderr_from_any_process
       expect(result).to include(":docstage: bogus-status")
       expect(result).to include(":docstage-valid: 60")
