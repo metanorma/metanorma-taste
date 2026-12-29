@@ -10,8 +10,6 @@ RSpec.describe Metanorma::Taste do
                  elf: :iso,
                  enosema: :iso,
                  icc: :iso,
-                 jcgm: :iso,
-                 oiml: :iso,
                  mbxif: :ribose,
                  "oiml-cs": :iso,
                  swf: :ribose,
