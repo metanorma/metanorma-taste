@@ -3,22 +3,31 @@
 require "spec_helper"
 require "metanorma"
 require "json"
+require "nokogiri"
 require "tmpdir"
 
 RSpec.describe Metanorma::Compile do
-  it "compiles OIML-CS procedures with ISO warnings", :aggregate_failures do
+  it "renders OIML-CS procedures with ISO warnings", :aggregate_failures do
     Dir.mktmpdir do |dir|
       expect { compile_procedure(dir) }.not_to raise_error
-      expect(warning_ids(dir)).to include("ISO_30", "ISO_127", "ISO_132",
-                                          "ISO_139")
+      expect(warning_ids(dir)).to include(*%w[ISO_30 ISO_127 ISO_132 ISO_139])
+      expect_oiml_cs_branding(dir)
     end
+  end
+
+  def expect_oiml_cs_branding(dir)
+    page = Nokogiri::HTML(File.read(File.join(dir, "document.html")))
+    expect(page.at_css(".cover-publisher")&.text)
+      .to eq("OIML Certification System")
+    expect(page.at_css('[aria-label="OIML-CS logo"] svg')).not_to be_nil
   end
 
   def compile_procedure(dir)
     path = File.join(dir, "document.adoc")
     File.write(path, procedure)
-    described_class.new.compile(path, type: "oiml-cs", extension_keys: [:xml],
-                                      agree_to_terms: true)
+    described_class.new.compile(
+      path, type: "oiml-cs", extension_keys: %i[xml html], agree_to_terms: true
+    )
   end
 
   def warning_ids(dir)
@@ -38,7 +47,7 @@ RSpec.describe Metanorma::Compile do
       :docstage: 60
       :docsubstage: 60
       :mn-document-class: oiml-cs
-      :mn-output-extensions: xml
+      :mn-output-extensions: xml,html
       :local-cache-only:
 
       .Foreword

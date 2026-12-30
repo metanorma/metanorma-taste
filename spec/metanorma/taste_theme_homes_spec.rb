@@ -4,8 +4,7 @@ require "spec_helper"
 require "metanorma/html"
 require "fileutils"
 # The oiml theme home lives in the metanorma-oiml gem
-# (lib/metanorma/oiml/themes/oiml/, registered at gem load); the oiml-cs
-# home extends it. Loading the gem registers the flavor home.
+# (lib/metanorma/oiml/themes/oiml/, registered at gem load).
 require "metanorma-oiml"
 
 # The complete taste theme homes (metanorma-document#219): each theme
