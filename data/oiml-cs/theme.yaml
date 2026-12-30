@@ -11,6 +11,9 @@ logo_slots:
 - slot: cover
   use: cover
   style: color-light
+- slot: header
+  use: cover
+  style: color-light
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
