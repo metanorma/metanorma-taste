@@ -73,6 +73,11 @@ RSpec.describe "taste theme homes" do
         .to eq(paths)
     end
 
+    it "keeps the wordmark on cream in Dark and OLED modes" do
+      expect(theme.to_css)
+        .to include(".title-section .cover-logo { background: #f0eadb; }")
+    end
+
     it "uses the PDF palette with the SWF green accent" do
       expect(theme.to_css).to include("--mn-cover-bg: #1e191d",
                                       "--mn-primary-light: #f0eadb",

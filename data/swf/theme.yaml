@@ -34,7 +34,7 @@ example_border: '#1e191d'
 example_bg: '#f0eadb'
 example_color: '#1e191d'
 extra_css: |
-  .title-section .cover-logo { background: var(--mn-primary-light); }
+  .title-section .cover-logo { background: #f0eadb; }
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
