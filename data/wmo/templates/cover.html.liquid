@@ -1,7 +1,24 @@
+{% assign edition_year = bibdata.copyright.first.from.content | strip | slice: 0, 4 %}
+{% comment %}As on the old cover, the year line needs an unlocalised edition, in any
+position. IHO documents list every edition; the standoc model holds one, the
+unlocalised one when there is one. "map" reads both shapes.{% endcomment %}
+{% assign languages = bibdata.edition | map: "language" %}
+{% assign unlocalised = false %}{% for language in languages %}{% assign code = language | default: "" %}{% if code == "" %}{% assign unlocalised = true %}{% endif %}{% endfor %}
 <section class="title-section" aria-label="Cover">
+  <div class="wmo-cover-arcs" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMax slice" role="presentation" focusable="false">
+      <path d="M-80,760 C240,300 760,120 1520,190 L1520,-40 L-80,-40 Z" fill="#145F25"/>
+      <path d="M-80,760 C300,420 900,260 1520,330 L1520,-40 L-80,-40 Z" fill="#176B29"/>
+      <path d="M-80,760 C360,540 1000,420 1520,470 L1520,-40 L-80,-40 Z" fill="#1B7530" opacity="0.55"/>
+      <path d="M-80,600 C420,330 980,240 1520,300" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="22"/>
+      <path d="M-80,680 C460,450 1040,380 1520,430" fill="none" stroke="#F9C74F" stroke-opacity="0.2" stroke-width="9"/>
+    </svg>
+  </div>
   <p class="cover-publisher">{{ publisher_name | escape }}</p>
   {% if doc_id %}<p class="cover-doc-id">{{ doc_id | escape }}</p>{% endif %}
   {% if title %}<h1 class="cover-title">{{ title | escape }}</h1>{% endif %}
+  {% if unlocalised and edition_year != "" %}<p class="cover-edition">{{ edition_year | escape }} edition</p>{% endif %}
   {{ tc_html }}{{ stage_html }}{{ dates_html }}
   {{ cover_notes_html }}{{ boilerplate_html }}
 </section>
+<p class="wmo-wordmark"><span>WEATHER</span> <span>CLIMATE</span> <span>WATER</span></p>
