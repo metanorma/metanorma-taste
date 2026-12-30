@@ -1,0 +1,50 @@
+# OIML-CS procedural, operational and clarification documents use ISO's
+# document model. ISO Directives and House Style are advisory for them.
+# Keep diagnostics visible and leave other validation at its base severity.
+schema: metanorma-validation-suppression/1
+rules:
+  # Section order, required headings and subclause structure
+  ISO_19: { severity: warning }
+  ISO_20: { severity: warning }
+  ISO_28: { severity: warning }
+  ISO_30: { severity: warning }
+  ISO_31: { severity: warning }
+  ISO_39: { severity: warning }
+  ISO_43: { severity: warning }
+  ISO_87: { severity: warning }
+  # ISO wording for references, scope, notes and permissions
+  ISO_46: { severity: warning }
+  ISO_61: { severity: warning }
+  ISO_118: { severity: warning }
+  ISO_123: { severity: warning }
+  ISO_127: { severity: warning }
+  ISO_128: { severity: warning }
+  # List layout and punctuation
+  ISO_58: { severity: warning }
+  ISO_60: { severity: warning }
+  ISO_108: { severity: warning }
+  ISO_138: { severity: warning }
+  ISO_139: { severity: warning }
+  ISO_140: { severity: warning }
+  # House style for prose, spelling and punctuation
+  ISO_69: { severity: warning }
+  ISO_76: { severity: warning }
+  ISO_85: { severity: warning }
+  ISO_86: { severity: warning }
+  ISO_93: { severity: warning }
+  ISO_94: { severity: warning }
+  ISO_95: { severity: warning }
+  ISO_100: { severity: warning }
+  ISO_102: { severity: warning }
+  ISO_107: { severity: warning }
+  ISO_110: { severity: warning }
+  ISO_114: { severity: warning }
+  ISO_115: { severity: warning }
+  ISO_117: { severity: warning }
+  ISO_132: { severity: warning }
+  # Dates, number formatting and units
+  ISO_99: { severity: warning }
+  ISO_105: { severity: warning }
+  ISO_116: { severity: warning }
+  ISO_121: { severity: warning }
+  ISO_136: { severity: warning }

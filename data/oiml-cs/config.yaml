@@ -8,6 +8,7 @@ base-flavor: iso
 base-override:
   filename-attributes:
     copyright-notice: copyright.adoc
+    validation-config: validation.yaml
     i18n-dictionary: i18n.yaml
     publisher-logo: oiml-logo-cs-light.svg
     pdf-stylesheet-override: oiml.xsl

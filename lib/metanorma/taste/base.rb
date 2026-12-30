@@ -155,7 +155,7 @@ module Metanorma
       def build_all_attribute_overrides(attrs)
         override_attrs = []
         # Add attributes from different sources
-        add_file_based_overrides(override_attrs)
+        add_file_based_overrides(override_attrs, attrs)
         add_base_configuration_overrides(override_attrs, attrs)
         add_number_authority_overrides(override_attrs, attrs)
         add_bibliography_sort_overrides(override_attrs)
@@ -185,9 +185,14 @@ module Metanorma
       # from base_override.filename_attributes
       # and adds corresponding attributes if the files exist.
       #
-      # @param override_attrs [Array<String>] Array to append override attributes to
-      def add_file_based_overrides(override_attrs)
+      # @param override_attrs [Array<String>] Attributes to append to
+      # @param attrs [Array<String>] Existing document attributes
+      def add_file_based_overrides(override_attrs, attrs)
         file_override_mappings.each do |config_attr, attr_name|
+          # An explicit document policy takes precedence over the taste.
+          next if config_attr == :validation_config &&
+            document_attributes(attrs).key?(attr_name)
+
           add_file_override(override_attrs, config_attr, attr_name)
         end
       end
@@ -200,6 +205,7 @@ module Metanorma
       def file_override_mappings
         {
           copyright_notice: "boilerplate-authority",
+          validation_config: "validation-config",
           publisher_logo: "publisher_logo",
           i18n_dictionary: "i18nyaml",
           htmlcoverpage: "htmlcoverpage",
