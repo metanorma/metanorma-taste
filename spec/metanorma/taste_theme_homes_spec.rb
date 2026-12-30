@@ -56,7 +56,7 @@ RSpec.describe "taste theme homes" do
     end
   end
 
-  context "with the SWF cover" do
+  context "with the SWF theme" do
     let(:theme) { Metanorma::Html::Theme.load("swf") }
     let(:cover) do
       renderer = Metanorma::Html::StandardRenderer.new
@@ -76,6 +76,13 @@ RSpec.describe "taste theme homes" do
     it "keeps the wordmark on cream in Dark and OLED modes" do
       expect(theme.to_css)
         .to include(".title-section .cover-logo { background: #f0eadb; }")
+    end
+
+    %w[dark oled].each do |mode|
+      it "uses cream for cross-references and definition terms in #{mode}" do
+        selector = %(:root[data-theme="#{mode}"] :is(a.xref, dt))
+        expect(theme.to_css).to include("#{selector} { color: #f0eadb; }")
+      end
     end
 
     it "uses the PDF palette with the SWF green accent" do

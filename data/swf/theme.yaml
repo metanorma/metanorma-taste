@@ -35,6 +35,8 @@ example_bg: '#f0eadb'
 example_color: '#1e191d'
 extra_css: |
   .title-section .cover-logo { background: #f0eadb; }
+  :root[data-theme="dark"] :is(a.xref, dt) { color: #f0eadb; }
+  :root[data-theme="oled"] :is(a.xref, dt) { color: #f0eadb; }
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
