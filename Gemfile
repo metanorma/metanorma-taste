@@ -7,9 +7,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}" }
 gemspec
 
 gem "kaleidl", "~> 0.1"
-# Temporary, for metanorma/metanorma#2104, which is not merged yet. This pull
-# request stays unmerged until this line points at main again.
-gem "metanorma", github: "metanorma/metanorma", branch: "ra/metanorma-taste-299-x2"
+gem "metanorma", github: "metanorma/metanorma", branch: "main"
 # Font lookup must use the fontisan mapping-snapshot fix (fontist/fontist#649);
 # older fontisan releases abort taste compiles on CI. fontist 3.0.59 is the
 # first release whose scan-row reader matches fontisan's accessor API.
