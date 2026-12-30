@@ -58,9 +58,12 @@ RSpec.describe "taste theme homes" do
 
   context "with the SWF theme" do
     let(:theme) { Metanorma::Html::Theme.load("swf") }
-    let(:cover) do
+    let(:renderer) do
       renderer = Metanorma::Html::StandardRenderer.new
       allow(renderer).to receive(:theme).and_return(theme)
+      renderer
+    end
+    let(:cover) do
       html = renderer.render_liquid(theme.cover_template,
                                     "publisher_name" => theme.publisher_name)
       Nokogiri::HTML.fragment(html)
@@ -78,11 +81,18 @@ RSpec.describe "taste theme homes" do
         .to include(".title-section .cover-logo { background: #f0eadb; }")
     end
 
-    %w[dark oled].each do |mode|
-      it "uses cream for cross-references and definition terms in #{mode}" do
-        selector = %(:root[data-theme="#{mode}"] :is(a.xref, dt))
-        expect(theme.to_css).to include("#{selector} { color: #f0eadb; }")
+    it "uses the primary color for links, terms, references and footnotes" do
+      css = renderer.build_styles
+      %w[a a.xref dt .ref-pubid .fn-marker .footnote-label].each do |selector|
+        rules = css.scan(/^#{Regexp.escape(selector)}\s*\{[^}]*\}/)
+        expect(rules.join).to include("color: var(--mn-primary)")
       end
+    end
+
+    it "switches the primary text color to cream in Dark and OLED" do
+      modes = ':root[data-theme="dark"], :root[data-theme="oled"]'
+      rule = renderer.build_styles[/#{Regexp.escape(modes)}\s*\{[^}]*\}/]
+      expect(rule).to include("--mn-primary: #f0eadb;")
     end
 
     it "uses the PDF palette with the SWF green accent" do
