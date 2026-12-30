@@ -3,11 +3,9 @@
 require "metanorma/document"
 require "metanorma/html"
 
-RSpec.describe "the WMO label profile" do
-  # The wmo taste renders through the iho stack, so it must give the IHO
-  # numbers: subfigures 1-1-1, 1-1-2, and A-1-1 in annexes.
-  it "numbers subfigures in clauses and annexes as IHO does" do
-    root = parse(<<~XML)
+RSpec.describe Metanorma::Html::Labeller do
+  let(:root) do
+    parse(<<~XML)
       <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="presentation" flavor="iho">
         <sections>
           <clause id="c1">
@@ -25,7 +23,9 @@ RSpec.describe "the WMO label profile" do
         </annex>
       </metanorma>
     XML
+  end
 
+  it "uses IHO subfigure numbers in WMO clauses and annexes" do
     expect(subfigure_numbers(root))
       .to eq(["Figure 1-1-1", "Figure 1-1-2", "Figure A-1-1", "Figure A-1-2"])
   end
@@ -37,7 +37,7 @@ RSpec.describe "the WMO label profile" do
 
   def subfigure_numbers(root)
     profile = File.expand_path("../../../data/wmo/wmo_label_style.lml", __dir__)
-    labeller = Metanorma::Html::Labeller.new(profile, root: root)
+    labeller = described_class.new(profile, root: root)
     elements = models(root).to_h { |model| [model_id(model), model] }
     %w[s1 s2 s3 s4].map { |id| labeller.label_for(elements.fetch(id)).value }
   end
