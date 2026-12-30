@@ -17,15 +17,6 @@ instance WmoTasteLabelStyle < LabelStyle {
   // EXTRACTION GAPS (engine/profile support needed):
   // * IHO annexes switch between "Annex" and "Appendix" (xref annexlbl, obligation-driven) — same obligation-condition gap as ITU
 
-
-  // Figures, tables and formulas number per chapter, "Figure 9-1": the
-  // IHO stack numbers every asset hierarchically with "-"
-  // (isodoc/iho/xref.rb: hierarchical_asset_names, hiersep), in the body
-  // and in annexes.
-
-  // EXTRACTION NOTES:
-  // * the taste inherits its parent flavor scheme; taste i18n carries doctype vocabulary only, no label overrides
-
   labellers = [
     "id:clause_labeller",
     "id:subclause_labeller",
@@ -37,13 +28,16 @@ instance WmoTasteLabelStyle < LabelStyle {
     "id:subclause_note_labeller",
     "id:subclause_example_labeller",
     "id:figure_labeller",
+    "id:clause_figure_labeller",
     "id:annex_figure_labeller",
     "id:subfigure_labeller",
     "id:table_labeller",
+    "id:clause_table_labeller",
     "id:annex_table_labeller",
     "id:note_labeller",
     "id:example_labeller",
     "id:formula_labeller",
+    "id:clause_formula_labeller",
     "id:annex_formula_labeller",
     "id:list_labeller",
     "id:annex_list_labeller",
@@ -75,12 +69,14 @@ instance WmoTasteLabelStyle < LabelStyle {
     AnnexSubclauseLabelTemplate,
     AnnexSubclauseGlobalLabelTemplate,
     FigureLabelTemplate,
+    ClauseFigureLabelTemplate,
     FigureGlobalLabelTemplate,
     AnnexFigureLabelTemplate,
     AnnexFigureGlobalLabelTemplate,
     SubfigureLabelTemplate,
     SubfigureGlobalLabelTemplate,
     TableLabelTemplate,
+    ClauseTableLabelTemplate,
     TableGlobalLabelTemplate,
     AnnexTableLabelTemplate,
     AnnexTableGlobalLabelTemplate,
@@ -93,6 +89,7 @@ instance WmoTasteLabelStyle < LabelStyle {
     ExampleSingleGlobalLabelTemplate,
     ExampleMultipleGlobalLabelTemplate,
     FormulaLabelTemplate,
+    ClauseFormulaLabelTemplate,
     FormulaGlobalLabelTemplate,
     AnnexFormulaLabelTemplate,
     AnnexFormulaGlobalLabelTemplate,
@@ -283,24 +280,40 @@ instance AnnexExampleLabeller < Labeller {
 
 // Figure labeling
 instance FigureLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn-%n"
+  pattern = "{figure} %n"
   definition "Template for local figure references in the main document"
 }
 
 instance FigureGlobalLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn-%n"
+  pattern = "{figure} %n"
   definition "Template for global figure references in the main document"
 }
 
 instance FigureLabeller < Labeller {
   id = "figure_labeller"
   sequence = DecimalNumericSequence
-  context = ClauseContext
-  parent = ClauseLabeller
+  context = DocumentContext
   type = "figure"
   template = FigureLabelTemplate
   global_template = FigureGlobalLabelTemplate
   definition "Labeller for figures in the main document"
+}
+
+instance ClauseFigureLabelTemplate < LabelTemplate {
+  pattern = "{figure} %pn-%n"
+  definition "Template for figures numbered by clause"
+}
+
+instance ClauseFigureLabeller < Labeller {
+  id = "clause_figure_labeller"
+  sequence = DecimalNumericSequence
+  context = ClauseContext
+  parent = ClauseLabeller
+  type = "figure"
+  parent_separator = "-"
+  template = ClauseFigureLabelTemplate
+  global_template = ClauseFigureLabelTemplate
+  definition "Labeller for figures in clauses: the count restarts in each clause"
 }
 
 instance AnnexFigureLabelTemplate < LabelTemplate {
@@ -319,6 +332,7 @@ instance AnnexFigureLabeller < Labeller {
   context = AnnexContext
   parent = AnnexLabeller
   type = "figure"
+  parent_separator = "-"
   template = AnnexFigureLabelTemplate
   global_template = AnnexFigureGlobalLabelTemplate
   definition "Labeller for figures in annexes"
@@ -326,21 +340,22 @@ instance AnnexFigureLabeller < Labeller {
 
 // Subfigure labeling
 instance SubfigureLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn %n)"
+  pattern = "{figure} %pn-%n"
   definition "Template for local subfigure references"
 }
 
 instance SubfigureGlobalLabelTemplate < LabelTemplate {
-  pattern = "{figure} %pn %n)"
+  pattern = "{figure} %pn-%n"
   definition "Template for global subfigure references"
 }
 
 instance SubfigureLabeller < Labeller {
   id = "subfigure_labeller"
-  sequence = AlphaLowerNumericSequence
+  sequence = DecimalNumericSequence
   context = DocumentContext
   parent = FigureLabeller
   type = "subfigure"
+  parent_separator = "-"
   template = SubfigureLabelTemplate
   global_template = SubfigureGlobalLabelTemplate
   definition "Labeller for subfigures in the document"
@@ -348,24 +363,39 @@ instance SubfigureLabeller < Labeller {
 
 // Table labeling
 instance TableLabelTemplate < LabelTemplate {
-  pattern = "{table} %pn-%n"
+  pattern = "{table} %n"
   definition "Template for local table references in the main document"
 }
 
 instance TableGlobalLabelTemplate < LabelTemplate {
-  pattern = "{table} %pn-%n"
+  pattern = "{table} %n"
   definition "Template for global table references in the main document"
 }
 
 instance TableLabeller < Labeller {
   id = "table_labeller"
   sequence = DecimalNumericSequence
-  context = ClauseContext
-  parent = ClauseLabeller
+  context = DocumentContext
   type = "table"
   template = TableLabelTemplate
   global_template = TableGlobalLabelTemplate
   definition "Labeller for tables in the main document"
+}
+
+instance ClauseTableLabelTemplate < LabelTemplate {
+  pattern = "{table} %pn-%n"
+  definition "Template for tables numbered by clause"
+}
+
+instance ClauseTableLabeller < Labeller {
+  id = "clause_table_labeller"
+  sequence = DecimalNumericSequence
+  context = ClauseContext
+  parent = ClauseLabeller
+  type = "table"
+  template = ClauseTableLabelTemplate
+  global_template = ClauseTableLabelTemplate
+  definition "Labeller for tables in clauses: the count restarts in each clause"
 }
 
 instance AnnexTableLabelTemplate < LabelTemplate {
@@ -495,24 +525,39 @@ instance SubclauseExampleLabeller < Labeller {
 
 // Formula labeling
 instance FormulaLabelTemplate < LabelTemplate {
-  pattern = "(%pn-%n)"
+  pattern = "(%n)"
   definition "Template for local formula references in the main document"
 }
 
 instance FormulaGlobalLabelTemplate < LabelTemplate {
-  pattern = "Formula (%pn-%n)"
+  pattern = "Formula (%n)"
   definition "Template for global formula references in the main document"
 }
 
 instance FormulaLabeller < Labeller {
   id = "formula_labeller"
   sequence = DecimalNumericSequence
-  context = ClauseContext
-  parent = ClauseLabeller
+  context = DocumentContext
   type = "formula"
   template = FormulaLabelTemplate
   global_template = FormulaGlobalLabelTemplate
   definition "Labeller for formulas in the main document"
+}
+
+instance ClauseFormulaLabelTemplate < LabelTemplate {
+  pattern = "(%pn-%n)"
+  definition "Template for formulas numbered by clause"
+}
+
+instance ClauseFormulaLabeller < Labeller {
+  id = "clause_formula_labeller"
+  sequence = DecimalNumericSequence
+  context = ClauseContext
+  parent = ClauseLabeller
+  type = "formula"
+  template = ClauseFormulaLabelTemplate
+  global_template = ClauseFormulaLabelTemplate
+  definition "Labeller for formulas in clauses: the count restarts in each clause"
 }
 
 instance AnnexFormulaLabelTemplate < LabelTemplate {
