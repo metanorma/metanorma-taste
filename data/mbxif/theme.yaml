@@ -4,9 +4,6 @@
 # engine, 6dc5fed). Records per the ThemeLogo/ThemeLogoSlot schema
 # (metanorma-document 0.5.21); the retired logos_light/logos_dark/
 # header_logos hashes are rejected by the schema and are not declared.
-# Until the engine-side strip lands, the engine's data/themes/mbxif/
-# stays byte-identical, so this home resolving ahead of the engine
-# copy changes nothing at render time.
 extends: ribose
 publishers:
 - MBx-IF
@@ -16,11 +13,76 @@ logos:
   use: cover
   style: color-light
   file: mbxif-logos_mbxif.svg
+# The header sets its logo on a white chip in the dark modes too, so the
+# same file serves them.
+- publisher: MBx-IF
+  use: cover
+  style: color-dark
+  file: mbxif-logos_mbxif.svg
 logo_slots:
 - slot: cover
   use: cover
   style: color-light
+- slot: header
+  use: cover
+  style: color-light
+- slot: header
+  use: cover
+  style: color-dark
+# The dark grey and yellow of the MBx mark, with the green that
+# config.yaml sets as the secondary colour; none of the Ribose purple.
+primary: '#343434'
+primary_dark: '#343434'
+primary_light: '#f2f2f2'
 accent: '#007724'
+accent_deep: '#005a1b'
+accent_light: '#e6f1e9'
+warm: '#f5d80b'
+warm_light: '#fdf7ce'
+gradient: 'linear-gradient(135deg, #343434, #555555)'
+header_background: '#343434'
+cover_background: '#343434'
+cover_before_bg: 'background: none'
+cover_after_bg: 'height: 3px; background: #f5d80b'
+cover_separator_color: '#f5d80b'
+progress_bar_color: '#f5d80b'
+footer_border_color: '#f5d80b'
+note_border: '#007724'
+note_bg: '#e6f1e9'
+note_color: '#005a1b'
+example_border: '#343434'
+example_bg: '#f2f2f2'
+example_color: '#343434'
+admonition_border: '#f5d80b'
+admonition_color: '#343434'
+extra_css: |
+  .title-section .cover-logo { padding: 1em 1.5em; margin-bottom: 2em; }
+  .title-section .cover-logo svg { height: auto; width: 18em; max-width: 100%; }
+  /* A long document ID gives way to the logo on narrow screens. */
+  .doc-header .header-doc-id {
+    flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+  @media screen {
+    :root[data-theme="dark"], :root[data-theme="oled"] {
+      --mn-primary: #e4e4e4;
+      --mn-accent: #5fc97c;
+      --note-bg: var(--color-bg-light);
+      --example-bg: var(--color-bg-light);
+      --admonition-bg: var(--color-bg-light);
+      --note-color: var(--mn-primary);
+      --example-color: var(--mn-primary);
+      --admonition-color: var(--mn-primary);
+    }
+    :is([data-theme="dark"], [data-theme="oled"])
+    :is(.doc-header, .title-section) { background: #262626; }
+    /* These surfaces put white text on the primary colour. */
+    :root:is([data-theme="dark"], [data-theme="oled"])
+    :is(.skip-nav, .back-to-top:hover, .title-section, th,
+        .site-topbar, .site-editions a[aria-current="page"],
+        .exit-reading-btn:hover, .index-quicknav a.active) {
+      --mn-primary: var(--mn-primary-dark);
+    }
+  }
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
