@@ -33,6 +33,33 @@ RSpec.describe "the MBx-IF HTML theme" do # rubocop:disable RSpec/DescribeClass
     expect(mark_counts).to eq([1, 1, 1])
   end
 
+  it "repeats no id across the cover and header marks" do
+    ids = page.css("[id]").map { |node| node["id"] }
+
+    expect(ids).to include("c1").and eq(ids.uniq)
+  end
+
+  def luminance(hex)
+    red, green, blue = hex.scan(/\h\h/).map do |pair|
+      channel = pair.to_i(16) / 255.0
+      channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055)**2.4
+    end
+    (0.2126 * red) + (0.7152 * green) + (0.0722 * blue)
+  end
+
+  def contrast(one, other)
+    light, dark = [luminance(one), luminance(other)].sort.reverse
+    (light + 0.05) / (dark + 0.05)
+  end
+
+  it "keeps the current search match readable in the dark modes" do
+    css = theme.to_css
+    accent = css[/--mn-accent: (#5\h{5});/, 1]
+    text = css[/mark\.search-match\.search-current \{ color: (#\h{6})/, 1]
+
+    expect(contrast(text, accent)).to be >= 4.5
+  end
+
   it "keeps the inline cover mark the same as the logo asset" do
     partial = theme.resolve_template("_mbxif-logo.html.liquid")
     asset = File.read(theme.resolve_asset("mbxif-logos_mbxif.svg"),

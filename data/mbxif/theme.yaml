@@ -1,7 +1,7 @@
 # Theme home for the MBx-IF taste (metanorma-document#219): the theme
 # config and the cover/intro templates live in the taste data dir, the
-# marks sit next to them in assets/ (homed byte-for-byte from the
-# engine, 6dc5fed). Records per the ThemeLogo/ThemeLogoSlot schema
+# marks sit next to them in assets/ (from the engine,
+# 6dc5fed, less the group ids that repeated on the page). Records per the ThemeLogo/ThemeLogoSlot schema
 # (metanorma-document 0.5.21); the retired logos_light/logos_dark/
 # header_logos hashes are rejected by the schema and are not declared.
 extends: ribose
@@ -73,6 +73,9 @@ extra_css: |
       --example-color: var(--mn-primary);
       --admonition-color: var(--mn-primary);
     }
+    /* The pale dark-mode accent needs dark text on the current match. */
+    :is([data-theme="dark"], [data-theme="oled"])
+    mark.search-match.search-current { color: #141414; }
     :is([data-theme="dark"], [data-theme="oled"])
     :is(.doc-header, .title-section) { background: #262626; }
     /* These surfaces put white text on the primary colour. */
