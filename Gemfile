@@ -27,7 +27,8 @@ gem "fontist", ">= 3.0.59"
 group :development do
   gem "canon", "~> 0.3"
   gem "debug"
-  gem "metanorma-cli", github: "metanorma/metanorma-cli", branch: "main"
+  gem "metanorma-cli", github: "metanorma/metanorma-cli",
+                       branch: "feat/mxg-stack"
   gem "metanorma-ribose", github: "metanorma/metanorma-ribose", branch: "main"
   gem "mnconvert"
   gem "pry"
