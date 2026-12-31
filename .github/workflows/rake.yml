@@ -17,6 +17,9 @@ jobs:
   rake:
     uses: metanorma/ci/.github/workflows/generic-rake.yml@v1
     with:
+      # mswin-4.1 builds the native dependencies (Rust extensions and
+      # friends) from source under MSVC, where they do not build.
+      excluded-rubies: '["mswin-4.1"]'
       submodules: true
       choco-cache: true
       private-fonts: true
