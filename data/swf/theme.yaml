@@ -11,7 +11,49 @@ logo_slots:
 - slot: cover
   use: cover
   style: color-light
+primary: '#1e191d'
+primary_dark: '#1e191d'
+primary_light: '#f0eadb'
 accent: '#007724'
+accent_deep: '#007724'
+accent_light: '#f0eadb'
+warm: '#1e191d'
+warm_light: '#f0eadb'
+gradient: 'linear-gradient(135deg, #1e191d, #007724)'
+header_background: '#1e191d'
+cover_background: '#1e191d'
+cover_before_bg: 'background: none'
+cover_after_bg: 'height: 3px; background: #007724'
+cover_separator_color: '#f0eadb'
+progress_bar_color: '#007724'
+footer_border_color: '#007724'
+note_border: '#007724'
+note_bg: '#f0eadb'
+note_color: '#007724'
+example_border: '#1e191d'
+example_bg: '#f0eadb'
+example_color: '#1e191d'
+extra_css: |
+  .title-section .cover-logo { background: #f0eadb; }
+  @media screen {
+    :root[data-theme="dark"], :root[data-theme="oled"] {
+      --mn-primary: #f0eadb;
+      --note-bg: var(--color-bg-light);
+      --example-bg: var(--color-bg-light);
+      --admonition-bg: var(--color-bg-light);
+      --note-color: var(--mn-primary);
+      --example-color: var(--mn-primary);
+    }
+    :root:is([data-theme="dark"], [data-theme="oled"]) a:hover {
+      --mn-accent: #f0eadb;
+    }
+    /* These surfaces use the primary color behind white text. */
+    :root:is([data-theme="dark"], [data-theme="oled"])
+    :is(.skip-nav, .title-section, .site-topbar, .back-to-top:hover,
+        .exit-reading-btn:hover, .index-quicknav a.active, .site-editions a[aria-current="page"]) {
+      --mn-primary: var(--mn-primary-dark);
+    }
+  }
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro

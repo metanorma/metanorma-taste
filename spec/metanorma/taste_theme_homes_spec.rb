@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "metanorma/html"
+require "nokogiri"
 require "fileutils"
 # The oiml theme home lives in the metanorma-oiml gem
 # (lib/metanorma/oiml/themes/oiml/, registered at gem load); the oiml-cs
@@ -18,7 +19,7 @@ require "metanorma-oiml"
 # the legacy legs consume. jcgm is the same: its theme home is the
 # metanorma-jcgm gem's data/jcgm.
 RSpec.describe "taste theme homes" do
-  %w[icc mbxif dsa wmo csa oiml-cs].each do |taste|
+  %w[icc mbxif dsa wmo csa oiml-cs swf].each do |taste|
     context taste do
       let(:theme) { Metanorma::Html::Theme.load(taste) }
 
@@ -52,6 +53,52 @@ RSpec.describe "taste theme homes" do
           expect(File.file?(theme.resolve_template(tpl))).to be(true)
         end
       end
+    end
+  end
+
+  context "with the SWF theme" do
+    let(:theme) { Metanorma::Html::Theme.load("swf") }
+    let(:renderer) do
+      renderer = Metanorma::Html::StandardRenderer.new
+      allow(renderer).to receive(:theme).and_return(theme)
+      renderer
+    end
+    let(:cover) do
+      html = renderer.render_liquid(theme.cover_template,
+                                    "publisher_name" => theme.publisher_name)
+      Nokogiri::HTML.fragment(html)
+    end
+
+    it "embeds the SWF wordmark in the rendered cover" do
+      asset = Nokogiri::XML(File.read(theme.resolve_asset("swf-logo.svg")))
+      paths = asset.remove_namespaces!.xpath("//path/@d").map(&:value)
+      expect(cover.css(".title-section svg path").map { |path| path["d"] })
+        .to eq(paths)
+    end
+
+    it "keeps the wordmark on cream in Dark and OLED modes" do
+      expect(theme.to_css)
+        .to include(".title-section .cover-logo { background: #f0eadb; }")
+    end
+
+    it "uses the primary color for links, terms, references and footnotes" do
+      css = renderer.build_styles
+      %w[a a.xref dt .ref-pubid .fn-marker .footnote-label].each do |selector|
+        rules = css.scan(/^#{Regexp.escape(selector)}\s*\{[^}]*\}/)
+        expect(rules.join).to include("color: var(--mn-primary)")
+      end
+    end
+
+    it "switches the primary text color to cream in Dark and OLED" do
+      modes = ':root[data-theme="dark"], :root[data-theme="oled"]'
+      rule = renderer.build_styles[/#{Regexp.escape(modes)}\s*\{[^}]*\}/]
+      expect(rule).to include("--mn-primary: #f0eadb;")
+    end
+
+    it "uses the PDF palette with the SWF green accent" do
+      expect(theme.to_css).to include("--mn-cover-bg: #1e191d",
+                                      "--mn-primary-light: #f0eadb",
+                                      "--mn-accent: #007724")
     end
   end
 

@@ -1,25 +1,14 @@
-// ISO/IEC Label Style Definition in LutaML
+// Spatial Web Foundation Label Style Definition in LutaML
 // Based on LADL specification in document.adoc
 
-// Main label style instance for ISO/IEC
 instance SwfTasteLabelStyle < LabelStyle {
   name = "SwfTaste Label Style"
   definition {
-    The SwfTaste taste label style inherits the IHO-family scheme (the swf taste renders through the iho stack)
-    * the ISO/IEC Directives, Part 2 as realized by the shared engine defaults
-    * the ISO House Style.
-
-    This style defines the labeling scheme used by the SwfTaste taste.
+    Spatial Web Foundation documents inherit Ribose labeling conventions.
+    SWF localizes document types without overriding the parent labels.
   }
 
   // References to all labellers defined in this style
-
-  // EXTRACTION GAPS (engine/profile support needed):
-  // * IHO annexes switch between "Annex" and "Appendix" (xref annexlbl, obligation-driven) — same obligation-condition gap as ITU
-
-
-  // EXTRACTION NOTES:
-  // * the taste inherits its parent flavor scheme; taste i18n carries doctype vocabulary only, no label overrides
 
   labellers = [
     "id:clause_labeller",
