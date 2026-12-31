@@ -58,9 +58,10 @@ admonition_color: '#343434'
 extra_css: |
   .title-section .cover-logo { padding: 1em 1.5em; margin-bottom: 2em; }
   .title-section .cover-logo svg { height: auto; width: 18em; max-width: 100%; }
-  /* A long document ID gives way to the logo on narrow screens. */
+  /* A long document ID wraps beside the logo on narrow screens, so its number is never cut off. It takes two
+     lines at 320 px; at this line height even three (39 px) fit the 40 px header of a scrolled page. */
   .doc-header .header-doc-id {
-    flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    flex-shrink: 1; min-width: 0; white-space: normal; line-height: 1;
   }
   @media screen {
     :root[data-theme="dark"], :root[data-theme="oled"] {
