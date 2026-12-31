@@ -73,7 +73,8 @@ extra_css: |
       --example-color: var(--mn-primary);
       --admonition-color: var(--mn-primary);
     }
-    /* The pale dark-mode accent needs dark text on the current match. */
+    /* The current match sits on the accent in every theme: the engine's rule for it has the same weight as its
+       dark and OLED ones and comes after them. The pale accent needs dark text (8.89:1 as rendered). */
     :is([data-theme="dark"], [data-theme="oled"])
     mark.search-match.search-current { color: #141414; }
     :is([data-theme="dark"], [data-theme="oled"])
