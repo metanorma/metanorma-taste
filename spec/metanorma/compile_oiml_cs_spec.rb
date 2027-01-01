@@ -15,6 +15,22 @@ RSpec.describe Metanorma::Compile do
     end
   end
 
+  it "prints the full OIML name below the French name on PDF covers" do
+    names = [
+      ["Organisation Internationale", "de Métrologie Légale"],
+      ["International Organization", "of Legal Metrology"],
+    ]
+    expect(pdf_cover_names).to eq(names)
+  end
+
+  def pdf_cover_names
+    path = File.expand_path("../../data/oiml-cs/oiml.xsl", __dir__)
+    stylesheet = Nokogiri::XML(File.read(path))
+    cover = stylesheet.at_xpath("//xsl:template[@name='cover-page']")
+    titles = cover.xpath(".//xsl:call-template[@name='insert_oiml_title']")
+    titles.map { |title| title.xpath("xsl:with-param").map(&:text) }
+  end
+
   def expect_oiml_cs_branding(dir)
     page = Nokogiri::HTML(File.read(File.join(dir, "document.html")))
     expect(page.at_css(".cover-publisher")&.text)
