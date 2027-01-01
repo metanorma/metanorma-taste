@@ -1,0 +1,10 @@
+example_id                                    | status  | run_time     |
+--------------------------------------------- | ------- | ------------ |
+./spec/metanorma/compile_oiml_cs_spec.rb[1:1] | passed  | 8.09 seconds |
+./spec/metanorma/compile_oiml_cs_spec.rb[1:2] | unknown |              |
+./spec/metanorma/compile_oiml_cs_spec.rb[1:3] | unknown |              |
+./spec/metanorma/compile_oiml_cs_spec.rb[1:4] | unknown |              |
+./spec/metanorma/compile_oiml_cs_spec.rb[2:1] | passed  | 1.72 seconds |
+./spec/metanorma/compile_oiml_cs_spec.rb[2:2] | unknown |              |
+./spec/metanorma/compile_oiml_cs_spec.rb[2:3] | unknown |              |
+./spec/metanorma/compile_oiml_cs_spec.rb[2:4] | unknown |              |
