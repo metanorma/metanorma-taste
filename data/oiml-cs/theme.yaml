@@ -1,4 +1,5 @@
-extends: oiml
+# The ISO renderer can load this taste without the optional OIML STS gem.
+extends: iso
 publishers:
 - OIML-CS
 publisher_name: OIML Certification System
@@ -7,10 +8,20 @@ logos:
   use: cover
   style: color-light
   file: oiml-logo-cs-light.svg
+- publisher: OIML-CS
+  use: cover
+  style: color-dark
+  file: oiml-logo-cs-dark.svg
 logo_slots:
 - slot: cover
   use: cover
   style: color-light
+- slot: header
+  use: cover
+  style: color-light
+- slot: header
+  use: cover
+  style: color-dark
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro

@@ -8,6 +8,7 @@ module Metanorma
     # These are Metanorma document attributes that contain filenames
     class FilenameAttributes < Lutaml::Model::Serializable
       attribute :copyright_notice, :string
+      attribute :validation_config, :string
       attribute :i18n_dictionary, :string
       attribute :publisher_logo, :string
       attribute :htmlcoverpage, :string
@@ -32,6 +33,7 @@ module Metanorma
 
       key_value do
         map "copyright-notice", to: :copyright_notice
+        map "validation-config", to: :validation_config
         map "i18n-dictionary", to: :i18n_dictionary
         map "publisher-logo", to: :publisher_logo
         map "htmlcoverpage", to: :htmlcoverpage

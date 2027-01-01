@@ -1,21 +1,12 @@
-// ISO/IEC Label Style Definition in LutaML
-// Based on LADL specification in document.adoc
-
-// Main label style instance for ISO/IEC
+// OIML-CS uses ISO/IEC numbering with the document's label vocabulary.
 instance OimlCsTasteLabelStyle < LabelStyle {
   name = "OimlCsTaste Label Style"
   definition {
-    The OimlCsTaste taste label style inherits the OIML scheme (OIML Cooperative Systems)
-    * the ISO/IEC Directives, Part 2
-    * the ISO House Style.
-
-    This style defines the labeling scheme used by the OimlCsTaste taste.
+    OIML Certification System documents inherit the ISO/IEC numbering
+    scheme. The taste supplies label words such as Note and Example.
   }
 
   // References to all labellers defined in this style
-
-  // EXTRACTION NOTES:
-  // * the taste inherits its parent flavor scheme; taste i18n carries doctype vocabulary only, no label overrides
 
   labellers = [
     "id:clause_labeller",
@@ -447,12 +438,12 @@ instance ExampleMultipleLabelTemplate < LabelTemplate {
 }
 
 instance ExampleSingleGlobalLabelTemplate < LabelTemplate {
-  pattern = "%parent, EXAMPLE"
+  pattern = "%parent, {example}"
   definition "Template for global single example references"
 }
 
 instance ExampleMultipleGlobalLabelTemplate < LabelTemplate {
-  pattern = "%parent, EXAMPLE %n"
+  pattern = "%parent, {example} %n"
   definition "Template for global multiple example references"
   condition = {
     type = "element_count_gt"
@@ -489,7 +480,7 @@ instance FormulaLabelTemplate < LabelTemplate {
 }
 
 instance FormulaGlobalLabelTemplate < LabelTemplate {
-  pattern = "Formula (%n)"
+  pattern = "{formula} (%n)"
   definition "Template for global formula references in the main document"
 }
 
@@ -509,7 +500,7 @@ instance AnnexFormulaLabelTemplate < LabelTemplate {
 }
 
 instance AnnexFormulaGlobalLabelTemplate < LabelTemplate {
-  pattern = "Formula (%pn.%n)"
+  pattern = "{formula} (%pn.%n)"
   definition "Template for global formula references in annexes"
 }
 
@@ -532,12 +523,12 @@ instance ListContext < LabelContext {
 }
 
 instance ListLabelTemplate < LabelTemplate {
-  pattern = "List %n"
+  pattern = "{list} %n"
   definition "Template for local list references in the main document"
 }
 
 instance ListGlobalLabelTemplate < LabelTemplate {
-  pattern = "List %n"
+  pattern = "{list} %n"
   definition "Template for global list references in the main document"
 }
 
@@ -552,12 +543,12 @@ instance ListLabeller < Labeller {
 }
 
 instance AnnexListLabelTemplate < LabelTemplate {
-  pattern = "List %pn.%n"
+  pattern = "{list} %pn.%n"
   definition "Template for local list references in annexes"
 }
 
 instance AnnexListGlobalLabelTemplate < LabelTemplate {
-  pattern = "List %pn.%n"
+  pattern = "{list} %pn.%n"
   definition "Template for global list references in annexes"
 }
 
