@@ -57,6 +57,29 @@ toc_filter_types: []
 extends: iso
 font_body: Arial, 'Helvetica Neue', Helvetica, sans-serif
 font_sans: Arial, 'Helvetica Neue', Helvetica, sans-serif
+# The mark is black on a white plate. The title colour outranks the ISO
+# body rule, which reaches the cover headings and hides them on the dark
+# cover; print keeps the shared black text.
+extra_css: |
+  .title-section .cover-logo {
+    display: block; box-sizing: border-box; width: min(100%, 22rem);
+    margin: 0 auto 1.5rem; padding: 0.75rem 1rem; background: #fff;
+  }
+  .title-section .cover-logo svg {
+    display: block; width: 100%; max-width: none; height: auto;
+  }
+  @media screen {
+    .title-section .cover-title { color: #fff; }
+    :root[data-theme="dark"], :root[data-theme="oled"] {
+      --mn-primary: #eef0f2;
+    }
+    /* Keep dark backgrounds behind white text. */
+    :root:is([data-theme="dark"], [data-theme="oled"])
+    :is(.skip-nav, .title-section, .site-topbar, .back-to-top:hover,
+        .exit-reading-btn:hover, .index-quicknav a.active, .site-editions a[aria-current="page"]) {
+      --mn-primary: #3a3f47;
+    }
+  }
 cover_template: cover.html.liquid
 intro_template: intro.html.liquid
 boilerplate_placement: intro
