@@ -499,13 +499,19 @@
 	<xsl:template match="mn:sections//mn:p[@class = 'zzSTDTitle1']" priority="4">
 		<fo:block font-size="18pt" font-weight="bold" text-align="center" margin-bottom="36pt" role="H1">
 			<!-- Example: Part 1 - Metrological and technical requirements -->
-			<xsl:variable name="bibdata_"><xsl:copy-of select="ancestor::mn:metanorma/mn:bibdata/node()"/></xsl:variable>
-			<xsl:variable name="bibdata" select="xalan:nodeset($bibdata_)"/>
+			<xsl:variable name="bibdata" select="ancestor::mn:metanorma/mn:bibdata"/>
 			<xsl:variable name="part" select="$bibdata/mn:ext/mn:structuredidentifier/mn:project-number/@part"/>
-			<xsl:variable name="i18n_locality_part"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">locality.part</xsl:with-param></xsl:call-template></xsl:variable>
-			<xsl:variable name="curr_lang"><xsl:call-template name="getLang"/></xsl:variable>
-			<xsl:value-of select="concat($i18n_locality_part, ' ', $part, ' - ')"/>
-			<xsl:apply-templates select="$bibdata/mn:title[@type = 'title-part' and @language = $curr_lang]"/>
+			<xsl:choose>
+				<xsl:when test="normalize-space($part) != ''">
+					<xsl:variable name="i18n_locality_part"><xsl:call-template name="getLocalizedString"><xsl:with-param name="key">locality.part</xsl:with-param></xsl:call-template></xsl:variable>
+					<xsl:variable name="curr_lang"><xsl:call-template name="getLang"/></xsl:variable>
+					<xsl:value-of select="concat($i18n_locality_part, ' ', $part, ' - ')"/>
+					<xsl:apply-templates select="$bibdata/mn:title[@type = 'title-part' and @language = $curr_lang]/node()"/>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:apply-templates/>
+				</xsl:otherwise>
+			</xsl:choose>
 		</fo:block>
 	</xsl:template>
 
