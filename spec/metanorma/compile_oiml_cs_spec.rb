@@ -4,6 +4,8 @@ require "spec_helper"
 require "metanorma"
 require "json"
 require "nokogiri"
+require "open3"
+require "rbconfig"
 require "tmpdir"
 
 RSpec.describe Metanorma::Compile do
@@ -11,6 +13,15 @@ RSpec.describe Metanorma::Compile do
     Dir.mktmpdir do |dir|
       expect { compile_procedure(dir) }.not_to raise_error
       expect(warning_ids(dir)).to include(*%w[ISO_30 ISO_127 ISO_132 ISO_139])
+      expect_oiml_cs_branding(dir)
+    end
+  end
+
+  # An earlier compile can load the MathML models and mask the first HTML
+  # build failure, even for an operational document without any formulas.
+  it "renders OIML-CS OD-02 HTML in a fresh Ruby process" do
+    Dir.mktmpdir do |dir|
+      compile_operational_document(dir)
       expect_oiml_cs_branding(dir)
     end
   end
@@ -91,6 +102,45 @@ RSpec.describe Metanorma::Compile do
     report.fetch("diagnostics").filter_map do |entry|
       entry["rule_id"] if entry["policy"] == "warning"
     end
+  end
+
+  def compile_operational_document(dir)
+    path = File.join(dir, "document.adoc")
+    File.write(path, operational_document)
+    script = <<~RUBY
+      require "metanorma"
+      Metanorma::Compile.new.compile(
+        ARGV.fetch(0), type: "oiml-cs", extension_keys: %i[xml html],
+        agree_to_terms: true
+      )
+    RUBY
+    lib = File.expand_path("../../lib", __dir__)
+    output, status = Open3.capture2e(
+      RbConfig.ruby, "-I", lib, "-e", script, path
+    )
+    raise output unless status.success?
+  end
+
+  def operational_document
+    <<~ADOC
+      = Test Laboratories Forum
+      :docidentifier: OIML-CS OD-02
+      :doctype: operational-document
+      :title-main-en: Test Laboratories Forum
+      :edition: 2024
+      :revdate: 2024-03-11
+      :copyright-year: 2024
+      :language: en
+      :docstage: 60
+      :docsubstage: 60
+      :mn-document-class: oiml-cs
+      :mn-output-extensions: xml,html
+      :local-cache-only:
+
+      == Scope
+
+      This document defines the duties of the Test Laboratories Forum.
+    ADOC
   end
 
   def procedure
