@@ -74,11 +74,36 @@ accent_deep: '#187830'
 accent_light: '#E9F5EC'
 gradient: 'linear-gradient(135deg, #25457E 0%, #2F5496 100%)'
 header_background: '#2F5496'
-cover_background: 'linear-gradient(160deg, #229A3B 0%, #229A3B 55%, #187830 100%)'
+# The cover field is that green darkened, so the white cover text keeps a
+# 4.5:1 contrast over it and over the arcs.
+cover_background: 'linear-gradient(160deg, #176B29 0%, #176B29 55%, #115520 100%)'
 cover_before_bg: 'background: none'
 cover_after_bg: 'height: 4px; background: linear-gradient(90deg, #26B8D7, #66C544, #F89C0E, #2056AE)'
 cover_separator_color: 'rgba(255,255,255,0.35)'
 progress_bar_color: '#229A3B'
+# Cover furniture of cover.html.liquid: the engine leaves .title-section
+# unstyled in the light theme, so the green field is painted here, in print
+# too, as on the old cover; the dark, sepia and oled fields still win by
+# specificity, and the green arcs go with them.
+extra_css: |
+  .wmo-cover-arcs { display: none; }
+  .wmo-wordmark { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5em 2.5em; margin: 1.6em clamp(2em, 4vw, 4em) 0.6em; font-size: 0.82em; font-weight: 700; letter-spacing: 0.2em; }
+  .title-section { position: relative; overflow: hidden; box-sizing: border-box; min-height: 600px; padding: 3em clamp(2em, 5vw, 4em); background: var(--mn-cover-bg); color: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media (max-width: 900px) { .title-section { min-height: 420px; } }
+  .title-section > * { position: relative; }
+  .title-section > .wmo-cover-arcs { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .wmo-cover-arcs svg { display: block; width: 100%; height: 100%; }
+  .title-section a { color: inherit; text-decoration: underline; }
+  /* the engine's green focus ring is lost on the green field */
+  .title-section a:focus-visible { outline-color: currentColor; }
+  .title-section :is(blockquote, blockquote p) { color: inherit; }
+  section.title-section :is(.note-block, .quote, .example, .admonition) { background: none; }
+  .title-section .cover-title { color: #fff; border: 0; }
+  /* the engine's print rules set these black */
+  .title-section :is(.cover-doc-id, .cover-date, .cover-stage p) { color: inherit; }
+  .title-section .cover-title::after { display: none; }
+  .title-section .cover-edition { font-weight: 700; letter-spacing: 0.03em; }
+  .reading-mode .title-section > .wmo-cover-arcs, [data-theme="dark"] .title-section > .wmo-cover-arcs, [data-theme="sepia"] .title-section > .wmo-cover-arcs, [data-theme="oled"] .title-section > .wmo-cover-arcs { display: none; }
 footer_border_color: '#229A3B'
 note_border: '#229A3B'
 note_bg: '#E9F5EC'
