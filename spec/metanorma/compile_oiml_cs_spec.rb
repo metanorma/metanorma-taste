@@ -23,10 +23,50 @@ RSpec.describe Metanorma::Compile do
     expect(pdf_cover_names).to eq(names)
   end
 
-  def pdf_cover_names
+  it "uses the presentation title for PDF bodies without a part number" do
+    expect(pdf_body_title).to eq("Appeals and disputes")
+  end
+
+  it "heads numbered PDF bodies with the part number and part title" do
+    expect(pdf_body_title(2)).to eq("Part 2 - Procedures")
+  end
+
+  def pdf_stylesheet
     path = File.expand_path("../../data/oiml-cs/oiml.xsl", __dir__)
-    stylesheet = Nokogiri::XML(File.read(path))
-    cover = stylesheet.at_xpath("//xsl:template[@name='cover-page']")
+    Nokogiri::XML(File.read(path))
+  end
+
+  def pdf_heading_transform
+    # Isolate the heading override and stub ISO's language and label lookups.
+    sheet = pdf_stylesheet
+    heading = sheet.at_xpath(
+      "//xsl:template[contains(@match, 'zzSTDTitle1') and not(@mode)]",
+    )
+    sheet.root.children.remove
+    sheet.root.add_child(heading)
+    sheet.root.add_child(<<~XSL)
+      <xsl:template name="getLang">en</xsl:template>
+      <xsl:template name="getLocalizedString"><xsl:param name="key"/>Part</xsl:template>
+    XSL
+    Nokogiri::XSLT(sheet.to_xml)
+  end
+
+  def pdf_body_title(part = nil)
+    identifier = %(<project-number part="#{part}">1</project-number>) if part
+    document = Nokogiri::XML(<<~XML)
+      <metanorma xmlns="https://www.metanorma.org/ns/standoc">
+        <bibdata>
+          <title type="title-part" language="en">Procedures</title>
+          <ext><structuredidentifier>#{identifier}</structuredidentifier></ext>
+        </bibdata>
+        <sections><p class="zzSTDTitle1"><span>Appeals and disputes</span></p></sections>
+      </metanorma>
+    XML
+    pdf_heading_transform.transform(document).root.text
+  end
+
+  def pdf_cover_names
+    cover = pdf_stylesheet.at_xpath("//xsl:template[@name='cover-page']")
     titles = cover.xpath(".//xsl:call-template[@name='insert_oiml_title']")
     titles.map { |title| title.xpath("xsl:with-param").map(&:text) }
   end
