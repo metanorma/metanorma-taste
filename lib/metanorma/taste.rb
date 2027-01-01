@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "taste/base"
+require_relative "taste/oiml_cs"
 require_relative "taste_register"
 require_relative "taste/flavor_registration"
 

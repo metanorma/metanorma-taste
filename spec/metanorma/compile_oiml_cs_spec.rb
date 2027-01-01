@@ -25,6 +25,13 @@ RSpec.describe Metanorma::Compile do
     end
   end
 
+  it "renders OD-02 when the taste was cached before Metanorma loaded" do
+    Dir.mktmpdir do |dir|
+      compile_document(dir, operational_document, lookup_first: true)
+      expect_oiml_cs_branding(dir)
+    end
+  end
+
   it "prints the full OIML name below the French name on PDF covers" do
     names = [
       ["Organisation Internationale", "de Métrologie Légale"],
@@ -101,10 +108,14 @@ RSpec.describe Metanorma::Compile do
 
   # An earlier compile can load the MathML models and mask a first-build
   # failure, so each document has to be the first in its own Ruby process.
-  def compile_document(dir, source)
+  def compile_document(dir, source, lookup_first: false)
     path = File.join(dir, "document.adoc")
     File.write(path, source)
     script = <<~RUBY
+      if #{lookup_first}
+        require "metanorma-taste"
+        Metanorma::TasteRegister.get("oiml-cs")
+      end
       require "metanorma"
       Metanorma::Compile.new.compile(
         ARGV.fetch(0), type: "oiml-cs", extension_keys: %i[xml html],
