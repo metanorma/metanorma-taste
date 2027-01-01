@@ -11,18 +11,17 @@ require "tmpdir"
 RSpec.describe Metanorma::Compile do
   it "renders OIML-CS procedures with ISO warnings", :aggregate_failures do
     Dir.mktmpdir do |dir|
-      expect { compile_procedure(dir) }.not_to raise_error
+      expect { compile_document(dir, procedure) }.not_to raise_error
       expect(warning_ids(dir)).to include(*%w[ISO_30 ISO_127 ISO_132 ISO_139])
       expect_oiml_cs_branding(dir)
     end
   end
 
-  # An earlier compile can load the MathML models and mask the first HTML
-  # build failure, even for an operational document without any formulas.
   it "renders OIML-CS OD-02 HTML in a fresh Ruby process" do
     Dir.mktmpdir do |dir|
-      compile_operational_document(dir)
+      compile_document(dir, operational_document)
       expect_oiml_cs_branding(dir)
+      expect(html_page(dir).text).to include("defines the duties")
     end
   end
 
@@ -82,19 +81,15 @@ RSpec.describe Metanorma::Compile do
     titles.map { |title| title.xpath("xsl:with-param").map(&:text) }
   end
 
+  def html_page(dir)
+    Nokogiri::HTML(File.read(File.join(dir, "document.html")))
+  end
+
   def expect_oiml_cs_branding(dir)
-    page = Nokogiri::HTML(File.read(File.join(dir, "document.html")))
+    page = html_page(dir)
     expect(page.at_css(".cover-publisher")&.text)
       .to eq("OIML Certification System")
     expect(page.at_css('[aria-label="OIML-CS logo"] svg')).not_to be_nil
-  end
-
-  def compile_procedure(dir)
-    path = File.join(dir, "document.adoc")
-    File.write(path, procedure)
-    described_class.new.compile(
-      path, type: "oiml-cs", extension_keys: %i[xml html], agree_to_terms: true
-    )
   end
 
   def warning_ids(dir)
@@ -104,9 +99,11 @@ RSpec.describe Metanorma::Compile do
     end
   end
 
-  def compile_operational_document(dir)
+  # An earlier compile can load the MathML models and mask a first-build
+  # failure, so each document has to be the first in its own Ruby process.
+  def compile_document(dir, source)
     path = File.join(dir, "document.adoc")
-    File.write(path, operational_document)
+    File.write(path, source)
     script = <<~RUBY
       require "metanorma"
       Metanorma::Compile.new.compile(
