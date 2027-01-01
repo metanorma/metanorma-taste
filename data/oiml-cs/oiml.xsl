@@ -236,25 +236,15 @@
 								</fo:table-cell>
 								<fo:table-cell text-align="right" role="SKIP">
 									<fo:block border-bottom="0.5pt solid black">
-										<!-- <xsl:variable name="oiml_fr">Organisation Internationale de Métrologie Légale</xsl:variable>
-										<xsl:call-template name="capitalize_oiml">
-											<xsl:with-param name="str" select="$oiml_fr"/>
-										</xsl:call-template> -->
-										<xsl:variable name="oiml_fr_part1">Organisation Internationale</xsl:variable>
-										<xsl:variable name="oiml_fr_part2">de Métrologie Légale</xsl:variable>
 										<xsl:call-template name="insert_oiml_title">
-											<xsl:with-param name="oiml_part1" select="$oiml_fr_part1"/>
-											<xsl:with-param name="oiml_part2" select="$oiml_fr_part2"/>
+											<xsl:with-param name="oiml_part1">Organisation Internationale</xsl:with-param>
+											<xsl:with-param name="oiml_part2">de Métrologie Légale</xsl:with-param>
 										</xsl:call-template>
 									</fo:block>
 									<fo:block padding-top="3mm">
-										<!-- <xsl:apply-templates select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name/node()" mode="capitalize"/> -->
-										<xsl:variable name="oiml" select="/mn:metanorma/mn:bibdata/mn:contributor[mn:role/@type = 'publisher']/mn:organization/mn:name"/>
-										<xsl:variable name="oiml_part1" select="substring-before($oiml, ' of ')"/>
-										<xsl:variable name="oiml_part2" select="concat(' of ' , substring-after($oiml, ' of '))"/>
 										<xsl:call-template name="insert_oiml_title">
-											<xsl:with-param name="oiml_part1" select="$oiml_part1"/>
-											<xsl:with-param name="oiml_part2" select="$oiml_part2"/>
+											<xsl:with-param name="oiml_part1">International Organization</xsl:with-param>
+											<xsl:with-param name="oiml_part2">of Legal Metrology</xsl:with-param>
 										</xsl:call-template>
 									</fo:block>
 								</fo:table-cell>
