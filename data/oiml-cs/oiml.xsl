@@ -344,7 +344,7 @@
 		<xsl:value-of select="java:replaceAll(java:java.lang.String.new($reference),'(\()', ' $1')"/> -->
 		<xsl:variable name="curr_lang"><xsl:call-template name="getLang"/></xsl:variable>
 		<xsl:variable name="curr_lang_1st_letter" select="java:java.lang.Character.toUpperCase(substring($curr_lang,1,1))"/>
-		<xsl:value-of select="concat(substring(/mn:metanorma/mn:bibdata/mn:version/mn:revision-date, 1, 4), ' (', $curr_lang_1st_letter, ')')"/>
+		<xsl:value-of select="concat(normalize-space(/mn:metanorma/mn:bibdata/mn:edition[normalize-space(@language) = '']), ' (', $curr_lang_1st_letter, ')')"/>
 	</xsl:template>
 
 	<!-- omit copyright-statement -->
