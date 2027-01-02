@@ -123,8 +123,9 @@ RSpec.describe Metanorma::Compile do
       )
     RUBY
     lib = File.expand_path("../../lib", __dir__)
+    # Keep the multiline script out of the Windows command line.
     output, status = Open3.capture2e(
-      RbConfig.ruby, "-I", lib, "-e", script, path
+      RbConfig.ruby, "-I", lib, "-", path, stdin_data: script
     )
     raise output unless status.success?
   end
