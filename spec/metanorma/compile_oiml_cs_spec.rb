@@ -4,13 +4,30 @@ require "spec_helper"
 require "metanorma"
 require "json"
 require "nokogiri"
+require "open3"
+require "rbconfig"
 require "tmpdir"
 
 RSpec.describe Metanorma::Compile do
   it "renders OIML-CS procedures with ISO warnings", :aggregate_failures do
     Dir.mktmpdir do |dir|
-      expect { compile_procedure(dir) }.not_to raise_error
+      expect { compile_document(dir, procedure) }.not_to raise_error
       expect(warning_ids(dir)).to include(*%w[ISO_30 ISO_127 ISO_132 ISO_139])
+      expect_oiml_cs_branding(dir)
+    end
+  end
+
+  it "renders OIML-CS OD-02 HTML in a fresh Ruby process" do
+    Dir.mktmpdir do |dir|
+      compile_document(dir, operational_document)
+      expect_oiml_cs_branding(dir)
+      expect(html_page(dir).text).to include("defines the duties")
+    end
+  end
+
+  it "renders OD-02 when the taste was cached before Metanorma loaded" do
+    Dir.mktmpdir do |dir|
+      compile_document(dir, operational_document, lookup_first: true)
       expect_oiml_cs_branding(dir)
     end
   end
@@ -71,19 +88,15 @@ RSpec.describe Metanorma::Compile do
     titles.map { |title| title.xpath("xsl:with-param").map(&:text) }
   end
 
+  def html_page(dir)
+    Nokogiri::HTML(File.read(File.join(dir, "document.html")))
+  end
+
   def expect_oiml_cs_branding(dir)
-    page = Nokogiri::HTML(File.read(File.join(dir, "document.html")))
+    page = html_page(dir)
     expect(page.at_css(".cover-publisher")&.text)
       .to eq("OIML Certification System")
     expect(page.at_css('[aria-label="OIML-CS logo"] svg')).not_to be_nil
-  end
-
-  def compile_procedure(dir)
-    path = File.join(dir, "document.adoc")
-    File.write(path, procedure)
-    described_class.new.compile(
-      path, type: "oiml-cs", extension_keys: %i[xml html], agree_to_terms: true
-    )
   end
 
   def warning_ids(dir)
@@ -91,6 +104,52 @@ RSpec.describe Metanorma::Compile do
     report.fetch("diagnostics").filter_map do |entry|
       entry["rule_id"] if entry["policy"] == "warning"
     end
+  end
+
+  # An earlier compile can load the MathML models and mask a first-build
+  # failure, so each document has to be the first in its own Ruby process.
+  def compile_document(dir, source, lookup_first: false)
+    path = File.join(dir, "document.adoc")
+    File.write(path, source)
+    script = <<~RUBY
+      if #{lookup_first}
+        require "metanorma-taste"
+        Metanorma::TasteRegister.get("oiml-cs")
+      end
+      require "metanorma"
+      Metanorma::Compile.new.compile(
+        ARGV.fetch(0), type: "oiml-cs", extension_keys: %i[xml html],
+        agree_to_terms: true
+      )
+    RUBY
+    lib = File.expand_path("../../lib", __dir__)
+    # Keep the multiline script out of the Windows command line.
+    output, status = Open3.capture2e(
+      RbConfig.ruby, "-I", lib, "-", path, stdin_data: script
+    )
+    raise output unless status.success?
+  end
+
+  def operational_document
+    <<~ADOC
+      = Test Laboratories Forum
+      :docidentifier: OIML-CS OD-02
+      :doctype: operational-document
+      :title-main-en: Test Laboratories Forum
+      :edition: 2024
+      :revdate: 2024-03-11
+      :copyright-year: 2024
+      :language: en
+      :docstage: 60
+      :docsubstage: 60
+      :mn-document-class: oiml-cs
+      :mn-output-extensions: xml,html
+      :local-cache-only:
+
+      == Scope
+
+      This document defines the duties of the Test Laboratories Forum.
+    ADOC
   end
 
   def procedure

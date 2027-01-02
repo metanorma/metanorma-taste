@@ -31,7 +31,8 @@ Gem::Specification.new do |spec|
   spec.bindir = "bin"
   spec.require_paths = ["lib"]
 
-  spec.add_dependency "lutaml", "~> 0.12.48"
+  # XML plans must defer lazy MathML children without a mapping.
+  spec.add_dependency "lutaml", "~> 0.12.85"
   spec.add_dependency "singleton"
   spec.add_dependency "uniword"
 end
